@@ -384,6 +384,11 @@
      "url": "https://dictionaryofml.org/terms/learnrate.html"
     },
     {
+     "key": "leastsquares",
+     "name": "least squares",
+     "url": "https://dictionaryofml.org/terms/leastsquares.html"
+    },
+    {
      "key": "linclass",
      "name": "linear classifier",
      "url": "https://dictionaryofml.org/terms/linclass.html"
@@ -3773,6 +3778,36 @@
    }
   },
   {
+   "key": "leastsquares",
+   "name": "least squares",
+   "url": "https://dictionaryofml.org/terms/leastsquares.html",
+   "pdf": "https://dictionaryofml.org/terms/leastsquares.pdf",
+   "abstract": "Least squares is empirical risk minimization with the squared error loss: it learns the hypothesis whose average squared prediction error on a training set is smallest. The loss is fixed and the model is free, so every hypothesis space defines its own least squares method, from a constant through a linear model to a deep net. The loss decides what is estimated: the map that minimizes the expected squared error loss returns the mean label of the data points that share the same features. With no features at all that map is the sample mean of the labels. For a linear model the learned model parameters are characterized by the normal equations, so no iterative method is needed. A mean has no resistance to one absurd label, which is why labels that can be far off call for the mean absolute error or the Huber loss instead.",
+   "description": "A weather service at Krems an der Donau (Austria) predicts the air temperature at 15:00 (UTC) of a day from the reading at 06:00 (UTC) of the same day. Each day is a data point with the feature x, the 06:00 reading, and the label y, the 15:00 reading. Which map from the morning reading to the afternoon one should the service use? A constant answers the same number every day. A straight line follows the morning reading. A polynomial of degree 10 can bend. Each of these is a hypothesis space, and choosing one of them is not yet learning. Learning needs a yardstick that scores every candidate map on the days recorded so far. Least squares is such a yardstick. Least squares is empirical risk minimization with the squared error loss. Consider a training set D(train) = ( x(1),y(1) ), …, ( x(m),y(m) ) and a hypothesis space H. Least squares learns the hypothesis \\begin{equation}\n\t\t\t\n\t\t\t\\widehat{h} \\in \\mathop{\\mathrm{arg\\,min}}_{h \\in \\mathcal{H}}\n\t\t\t\\frac{1}{m} \\sum_{r=1}^{m}\n\t\t\t\\big( y^{(r)} -\n\t\t\th({\\mathbf x}^{(r)}) \\big)^{2} \\text{.}\n\t\t\\end{equation} The objective of the empirical risk minimization problem Eq. (1) is the empirical risk of h on D(train) under the squared error loss, its training error. The loss is fixed and the hypothesis space is free, so least squares is a family of methods with one member per model. The member that uses a linear model is linear least squares. The member that uses polynomials is polynomial regression. A deep net trained on the average squared error loss belongs to the family as well. The loss decides what the learned hypothesis estimates. Suppose H contained every map from the feature space to R. The objective of Eq. (1) would then separate over the features, since the value h(x) enters it only through the data points whose feature vector is x. For those data points the number c that minimizes Σr ( y(r) - c )2 is their average label. Least squares therefore estimates a mean, and the same holds for the risk in place of the training error: the map that minimizes the expected squared error loss returns the conditional expectation of the label given the features. Two special cases make this concrete. A hypothesis space that ignores the features holds one number per hypothesis, and the learned number is the sample mean of the labels. A hypothesis space of maps that are constant on each bin of a grid over the features delivers the mean label of each bin. How the empirical risk minimization problem Eq. (1) is solved depends on the model. For a linear model the objective is a quadratic function of the model parameters, and the learned model parameters are characterized by the normal equations, a system of linear equations. No iterative method is needed there, and the prediction errors of the learned hypothesis are orthogonal to every feature the model can use. On the 364 complete days of 2023 at Krems the learned line is ĥ(x) = 5.76 + 1.04 x, its 364 prediction errors sum to -7.5 · 10-12, and their inner product with the features is -6.5 · 10-11. Both are zero up to the arithmetic of the computer. A model with no such characterization, a deep net for instance, is trained by gradient descent on the same objective. Fig. 1 draws four members of the family as curves over these 364 days. The constant is 15.86 degrees, the sample mean of the labels, and its training error of 84.75 squared degrees is their sample variance. The line reaches 17.97, the polynomial of degree 10 reaches 17.16, and the mean over 19 bins of two degrees reaches 16.63. The order is no accident. A larger hypothesis space contains the smaller one, so its training error cannot be larger, and the binned means are the smallest the training error can be with this feature. A smaller training error is not the goal. The 365 complete days of 2024 form a test set whose labels were not used for training, and the error on them tells a different story (Fig. 2). The constant reaches 87.43 squared degrees there, the line 15.26, the polynomial of degree 4 reaches 14.83, and the polynomial of degree 14 reaches 16.48. The binned means reach 16.94, worse than the line, although their training error is the smallest of all. Past degree 4 the model starts to follow the 2023 days rather than the weather, which is overfitting. The loss does not protect against it, so the model has to be chosen by its validation error or restricted by a penalty term. Estimating a mean is also where least squares fails. A mean has no resistance to one absurd label. The gridded archive of the same weather service marks a missing cell with -999. A pipeline that reads this fill value as a temperature hands the training set one such label (Fig. 3). It is one day of 364. The sample mean of the labels moves from 15.86 to 13.06 degrees, the learned line from 5.76 + 1.04 x to 7.32 + 0.59 x, and its predictions on the days of 2024 move by 3.64 degrees on average. The error on those days grows from 15.26 to 38.17 squared degrees. The mean absolute error prefers the median rather than the mean, and the median of the labels moves only from 14.90 to 14.80 degrees: the line learned under the absolute error loss does not move at all. The Huber loss is the compromise, quadratic for a small error and linear for a large one. The second failure is that Eq. (1) need not have a unique solution. For a linear model whose feature matrix has linearly dependent columns, and in particular whenever there are more features than data points, many model parameters reach the same smallest training error while delivering different predictions outside the training set. The normal equations then have a solution set rather than a solution, and a choice has to be added: ridge regression adds a penalty term and restores uniqueness, and the pseudoinverse selects the solution of smallest Euclidean norm. The numbers above are computed by pythondemos/leastsquares.py.",
+   "synonyms": [],
+   "see_also": [
+    "sqerrloss",
+    "erm",
+    "linleastsquares",
+    "normalequations",
+    "linreg",
+    "mse",
+    "mae",
+    "ridgeregression"
+   ],
+   "readiness": 88,
+   "markdown": "https://dictionaryofml.org/terms/leastsquares.md",
+   "latex": "https://dictionaryofml.org/terms/leastsquares.tex",
+   "demo": "https://dictionaryofml.org/terms/leastsquares.py",
+   "notebook": "https://dictionaryofml.org/terms/leastsquares.ipynb",
+   "sha256": {
+    "leastsquares.ipynb": "ff2884161c115dfef5124bd8dcb54f6a80a16b5794b61695152efe8172c4d2cd",
+    "leastsquares.md": "8059ae8fffff29a2da96a1beef6268a62badcac3d71be5cc7fc6b513ad618a74",
+    "leastsquares.py": "b83d27d35758179306e5b32b4a4d1625c0b56efa77f585fdcfb173792ba20c58",
+    "leastsquares.tex": "9efecc029f92e60270d6a272d17ed42626fae0890070cd32ecff1cebbf911799"
+   }
+  },
+  {
    "key": "linclass",
    "name": "linear classifier",
    "url": "https://dictionaryofml.org/terms/linclass.html",
@@ -3804,7 +3839,7 @@
    "notebook": "https://dictionaryofml.org/terms/linclass.ipynb",
    "sha256": {
     "linclass.ipynb": "7c5f8a824e60ef744bebb94a5d04d79f911825ffe2ad887d77e7d0c11e2b11b8",
-    "linclass.md": "b9b8842a5e864305d0f1aefd85dcc67408d19851f635b03a14b0b75bbf700c1b",
+    "linclass.md": "55d63c6ca3a81b9761882843daa09af9baca865cb607b773a36e73a62f76e2f1",
     "linclass.py": "bc1ea5b43c4d5ef0e9fd806a2c1401fba9456d985da89215cb33784de0fb4c24",
     "linclass.tex": "f15bead5fe618bbae0317e31329609e31b03775ee7812bbcff1c0af2a2ba4e6a"
    }
@@ -3838,7 +3873,7 @@
    "notebook": "https://dictionaryofml.org/terms/linreg.ipynb",
    "sha256": {
     "linreg.ipynb": "cb7e0af5f21cf655dccc3af486476d518be6b88ea8ec62048fdee1368d67b3d4",
-    "linreg.md": "c7b566c7b694bb47e786723e49dd3001f30914f0259eb213747cec1d69d7f64b",
+    "linreg.md": "9f3beda8720cf3ddf3bed5e890e9b4015bdb2f3910bf3f1ea073d7d7786a3c6a",
     "linreg.py": "fe385b8bc6f75dbda3cc193eccd743ce37cfd363f13af8a24a153b9e470b0378",
     "linreg.tex": "fd1b4bf30fd78b832e9a57e7a60148fec4cdd334f999289b1ee11d8fd7323b90"
    }
@@ -4015,7 +4050,7 @@
    "notebook": "https://dictionaryofml.org/terms/matrix.ipynb",
    "sha256": {
     "matrix.ipynb": "4fb9358cade303d6690f5f1709607809aed55f7d4c4e959095b4f11b6e7a4525",
-    "matrix.md": "7ae03b5c199205f54f3d71a3f15585b579dfc5fa503391e28766d831f32d5309",
+    "matrix.md": "292dc78ef1f9b66cf5322a336b3d32b27eead3592613097c43b0273ed786ec1f",
     "matrix.py": "88433da923b2a7c86c86311bb4878a79b2f38ea703e71d12100a6f30a7b02029",
     "matrix.tex": "1ce272d4902c4d50e06e13ed0292d69dac5b3a937eb918c0d5033c7eb04d148d"
    }
@@ -4577,9 +4612,9 @@
    "notebook": "https://dictionaryofml.org/terms/pretraining.ipynb",
    "sha256": {
     "pretraining.ipynb": "9e27ca99d4c108ef0b432ab9a52e915dcb0f5b4d6b3794e3804a0a15b6621372",
-    "pretraining.md": "73ac96c3918ee2be4bee4526a118f186fe4f07bb6be644fc686e17dcbec51db5",
+    "pretraining.md": "a9c77a4be292d388ddaa9896f336e494b56d5aed2821802cf5256e9612fbf138",
     "pretraining.py": "2fd61a85c6b95d69960e963bb368d93d0684d3c6e83092c6212e63637ca5580d",
-    "pretraining.tex": "f2216b083d34f4fc94ddab1691b7e3f59cf944ac7eff06c0cf614b9fd5ea2a1b"
+    "pretraining.tex": "4e845de9e3ecae8d4eb2e14ff67566d26fa3ff1513fdc619875672dcbdd5a1b8"
    }
   },
   {
@@ -5394,7 +5429,7 @@
    "notebook": "https://dictionaryofml.org/terms/sqerrloss.ipynb",
    "sha256": {
     "sqerrloss.ipynb": "6599792280830b87e6c1850a3965dbd9bd15c67180bd3577c8eec29b36503502",
-    "sqerrloss.md": "6a02f7c0d53eab0fc1e0eba7e37ec45362c2b93c9def1e88e16f85148414e461",
+    "sqerrloss.md": "e6a727d56f1b412437d459db36af4cb1d97da63feb669e2cf8be07e27d4cd2e7",
     "sqerrloss.py": "43de842ad8ae4537cd80a500061852b4b672e8fce624666add9e712c7c0f01fe",
     "sqerrloss.tex": "e4fba308290d985050a534b7b937a044105dc27ffea51931105646b611816bc0"
    }
@@ -5521,7 +5556,7 @@
    "notebook": "https://dictionaryofml.org/terms/svd.ipynb",
    "sha256": {
     "svd.ipynb": "32c68d270101625aced27321124bdb72004f2ea8c2a73d970db79f5682a774a4",
-    "svd.md": "aca18e750a67fa4d306fbdd8b86036ecf0396469e06981dfc5ea0c851cbebc2f",
+    "svd.md": "e08e525f13ba420dec7cc6e94f8a11fd994b420d0690b273637aa87fcc26273a",
     "svd.py": "500874de1df7b970ea3b37b2519365a0c784622b940c2b6741d213eb8c33b36e",
     "svd.tex": "c6e9a7d8903557de37773a0df5c995825b66692e93492ca3b57c793943a973f3"
    }
@@ -5695,7 +5730,7 @@
    "notebook": "https://dictionaryofml.org/terms/trainerr.ipynb",
    "sha256": {
     "trainerr.ipynb": "3b6c53a98785ac6e45fc47f2cf2b08ed95c9cef4b4c5cd9862c4f7f78ffe022a",
-    "trainerr.md": "027fef7151e3b6d7efbb363f552c14fca3581ea9d20d9cf886435d166f327ab6",
+    "trainerr.md": "34809c0205e1f20515d6f04a389c50950c4d8adc73e9b5e6ba1b25091a8b8128",
     "trainerr.py": "43b7caaaf597d2ac5ec95506d2076400ef9d52f18a740c5ed93fcd02eaecd2f8",
     "trainerr.tex": "35f3dd6aff2b843ce4b863407c5da77ee77d088cd89d8ff4f34148b4841c7a5d"
    }
