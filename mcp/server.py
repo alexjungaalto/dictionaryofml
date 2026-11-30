@@ -76,22 +76,53 @@ def by_key(doc):
     return {t["key"]: t for t in doc["terms"]}
 
 
-def resolve(doc, term):
-    """Find a term record by key or (fuzzily) by display name."""
+def resolve_detail(doc, term):
+    """Find a term record by key, by display name, or (fuzzily) by either.
+
+    Returns (record, exact). `exact` is False only when the record came
+    from the similarity fallback, and a caller that prints the record
+    must then say so: an unpublished key scores well against its
+    published neighbour, so "spca" (a draft, with no record here)
+    matched "pca" at 0.857 and lookup_term answered with the pca entry
+    as though spca had been asked for. Reported by the author while
+    checking the dictionary citations of a course session (companion
+    issue #21).
+
+    A natural-language query is NOT the fallback case. "principal
+    component analysis" is the display name "principal component
+    analysis (PCA)" without its parenthetical, so it is matched by
+    containment and reported as exact; warning about it would be noise.
+    """
     terms = by_key(doc)
     q = term.strip().lower()
     if q in terms:
-        return terms[q]
+        return terms[q], True
     for t in doc["terms"]:
         if t["name"].lower() == q:
-            return t
+            return t, True
+    # A name query that is a phrase of the display name, or the display
+    # name a phrase of the query. Among those, the most similar name
+    # wins -- NOT the shortest, which answered "gradient descent" with
+    # the `gradient` entry because that name is contained in the query
+    # and is shorter than "gradient descent (GD)".
+    if len(q) >= 4:
+        hits = [t for t in doc["terms"]
+                if q in t["name"].lower() or t["name"].lower() in q]
+        if hits:
+            return max(hits, key=lambda t: SequenceMatcher(
+                None, q, t["name"].lower()).ratio()), True
     best, score = None, 0.0
     for t in doc["terms"]:
-        s = max(SequenceMatcher(None, q, t["name"].lower()).ratio(),
-                SequenceMatcher(None, q, t["key"]).ratio())
-        if s > score:
-            best, score = t, s
-    return best if score > 0.6 else None
+        sc = max(SequenceMatcher(None, q, t["name"].lower()).ratio(),
+                 SequenceMatcher(None, q, t["key"]).ratio())
+        if sc > score:
+            best, score = t, sc
+    return (best, False) if score > 0.6 else (None, False)
+
+
+def resolve(doc, term):
+    """The record alone, for callers that do not report the match."""
+    return resolve_detail(doc, term)[0]
 
 
 def fmt(t, full=True):
@@ -325,8 +356,16 @@ async def call_tool(name, args):
         text = "\n".join(f"- {t['name']}  (key: {t['key']})"
                          for t in doc["terms"])
     elif name == "lookup_term":
-        t = resolve(doc, args["term"])
-        text = fmt(t) if t else f"No term matching {args['term']!r}."
+        t, exact = resolve_detail(doc, args["term"])
+        if not t:
+            text = f"No term matching {args['term']!r}."
+        elif exact:
+            text = fmt(t)
+        else:
+            text = (f"No entry is published under {args['term']!r}. The "
+                    f"closest published entry is {t['name']!r}, shown "
+                    f"below; it may not be the term that was asked for.\n\n"
+                    + fmt(t))
     elif name == "search_terms":
         q = args["query"].lower()
         limit = int(args.get("limit", 8))
@@ -342,7 +381,7 @@ async def call_tool(name, args):
         text = "\n\n".join(fmt(t, full=False) for _, t in scored[:limit]) \
             or f"No matches for {args['query']!r}."
     elif name == "get_related_terms":
-        t = resolve(doc, args["term"])
+        t, exact = resolve_detail(doc, args["term"])
         if not t:
             text = f"No term matching {args['term']!r}."
         else:
@@ -353,7 +392,10 @@ async def call_tool(name, args):
                 out.append(f"- {r['name']} (key: {k}): "
                            f"{r.get('abstract', '')[:300]}" if r
                            else f"- {k} (not in the published set)")
-            text = f"Terms related to {t['name']}:\n" + "\n".join(out)
+            head = ("" if exact else
+                    f"No entry is published under {args['term']!r}; "
+                    f"showing the closest published entry instead.\n")
+            text = head + f"Terms related to {t['name']}:\n" + "\n".join(out)
     elif name == "list_learning_paths":
         paths = doc.get("paths", [])
         if not paths:
@@ -469,13 +511,50 @@ def http_app():
                      lifespan=lifespan)
 
 
+def selftest():
+    """Pin how a term is resolved, with no network and no MCP runtime.
+
+    The cases that matter are the two kinds of inexact query: a key that
+    is not published (must be reported as a nearest match, never served
+    silently) and a display name written without its parenthetical
+    abbreviation (must be served as the term asked for).
+    """
+    doc = load_terms()
+    cases = [("pca", "pca", True),
+             ("PCA", "pca", True),
+             ("principal component analysis", "pca", True),
+             ("gradient descent", "gd", True),
+             ("gradient", "gradient", True),
+             ("k-means", "kmeans", True),
+             ("linear regression", "linreg", True),
+             ("stochastic gradient descent", "stochGD", True),
+             ("spca", "pca", False),          # a draft: nearest, not the term
+             ("privprot", None, False),
+             ("zzzznothing", None, False)]
+    bad = 0
+    for q, want_key, want_exact in cases:
+        rec, exact = resolve_detail(doc, q)
+        got = rec["key"] if rec else None
+        ok = exact == want_exact and (want_key is None or got == want_key)
+        bad += not ok
+        print(f"  {'ok ' if ok else 'BAD'} {q!r:32} -> {got!r:14} "
+              f"exact={exact}" + ("" if ok else
+              f"   want {want_key!r} exact={want_exact}"))
+    print(f"\n{len(cases) - bad}/{len(cases)} resolution case(s) as intended")
+    return 1 if bad else 0
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--http", action="store_true",
                     help="serve streamable HTTP instead of stdio")
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8777)
+    ap.add_argument("--selftest", action="store_true",
+                    help="pin term resolution and exit")
     args = ap.parse_args()
+    if args.selftest:
+        raise SystemExit(selftest())
     if args.http:
         import uvicorn
         uvicorn.run(http_app(), host=args.host, port=args.port,
