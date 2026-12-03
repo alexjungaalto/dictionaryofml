@@ -11162,12 +11162,13 @@
    "url": "https://dictionaryofml.org/terms/onlinelearning.html",
    "pdf": "https://dictionaryofml.org/terms/onlinelearning.pdf",
    "abstract": "Online learning refers to machine learning methods that continuously update the model parameters as new data points arrive over time. This contrasts with offline methods such as linear regression, which solve empirical risk minimization once over a fixed training set. The updates are based on some form of feedback: examples are an entire loss function determined by the new data point, or a reward signal. Online gradient descent uses an entire loss function as feedback; with bandit feedback, only the loss value of the committed model parameters is revealed. The objective function is the regret: the accumulated loss minus that of the best model parameters chosen in hindsight. A method is successful if its regret per round vanishes as the number of rounds grows.",
-   "description": "The GeoSphere weather station at Krems an der Donau (Austria) collects one temperature reading per hour. A machine learning application uses these readings as the features and labels of data points. Each data point represents a specific time instant on an hourly interval. The label is the temperature reading at a specific hour, and the features are the temperature readings during the previous three hours. Methods based on empirical risk minimization learn a hypothesis by minimizing the average loss over a training set that is obtained by collecting data points over time. This is an offline approach that first collects data points into a training set, then learns a hypothesis, which is then used to deliver predictions. As illustrated in Fig. 1(a), an offline method consists of two operational phases: (i) training of the model and (ii) inference in the form of the predictions obtained for new data points. Online methods do not have such a distinction of operational phases. They learn and predict whenever a new data point arrives (Fig. 1(b)). Online learning methods access data in a sequential fashion. The time instants where a new data point arrives can be indexed as t = 1, 2, …. At each time t, an online learning method delivers a prediction, evaluates its loss, and updates the model parameters (Cesa-Bianchi and Lugosi, 2006; Hazan, 2022, Sect. 1.1; Shalev-Shwartz, 2012). Any new temperature reading allows to compute the squared error loss for any possible choice of the model parameters. Here, the online method can inspect the entire loss function w ↦ L(z(t),w ) (Hazan, 2022, Sect. 1.1). Online gradient descent requires the loss function only locally around the current model parameters, as it updates them by a gradient step (Zinkevich, 2003). Some online learning applications do not allow to access the entire loss function but only a single loss or reward value, called bandit feedback (Hazan, 2022, Sect. 6.1) (Fig. 2). For example, a clinic that gives one of several treatments observes the outcome of that treatment alone, but not of the possible alternative treatments (Lattimore and Szepesvári, 2020, Ch. 1). In general, the information provided about the loss incurred by the current model parameters is referred to as the feedback signal r(t). Algorithm 1 states the protocol. The model parameters w are taken from a convex closed set W ⊆ Rd, the parameter space. With full information, the data point z(t) is revealed, and it determines f(t)(w) = L(z(t),w ) for every w ∈ W. On the temperature stream, the data point z(t) = (x(t), y(t)) has the feature vector x(t) containing the readings of the previous hours, and as label the reading of hour t. One possible loss function f(t) is the squared error loss of the forecast h(w)(x(t)), i.e., f(t)(w) = (y(t) - h(w)(x(t)))2. In some applications, only the value f(t)(w(t)) is revealed, the loss of the committed model parameters and of no other choice (Hazan, 2022, Sect. 6.1). The method then updates the model parameters using the feedback, \\begin{equation}\n\t\t\t\n\t\t\t{\\mathbf w}^{(t+1)} :=\n\t\t\t\\mathcal{F}^{(t)}\\big({\\mathbf w}^{(t)}, r^{(t)}\\big)\n\t\t\t\\text{,}\n\t\t\\end{equation} with an update operator F(t) specific to the method, the counterpart of the operator F of a fixed-point iteration (Fig. 3). The update Eq. (1) at time t applies an operator that depends on the feedback signal r(t). By contrast, gradient descent applies a fixed gradient step operator in every time step. An online learning method is therefore not a fixed-point iteration of one fixed operator. Instead, it concatenates operators that vary with newly arriving data points. Unlike stochastic gradient descent, which uses one data point per step to approximate the gradient of one fixed objective function, an online learning method faces a different loss function at every time instant. The objective function of an online learning method is the regret. The regret is the excessive accumulated loss compared to that of a fixed choice w ∈ W of the model parameters. This fixed choice w is kept for all time instants t = 1, …, T and can be chosen in hindsight, i.e., after all feedback signals have been observed. After T time instants, the regret relative to w ∈ W is \\[\n\t\t\t\\mathrm{Regret}_{T}({\\mathbf w}) :=\n\t\t\t\\sum_{t=1}^{T} f^{(t)}({\\mathbf w}^{(t)})\n\t\t\t- \\sum_{t=1}^{T} f^{(t)}({\\mathbf w}) \\text{.}\n\t\t\\] No assumption is made on how the losses are generated: the regret is defined for every sequence f(1), f(2), …, even one chosen by an opponent who has seen w(t). An online learning method is successful if its regret per round, RegretT(w)/T, vanishes as T grows for every w ∈ W (Shalev-Shwartz, 2012, Sect. 1.1). Regret bounds. The rate at which the regret per round vanishes depends on the feedback. With full information and convex losses whose gradients have norm at most G on a parameter space of diameter D, online gradient descent with the learning rate η(t) = D/(G√(t)) has RegretT(w) ≤ (3)/(2) DG√(T) (Hazan, 2022, Thm. 3.1). When the number of rounds T is known in advance, the constant learning rate η = D/(G√(T)) has RegretT(w) ≤ DG√(T) by the same argument. No online algorithm can guarantee a regret below a constant times DG√(T) for every sequence of loss functions: for each algorithm there is a sequence of losses on which its regret is at least that (Hazan, 2022, Thm. 3.2).",
+   "description": "Some machine learning applications involve data points that arrive sequentially over time. For example, each hourly temperature reading of the GeoSphere weather station at Krems an der Donau (Austria) generates a new data point for that hour. Its label is the temperature reading at that hour, and its features are the temperature readings during the previous three hours. Methods based on empirical risk minimization learn a hypothesis by minimizing the average loss over a training set D(train) that is obtained by collecting data points over time. This is an offline approach that first collects data points into a training set, then learns a hypothesis, which is then used to deliver predictions. An offline method is a map A that reads the entire training set and returns model parameters ŵ = A(D(train)). As illustrated in Fig. 1(a), an offline method consists of two operational phases: (i) training of the model and (ii) inference in the form of the predictions obtained for new data points. Online methods do not have such a distinction of operational phases. They learn and predict whenever a new data point arrives (Fig. 1(b)). Online learning methods access data in a sequential fashion. The time instants where a new data point arrives can be indexed as t = 1, 2, …. At each time t, an online learning method delivers a prediction, evaluates its loss, and updates the model parameters (Cesa-Bianchi and Lugosi, 2006; Hazan, 2022, Sect. 1.1; Shalev-Shwartz, 2012). Any new temperature reading allows to compute the squared error loss for any possible choice of the model parameters. Here, the online method can inspect the entire loss function w ↦ L(z(t),w ) (Hazan, 2022, Sect. 1.1). Online gradient descent requires the loss function only locally around the current model parameters, as it updates them by a gradient step (Zinkevich, 2003). Some online learning applications do not allow to access the entire loss function but only a single loss or reward value, called bandit feedback (Hazan, 2022, Sect. 6.1) (Fig. 2). For example, a clinic that gives one of several treatments observes the outcome of that treatment alone, but not of the possible alternative treatments (Lattimore and Szepesvári, 2020, Ch. 1). In general, the information provided about the loss incurred by the current model parameters is referred to as the feedback signal r(t). Algorithm 1 states the protocol. The model parameters w are taken from a convex closed set W ⊆ Rd, the parameter space. An online learning method is not specified by a map A from a dataset to model parameters. It is specified by the update operator F(t) in the last step of Algorithm 1, which computes the next model parameters from the current ones w(t) and from the feedback signal r(t) received about the prediction on the new data point. With full information, the feedback signal is the new data point itself, r(t) = z(t). It determines the loss function f(t)(w) = L(z(t),w ) for every w ∈ W, and with it the gradient ∇ f(t)(w(t)) that online gradient descent uses. On the temperature stream, the data point z(t) = (x(t), y(t)) has the feature vector x(t) containing the readings of the previous hours, and as label the reading of hour t. One possible loss function f(t) is the squared error loss of the forecast h(w)(x(t)), i.e., f(t)(w) = (y(t) - h(w)(x(t)))2. With bandit feedback, the feedback signal is the single number r(t) = f(t)(w(t)), the loss of the committed model parameters and of no other choice (Hazan, 2022, Sect. 6.1). A gradient is then not available, and a method such as Exp3 must estimate the losses of the choices it did not commit to. The last step of Algorithm 1 updates the model parameters using the feedback, \\begin{equation}\n\t\t\t\n\t\t\t{\\mathbf w}^{(t+1)} :=\n\t\t\t\\mathcal{F}^{(t)}\\big({\\mathbf w}^{(t)}, r^{(t)}\\big)\n\t\t\t\\text{,}\n\t\t\\end{equation} with an update operator F(t) specific to the method, the counterpart of the operator F of a fixed-point iteration (Fig. 3). The update Eq. (1) at time t applies an operator that depends on the feedback signal r(t). By contrast, gradient descent applies a fixed gradient step operator in every time step. An online learning method is therefore not a fixed-point iteration of one fixed operator. Instead, it concatenates operators that vary with newly arriving data points. Unlike stochastic gradient descent, which uses one data point per step to approximate the gradient of one fixed objective function, an online learning method faces a different loss function at every time instant. The objective function of an online learning method is the regret. The regret is the excessive accumulated loss compared to that of a fixed choice w ∈ W of the model parameters. This fixed choice w is kept for all time instants t = 1, …, T and can be chosen in hindsight, i.e., after all feedback signals have been observed. After T time instants, the regret relative to w ∈ W is \\[\n\t\t\t\\mathrm{Regret}_{T}({\\mathbf w}) :=\n\t\t\t\\sum_{t=1}^{T} f^{(t)}({\\mathbf w}^{(t)})\n\t\t\t- \\sum_{t=1}^{T} f^{(t)}({\\mathbf w}) \\text{.}\n\t\t\\] No assumption is made on how the losses are generated: the regret is defined for every sequence f(1), f(2), …, even one chosen by an opponent who has seen w(t). An online learning method is successful if its regret per round, RegretT(w)/T, vanishes as T grows for every w ∈ W (Shalev-Shwartz, 2012, Sect. 1.1). Regret bounds. The rate at which the regret per round vanishes depends on the feedback. With full information and convex losses whose gradients have norm at most G on a parameter space of diameter D, online gradient descent with the learning rate η(t) = D/(G√(t)) has RegretT(w) ≤ (3)/(2) DG√(T) (Hazan, 2022, Thm. 3.1). When the number of rounds T is known in advance, the constant learning rate η = D/(G√(T)) has RegretT(w) ≤ DG√(T) by the same argument. No online algorithm can guarantee a regret below a constant times DG√(T) for every sequence of loss functions: for each algorithm there is a sequence of losses on which its regret is at least that (Hazan, 2022, Thm. 3.2).",
    "synonyms": [],
    "see_also": [
     "onlineGD",
     "onlinealgorithm",
     "regret",
+    "banditfeedback",
     "hedge",
     "exp3",
     "onlinemirrordescent",
@@ -11245,9 +11246,9 @@
    "notebook": "https://dictionaryofml.org/terms/onlinelearning.ipynb",
    "sha256": {
     "onlinelearning.ipynb": "3e070815788a06f06306440db28627b4edd3a9a4d1dd6965b5cf2f1ee9625f51",
-    "onlinelearning.md": "e1badf6c5dc548ab37d7a5274af646ddd8b66aa573fb46b3b258dfa06a0082a9",
+    "onlinelearning.md": "acdaaa97d5222add455aa6d24cfc65e56249f615b70542c341a2008c4947e6d1",
     "onlinelearning.py": "0aa2049c84fcdf6d3681e6fe634fdf66fd559a794c5b3c7bb68dd6c0bb2d9975",
-    "onlinelearning.tex": "af3ed51f72764345d1b4be5ef986d2c672379a6c67b0bef84f7fe029831182ec"
+    "onlinelearning.tex": "8cb9ec3becaa8b29172f0b73419023cfda82d193503f6ea62687d648f0147d09"
    }
   },
   {
@@ -11650,9 +11651,9 @@
    "notebook": "https://dictionaryofml.org/terms/ppca.ipynb",
    "sha256": {
     "ppca.ipynb": "e4ef1e43e714c0ac8e6d1ac297f801b79fead262fbe493bed783a71449e2165c",
-    "ppca.md": "317342373dd4493a4bb375bdc794633dc4fba4ab04b7c6703556f2fa8788ea7f",
+    "ppca.md": "445144220ce7928514718c3dcfe24a459bb268cbc6a930b38a09a04a2b43d1fd",
     "ppca.py": "002b156832ba54f1e793469fb8399ebf9285ef8d687df62e22013e9bbcaef18d",
-    "ppca.tex": "93095ce4abbb9b3df776a286a202a604a52049aa07796e19447380ea5b876da6"
+    "ppca.tex": "6c4690ca272c0bf4e60c18c8192573514c8546a18573b31347c6baeecc0442e1"
    }
   },
   {
@@ -12747,8 +12748,8 @@
    "name": "sample covariance matrix",
    "url": "https://dictionaryofml.org/terms/samplecovmtx.html",
    "pdf": "https://dictionaryofml.org/terms/samplecovmtx.pdf",
-   "abstract": "The sample covariance matrix of a dataset is the covariance matrix of the random vector obtained by selecting one of its data points uniformly at random. Its diagonal entries are the sample variances of the individual features, and its off-diagonal entries are the covariances between different features. Two divisor conventions are in use: dividing the sum of outer products by the number m of data points gives the covariance matrix under the empirical distribution, while dividing by m-1 gives an unbiased estimator of the covariance matrix of an underlying probability distribution. The two differ by the factor m/(m-1) and therefore have the same eigenvectors, so a dimensionality reduction built on them does not depend on the choice.",
-   "description": "Consider a dataset D of m data points, characterized by feature vectors x(1), …, x(m) ∈ Rd. A running example is the dataset of the 1824 days of the years 2020 to 2024 at Krems an der Donau (Austria) with both readings on record, each day characterized by its air temperature at 06:00 and at 15:00 (UTC). The sample covariance matrix records how much each feature varies across the data points and how strongly two features vary together, without assuming any probabilistic model behind the measurements. The sample covariance matrix of D is defined as the covariance matrix with respect to the empirical distribution P(D) induced by D. It is given explicitly by $$\\widehat{{\\mathbf C}} = \\frac{1}{m} \\sum_{r=1}^{m} \\big( {\\mathbf x}^{(r)}\\!-\\!\\widehat{\\boldsymbol \\mu} \\big) \\big( {\\mathbf x}^{(r)}\\!-\\!\\widehat{\\boldsymbol \\mu} \\big)^{\\top} \\text{,}$$ where μ denotes the sample mean of D. Equivalently, Ĉ is the covariance matrix of the random vector obtained by selecting a data point of D uniformly at random. For the weather measurements, the two diagonal entries of Ĉ are 63.01 and 85.72 squared degrees Celsius and both off-diagonal entries are 65.40 (pythondemos/samplecovmtx.py). Two conventions for the divisor are in use. The definition above divides by m, which is what makes Ĉ the covariance matrix of a data point selected uniformly at random, and what the maximum likelihood method returns for a Gaussian probabilistic model (Bishop, 2006, Sect. 2.3.4). Many texts and software libraries divide by m - 1 instead. Under the independent and identically distributed assumption, with the data points modeled as realizations of independent and identically distributed random vectors, that second version is an unbiased estimator of the covariance matrix of the underlying probability distribution, while the version above is smaller on average by the factor (m-1)/m (Bishop, 2006, Sect. 2.3.4). The reason is that μ is computed from the same data points: the centered vectors sum to the zero vector, so only m-1 of them can be chosen freely. The two versions differ by the factor m/(m-1), so the choice matters only when the dataset is small. For the 1824 days it moves the first diagonal entry from 63.01 to 63.05 squared degrees Celsius. Fig. 1 shows what happens for few data points: averaged over many datasets drawn from the 1824 days, the divisor m gives half the variance of the temperature at 06:00 for two data points and is still one percent below it for one hundred, while the divisor m-1 sits on it throughout. Which convention to use follows from what the matrix is for. As a summary of the dataset at hand, the divisor m is the one to pick: it makes Ĉ the covariance matrix of a data point selected uniformly at random, so every identity that holds for a covariance matrix holds for it. As an estimator of the covariance matrix of a probabilistic model behind the data points, the divisor m-1 removes the bias. Neither convention gives the smallest expected squared error: shrinking the entries toward a multiple of the identity matrix trades a bias for a smaller spread and beats both when d is comparable to m (Chen et al., 2010). In machine learning, the sample covariance matrix of the feature vectors of a training set is what a method reads when it compares the features with each other rather than with the label. Principal component analysis extracts the eigenvectors of Ĉ belonging to the largest eigenvalues and uses them as the new features (see dimensionality reduction). The choice of divisor does not move these directions: the two versions differ by a positive scalar factor, so they have the same eigenvectors, and their eigenvalues differ by that same factor (pythondemos/samplecovmtx.py). With centered features, Ĉ is also the matrix (1/m) Xᵀ X built from the feature matrix X, whose eigenvalues set the condition number that controls how many steps gradient descent needs for the empirical risk minimization of linear regression (see condition number).",
+   "abstract": "The sample covariance matrix of a dataset is the covariance matrix of the random vector obtained by selecting one of its data points uniformly at random. Its diagonal entries are the sample variances of the individual features, and its off-diagonal entries are the sample covariances between pairs of features, the covariances under the empirical distribution. The sample covariance matrix is used in principal component analysis for constructing a linear feature transformation, and its condition number determines how many gradient descent steps linear regression needs and how robust its solution is against perturbations of the training set.",
+   "description": "Consider a dataset D of m data points, characterized by feature vectors x(1), …, x(m) ∈ Rd. One such dataset D(Krems) consists of 1824 data points that represent daily weather conditions from 2020 to 2024 at Krems an der Donau (Austria). Each data point is characterized by the air temperature at 06:00 (UTC) and at 15:00 (UTC) of that day, both in degrees C. The sample covariance matrix records how much each of these features varies across the data points and how much the two vary together. In general, the sample covariance matrix of D is defined as the covariance matrix with respect to the empirical distribution P(D) induced by D (Bishop, 2006, Sect. 2.3.4). It is given explicitly by \\begin{equation}\n\t\t\t\n\t\t\t\\widehat{{\\mathbf C}} = \\frac{1}{m} \\sum_{r=1}^{m} \\big( {\\mathbf x}^{(r)}\\!-\\!\\widehat{\\boldsymbol \\mu} \\big) \\big( {\\mathbf x}^{(r)}\\!-\\!\\widehat{\\boldsymbol \\mu} \\big)^{\\top} \\text{,}\n\t\t\\end{equation} where μ denotes the sample mean of D. The sample covariance matrix Eq. (1) is the covariance matrix of the random vector obtained by selecting a data point of D uniformly at random. For the weather dataset D(Krems), the two diagonal entries of Ĉ are 63.01 and 85.72, and both off-diagonal entries are 65.40 (pythondemos/samplecovmtx.py). An unbiased variant of the sample covariance matrix is defined as (Anderson, 2003, Sect. 3.3; Casella and Berger, 2002, Def. 5.2.3) \\begin{equation}\n\t\t\t\n\t\t\t\\widetilde{\\widehat{{\\mathbf C}}} = \\frac{1}{m-1} \\sum_{r=1}^{m} \\big( {\\mathbf x}^{(r)}\\!-\\!\\widehat{\\boldsymbol \\mu} \\big) \\big( {\\mathbf x}^{(r)}\\!-\\!\\widehat{\\boldsymbol \\mu} \\big)^{\\top} \\text{.}\n\t\t\\end{equation} Under an independent and identically distributed assumption for the generation of the data points, Ĉ̃ is an unbiased estimator for the covariance matrix of the underlying probability distribution. The proof is the one for the sample variance, applied to each entry of the matrix: the sum of the centered outer products equals Σr x(r) (x(r))ᵀ - m μ μᵀ, and taking expectations leaves (m-1) times the covariance matrix (Casella and Berger, 2002, Thm. 5.2.6). The biased and the unbiased variant are related as Ĉ̃ = (m)/(m-1) Ĉ, i.e., they are almost identical unless the size m of the dataset is small. Fig. 1 shows how fast the gap closes: averaged over many datasets drawn from the 1824 days, the divisor m gives half the variance of the temperature at 06:00 for two data points, two percent below it for sixty, and one percent for one hundred, while the divisor m-1 sits on it throughout. The sample covariance matrix Ĉ is a useful statistic for a dataset. For example, principal component analysis uses the eigenvalue decomposition of Ĉ to construct a linear feature transformation (see dimensionality reduction). The choice of divisor does not move the directions it extracts: the two variants differ by a positive scalar factor, so they have the same eigenvectors (pythondemos/samplecovmtx.py). With centered features, Ĉ is the matrix (1/m) Xᵀ X built from the feature matrix X, so its condition number, the ratio between its largest and its smallest eigenvalue, is the condition number of Xᵀ X. That ratio determines how many steps gradient descent needs for the empirical risk minimization of linear regression, since the error shrinks by at most the factor 1 - 1/κ per step (Boyd and Vandenberghe, 2004, Sect. 9.3.1). The same ratio bounds how far a perturbation of the training set can move the learned model parameters (Golub and Loan, 2013, Thm. 5.3.1) (see condition number, feature matrix).",
    "synonyms": [],
    "see_also": [
     "covmtx",
@@ -12759,7 +12760,9 @@
     "empiricaldistribution",
     "variance",
     "estimator",
-    "pca"
+    "unbiasedest",
+    "pca",
+    "condnr"
    ],
    "references": [
     {
@@ -12773,16 +12776,44 @@
      "url": "https://doi.org/10.1007/978-0-387-45528-0"
     },
     {
-     "key": "ShrinkageMMSECovEst",
+     "key": "AndersonMultivariateStatisticalAnalysis",
      "authors": [
-      "Chen",
-      "Wiesel",
-      "Eldar",
-      "Hero III"
+      "Anderson"
      ],
-     "year": "2010",
-     "title": "Shrinkage Algorithms for MMSE Covariance Estimation",
-     "venue": "IEEE Trans. Signal Processing"
+     "year": "2003",
+     "title": "An Introduction to Multivariate Statistical Analysis",
+     "venue": "Wiley"
+    },
+    {
+     "key": "CasellaBergerStatInf",
+     "authors": [
+      "Casella",
+      "Berger"
+     ],
+     "year": "2002",
+     "title": "Statistical Inference",
+     "venue": "Duxbury"
+    },
+    {
+     "key": "BoydConvexBook",
+     "authors": [
+      "Boyd",
+      "Vandenberghe"
+     ],
+     "year": "2004",
+     "title": "Convex Optimization",
+     "venue": "Cambridge Univ. Press",
+     "url": "https://doi.org/10.1017/CBO9780511804441"
+    },
+    {
+     "key": "GolubVanLoanBook",
+     "authors": [
+      "Golub",
+      "Loan"
+     ],
+     "year": "2013",
+     "title": "Matrix Computations",
+     "venue": "The Johns Hopkins Univ. Press"
     }
    ],
    "readiness": 90,
@@ -12791,10 +12822,10 @@
    "demo": "https://dictionaryofml.org/terms/samplecovmtx.py",
    "notebook": "https://dictionaryofml.org/terms/samplecovmtx.ipynb",
    "sha256": {
-    "samplecovmtx.ipynb": "9cbb7b0dc97bfdaf272c37e87f9ecb3413471d22c96a3b1fb48373a18055f9ed",
-    "samplecovmtx.md": "86ee0fc6a5b3effc079cae1da84ece23881def0d0ca69038110e5de6edcf0fcb",
-    "samplecovmtx.py": "0cbb819b9262a9b3d4eeed3a32a023001c30649c3522c93ece37619da2888abf",
-    "samplecovmtx.tex": "aa63a772614e418e27b101338524d72405791b1cf5474300455592ebb4609c7f"
+    "samplecovmtx.ipynb": "25e24ebadb5bffd4d81653da162a66d8b05144dcfb2c5f6b12960ef7da667605",
+    "samplecovmtx.md": "8cd2f2481f9437c69e71f3db71176cda2583f2ebede75b6fe8088c5693e70b8e",
+    "samplecovmtx.py": "b2e9ddcf9cc835bcb1d85f10e878f6197f92b781dd75f02ac421c142ef0476a9",
+    "samplecovmtx.tex": "ebb1ea380540cf0de339a5eea080a0f91efb6f5b793592731770ca0c995ca9ce"
    }
   },
   {
