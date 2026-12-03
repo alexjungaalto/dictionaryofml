@@ -1881,10 +1881,14 @@ PIPELINE = [
      "Ein Sprachmodell übersetzt jeden Auftrag; jeder Auftrag nennt alle verlinkten Begriffe mit "
      "Genus, Plural und Genitiv. Nach einer Ablehnung bekommt ein zweiter Versuch die Befunde als "
      "Auflage, wahlweise auf einem stärkeren Modell."),
-    ("takebacks", [],
-     "Mechanisch zurückgenommen werden die Fehler, die das Modell regelmäßig macht: ein "
-     "Dezimalkomma in einer Formel, ein übersetzter, gebeugter oder verlorener Schlüssel, eine "
-     "ausgepackte Zahl, ein überzähliger Registereintrag, ein Unterstrich in einem Pfad."),
+    ("takebacks", ["_restore_math", "_repair_gls", "_rewrap_gls", "_rewrap_numbers",
+                   "_trim_index", "_unescape_paths"],
+     "Sieben regelmäßige Fehler des Modells werden automatisch rückgängig gemacht, je mit "
+     "Beispiel: ein Dezimalkomma in einer Formel ($0,85$ für $0.85$), ein übersetzter oder "
+     "gebeugter Schlüssel (\\gls{Datensatzes} für \\gls{dataset}), ein verlorener Querverweis "
+     "(„Schicht“ für \\gls{layer}), ein hinzugefügter (\\gls{cluster}, wo das Englische keinen "
+     "hat), eine Zahl ohne Dollarzeichen (2024 für $2024$), ein zweiter \\index-Eintrag, ein "
+     "als \\_ geschriebener Unterstrich in einem Dateipfad."),
     ("repair:article", ["_fix_article_gender"],
      "Ein Artikel gegen das Genus der Tabelle wird berichtigt, wo seine Form den Fall festlegt "
      "(„einen“ ist Akkusativ Maskulinum und sonst nichts); eine regierende Präposition "

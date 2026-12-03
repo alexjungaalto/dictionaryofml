@@ -761,32 +761,35 @@ def last_updated(key):
     return _UPDATED[key]
 
 
-def german_method_last_updated():
-    """The date the German method page's SOURCE last changed, or None.
+def page_source_last_updated(func_name, *extra_paths):
+    """The date a generated page's SOURCE last changed, or None.
 
-    The page has no file of its own: it is german_method_page() below plus
-    the pipeline manifest of scripts/translate_entries.py, whose every
-    change the page must reflect. So the stamp is the later of the last
-    commit touching that function's line span (git log -L, as for a term)
-    and the last commit touching translate_entries.py. Not the build date,
-    for the same reason as last_updated(): the page is rewritten on every
-    run. None outside a git checkout, and the caller then omits the line."""
+    A page such as how-it-is-made.html or the German method page has no
+    file of its own: it is a function of this script, plus for the German
+    page the pipeline manifest of scripts/translate_entries.py, whose every
+    change the page must reflect. So the stamp is the latest of the last
+    commit touching that function's line span (git log -L, as last_updated
+    does for a term) and the last commit touching each extra path. Not the
+    build date, for the same reason as last_updated(): the page is rewritten
+    on every run. None outside a git checkout, and the caller then omits the
+    line rather than printing a date it cannot support."""
     me = os.path.abspath(__file__)
     try:
         src = open(me, encoding="utf-8").read()
     except OSError:
         return None
-    m = re.search(r"^def german_method_page\(", src, re.M)
+    m = re.search(r"^def " + re.escape(func_name) + r"\(", src, re.M)
     if not m:
         return None
     nxt = re.search(r"^def ", src[m.end():], re.M)
     start = src[:m.start()].count("\n") + 1
     end = start + src[m.start():m.end() + (nxt.start() if nxt else 0)].count("\n")
+    argvs = [["git", "log", "-1", "--no-patch", "--format=%cs",
+              f"-L{start},{end}:{os.path.relpath(me, ROOT)}"]]
+    argvs += [["git", "log", "-1", "--format=%cs", "--", path]
+              for path in extra_paths]
     dates = []
-    for argv in (["git", "log", "-1", "--no-patch", "--format=%cs",
-                  f"-L{start},{end}:{os.path.relpath(me, ROOT)}"],
-                 ["git", "log", "-1", "--format=%cs", "--",
-                  os.path.join("scripts", "translate_entries.py")]):
+    for argv in argvs:
         try:
             out = subprocess.run(argv, cwd=ROOT, capture_output=True,
                                  text=True, timeout=30)
@@ -795,6 +798,11 @@ def german_method_last_updated():
         if out.returncode == 0 and out.stdout.strip():
             dates.append(out.stdout.strip().splitlines()[0].strip())
     return max(dates) if dates else None
+
+
+def german_method_last_updated():
+    return page_source_last_updated(
+        "german_method_page", os.path.join("scripts", "translate_entries.py"))
 
 
 def demo_last_updated(key):
@@ -3698,7 +3706,9 @@ def method_page(conv, build_dir):
   <p>The notation the entries share is collected in the
   <a href="symbols.html">List of symbols</a>.</p>
 """
-    body = f"""  <h1>How this book is built</h1>
+    stamp = page_source_last_updated("method_page")
+    updated = (f'\n  <p class="updated">Updated on {stamp}</p>' if stamp else "")
+    body = f"""  <h1>How this book is built</h1>{updated}
   <p class="sub">The idea the dictionary is organized around, the practices
   applied to each entry, and the checks run over it.</p>
 {intro_block}
@@ -3725,8 +3735,8 @@ def method_page(conv, build_dir):
     first={{full name (ABBR)}}, text={{ABBR}},
     type=CHAPTER_TYPE
 }}</pre>
-  <p>From that source, scripts derive every output without a second copy of
-  the text. The book itself is typeset by LuaLaTeX with the glossaries
+  <p>From that source, scripts derive every output; no second copy of the
+  text exists anywhere. The book itself is typeset by LuaLaTeX with the glossaries
   package. <code>export_terms.py</code> typesets each entry as a standalone
   publication — title, abstract, definition, cross references, the
   reference list resolved from the shared bibliography — and skips entries
@@ -3743,10 +3753,19 @@ def method_page(conv, build_dir):
   its results written to CSV files that the entry's pgfplots figures read
   directly, so a figure in the PDF and its preview on the term page show
   the same numbers. The script is cut into blocks that the term page
-  publishes as notebook cells beside the paragraphs they back. Every
-  revision of an entry is one commit that names the term, so the history of
-  a definition is one search of the log, and reviews arrive as annotated
-  PDFs whose marks are extracted and answered one by one.</p>
+  publishes as notebook cells beside the paragraphs they back. Each script
+  ends in explicit checks of the numbers the entry quotes, and the checks
+  are written against what the entry says rather than what the script
+  computes. The reason is one failure: for three days the entry on
+  distribution shift showed a scatterplot whose caption described the
+  summer days after deployment while the plotted rows were winter days. Every quoted
+  number was correct, because it was computed on the right array; only the
+  file written for the plot came from the wrong one, and no check read that
+  file. The check that would have caught it compares the plotted feature
+  values with the winter maximum, and every plot file now carries one.
+  Every revision of an entry is one commit that names the term, so the
+  history of a definition is one search of the log, and reviews arrive as
+  annotated PDFs whose marks are extracted and answered one by one.</p>
 
   <h2>How an entry is shaped</h2>
   <p>Every entry follows the same four beats, in order. It opens on a
@@ -3759,8 +3778,8 @@ def method_page(conv, build_dir):
   the mechanism behind it. It reports <strong>the result on that
   problem</strong>, with the numbers the entry's own script computes. And
   it closes on <strong>where the method fails and what to use
-  instead</strong> — not a verdict, but the trade, what the choice costs
-  and what it buys.</p>
+  instead</strong>: not a verdict on the method, but what it costs and
+  what it gives in return.</p>
   <p>The last beat is the one a dictionary usually leaves out, and it is
   the one a reader deciding between two methods needs. The entry on the
   mean squared error, for example, ends by saying that squaring lets a
@@ -3774,30 +3793,40 @@ def method_page(conv, build_dir):
 
   <h2>Evidence for the statements</h2>
   <p>A statement in an entry is backed by a citation, by a figure or
-  derivation in the entry, or by a numerical experiment. Where it rests on
-  an experiment, the script is published beside the term, so the computation
-  can be repeated. A checker, <code>check_claims</code>, reads the entry
-  sentence by sentence and lists statements for which it finds none of
-  these. A second pass of the same checker asks of every sentence what it
-  means precisely, and flags wrong quantifiers, glosses that conflict with
-  the formal definition, and referents that are never named. A third pass
-  reads the cited works themselves: it retrieves the passages of the source
-  closest to the sentence and flags a claim the retrieved passages do not
-  carry. Each list is a working list: it records what has not been backed
-  yet, not a guarantee that nothing remains.</p>
+  derivation in the entry, or by a numerical experiment. Where the backing
+  is an experiment, the script is published beside the term, so the
+  computation can be repeated. A checker, <code>check_claims</code>, reads
+  the entry sentence by sentence and lists statements for which it finds
+  none of these. A second pass of the same checker asks of every sentence
+  what it means precisely, and flags wrong quantifiers, glosses that
+  conflict with the formal definition, and referents that are never named:
+  "the iterates converge" without saying to what, or "methods of the same
+  form" where no form was named. A third pass reads the cited works
+  themselves: it retrieves the passages of the source closest to the
+  sentence and flags a claim the retrieved passages do not carry. Its test
+  case was a planted sentence saying that Grad-CAM keeps the largest
+  gradient over the grid; the cited paper averages the gradients over the
+  grid, and the pass reported the sentence as unsupported. Each list is a
+  working list: it records what has not been backed yet, not a guarantee
+  that nothing remains.</p>
 
   <h2>Citation pinpoints</h2>
-  <p>A citation names a location in a work — a section, a numbered result,
+  <p>A citation names a location in a work: a section, a numbered result,
   an example. A citation can name the right work and the wrong location in
   it, which a check of the bibliography does not detect. A checker,
   <code>check_ref_accuracy</code>, therefore locates the pinpoint in the
   text of the source, and the passage found there is compared with the
-  statement it supports. Two corrections made this way:
+  statement it supports. Three corrections made this way:
   an identity displayed in Sect.&nbsp;2.3.1 of Boyd and Vandenberghe had
   been cited to 2.5.1, where it is proved rather than stated; a definition
   of completeness had been cited to the Hilbert-space chapter of Bauschke
   and Combettes, which assumes it, rather than to Sect.&nbsp;1.12, which
-  states it. A complementary checker, <code>check_canonical_refs</code>,
+  states it; and the definition of the validation error had been cited to
+  Sect.&nbsp;1.3 of Bishop, which introduces the validation set but never
+  the error computed on it. The last one shows the common fault: a
+  pinpoint that resolves, reads plausibly, and still does not state the
+  claim it was attached to, so the checker reports a passage that only
+  implies a claim separately from one that contradicts it. A complementary checker, <code>check_canonical_refs</code>,
   asks the question the others cannot: it names the most authoritative
   works for the concept — the paper that coined the term, the standard
   textbook, a survey — and reports which of them the entry does not
@@ -3806,28 +3835,52 @@ def method_page(conv, build_dir):
   <h2>Automated checks</h2>
   <p>More than forty checkers run over an entry, and one command runs the
   whole suite and renders the findings as one page per term, defects
-  first. Every checker, every house rule and the screen that enforces it,
+  first. Every checker, every house rule and the checker that enforces it,
   are listed on <a href="linters.html">the linters page</a>, generated from
-  the project's manifest at each build. Some checkers are mechanical scans of the LaTeX source:
-  <code>check_articles</code> flags an article that disagrees with the
-  rendered form of an abbreviation ("a LLM"), and re-reads the typeset PDF,
-  where the first use of a term expands its abbreviation;
-  <code>check_plurals</code> flags a plural inconsistent with its term;
-  <code>check_figures</code> a figure without a caption or never referenced,
-  a boxed legend, a gridded plot; <code>check_macros</code> and
-  <code>check_raw_notation</code> notation written out where a macro exists;
-  <code>check_margins</code> text overflowing the margin;
-  <code>check_bullshit</code> filler vocabulary, vague intensifiers, and
-  comparisons whose second term is never named;
-  <code>check_circular</code> a sentence that argues for what the text
-  already granted; <code>check_types</code> a property the book does not
-  define for that object ("the hypothesis space is too rich"). Others read
-  the prose with a language model: <code>check_jargon</code> applies a
-  checkable-claim test to metaphors ("workhorse", "under the hood");
-  <code>check_figures</code>, in its second pass, judges grayscale
-  renders of every figure, where color must never be the only channel
-  separating two elements. Most checkers are advisory — they report
-  candidates, and the decision stays with the author.</p>
+  the project's manifest at each build. Most of them exist because a
+  reviewer found the fault once; each is named here with the fault it
+  catches.</p>
+  <ul>
+  <li><code>check_articles</code>: the article before an abbreviation,
+  which depends on what is rendered. A term's first use in an entry
+  expands ("a large language model"), every later use abbreviates ("an
+  LLM"), so the same source can need "a" in one place and "an" in the
+  next. The checker reads the typeset PDF to decide.</li>
+  <li><code>check_plurals</code>: a plural made by appending "s" to a
+  linked term, which renders the abbreviation's parenthesis inside the
+  word, "floating-point operation (FLOP)s".</li>
+  <li><code>check_figures</code>: a figure without a caption or never
+  referenced in the prose, a legend drawn with a box, a gridded plot, a
+  caption that names "the dashed arrows" over arrows that are solid, and
+  two curves that differ only in color, which a grayscale print cannot
+  tell apart.</li>
+  <li><code>check_macros</code> and <code>check_raw_notation</code>: a
+  quantity written out where the book has a macro for it,
+  <code>\\mathbf{{x}}</code> for the feature vector instead of
+  <code>\\featurevec</code>, which would let one entry typeset it
+  differently from all others.</li>
+  <li><code>check_margins</code>: a line of the typeset entry running
+  into the margin, usually a long formula or URL.</li>
+  <li><code>check_bullshit</code>: filler vocabulary ("paradigm",
+  "leverage"), vague intensifiers ("very large", "roughly"), and a
+  comparison whose second term is never named ("methods of the same
+  form").</li>
+  <li><code>check_circular</code>: a sentence that argues for what the text
+  already granted, "three examples of Hilbert spaces are ... the first is
+  complete and is therefore a Hilbert space".</li>
+  <li><code>check_types</code>: a property the book does not define for
+  that object, "the hypothesis space is too rich", where the book measures
+  a hypothesis space by its size.</li>
+  <li><code>check_jargon</code>, with a language model: a metaphor that
+  carries no claim a student could check ("the workhorse of
+  optimization", "under the hood"), as against one that does ("the penalty
+  term shrinks the parameters").</li>
+  <li><code>check_figures</code>, second pass, with a language model:
+  grayscale renders of every figure, judged for whether every distinction
+  the caption makes survives without color.</li>
+  </ul>
+  <p>Most checkers are advisory: they report candidates, and the decision
+  stays with the author.</p>
 
   <h2>Composition</h2>
   <p>Three checkers judge quality rather than correctness, reviewing each
@@ -3840,19 +3893,19 @@ def method_page(conv, build_dir):
   a near miss, and a handle — the symbol, slogan, or story by which a
   reader retrieves the entry. <code>check_mcenerney</code> applies
   McEnerney's doctrine of reader value: name the problem the entry
-  resolves, and its cost, before the solution. Two lexical siblings,
-  <code>check_register</code> and <code>check_pruning</code>, screen the
-  register (padding constructions, stance adverbs, light-verb periphrasis)
-  and prune sentences whose deletion loses nothing, with a stricter
+  resolves, and its cost, before the solution. Two word-level checkers,
+  <code>check_register</code> and <code>check_pruning</code>, flag padding
+  ("one way to do this is", "note that", "makes use of" for "uses",
+  "clearly") and sentences whose deletion loses nothing, with a stricter
   standard for abstracts, where every sentence must carry an essential
-  point. These screens are the most deferential in the pipeline: the
-  doctrines are adapted to the entry form (an entry has no introduction in
-  which to preview itself, and cross-references stand in for hierarchical
-  development), and house style overrides them where they conflict — the
-  publisher's impersonal voice wins over Bertsekas's active-voice advice.
-  What survives the adaptation is the useful core: a reviewer that asks,
-  for every entry, what the reader gains, which neighboring concept they
-  might confuse it with, and which sentence they will remember it by.</p>
+  point. These three doctrines are applied more loosely than the other
+  checks: they are adapted to the entry form (an entry has no
+  introduction in which to preview itself, and cross-references stand in
+  for a chapter's development), and house style overrides them where they
+  conflict; the publisher's impersonal voice wins over Bertsekas's advice
+  to write "we". What remains is a reviewer that asks, for every entry,
+  what the reader gains, which neighboring concept they might confuse it
+  with, and which sentence they will remember it by.</p>
 
   <h2>Terminology</h2>
   <p>One word per concept. Where the literature uses one word for two
@@ -3860,7 +3913,7 @@ def method_page(conv, build_dir):
   maps the feature vector of a data point to another feature vector, while a
   <em>feature map</em> is the grid of activations produced by one channel of
   a convolutional layer. Both names are standard in their own literature,
-  which is why the distinction is recorded. Two checkers hold the line:
+  which is why the distinction is recorded. Two checkers enforce it:
   <code>check_wording_consistency</code> flags an entry that mixes variants
   of one concept (<em>sample</em>, <em>instance</em> and
   <em>observation</em> for data point), and
@@ -3968,7 +4021,18 @@ def german_translation_facts(n_published=None):
     except Exception:
         pass
     cache = glob.glob(os.path.join(ROOT, "translations", "de", "*.tex"))
-    facts["n_cached"] = len(cache)
+    # only the cached translations of PUBLISHED entries count, else the
+    # page said "von den 152 ... sind 155 übersetzt" (2026-12-03)
+    tj = os.path.join(ROOT, "termsite", "terms.json")
+    published = None
+    if os.path.isfile(tj):
+        try:
+            with open(tj, encoding="utf-8") as fh:
+                published = {t["key"] for t in json.load(fh).get("terms", [])}
+        except Exception:
+            published = None
+    facts["n_cached"] = (sum(os.path.basename(fn)[:-4] in published for fn in cache)
+                         if published is not None else len(cache))
     models = set()
     for fn in cache:
         with open(fn, encoding="utf-8") as fh:
@@ -4035,8 +4099,8 @@ def german_method_page(n_published=None):
   <p>Übersetzt wird der Quelltext, nicht die exportierte HTML- oder
   Markdown-Fassung. Nur so bleiben Abbildungen, Bildunterschriften,
   Formeln, Literaturverweise, Registereinträge und das typografisch gesetzte
-  PDF erhalten; eine Übersetzung der fertigen Seite bekäme die Prosa und
-  verlöre alles andere.</p>
+  PDF erhalten. Eine Übersetzung der fertigen HTML-Seite würde nur den
+  Fließtext erfassen und alles andere verlieren.</p>
 
   <h2>Die Fachbegriffe</h2>
   <p>Welcher deutsche Name für welchen Begriff steht, entscheidet nicht das
@@ -4079,8 +4143,8 @@ def german_method_page(n_published=None):
   Geteilt wird nur an einer Absatzgrenze, nie innerhalb eines Satzes,
   und jeder Auftrag nennt dieselben verwiesenen Begriffe, so dass
   Benennung und Genus über die Teile hinweg gleich bleiben. Die Grenzen
-  sind eng, weil ein Modell mit der Länge eines Auftrags anfängt,
-  Querverweise zu verlieren. Formeln, die Makros des
+  sind klein, weil das Modell in einem langen Auftrag Querverweise
+  weglässt. Formeln, die Makros des
   Buchs (ein Makro je Größe, so dass der Merkmalsvektor in jedem Eintrag
   gleich gesetzt wird), die Schlüssel der Querverweise, die
   Zitierschlüssel, Labels und die Pfade zu den Datendateien der
@@ -4093,8 +4157,7 @@ def german_method_page(n_published=None):
   Modell, und das kann es nur, wenn es das Genus kennt.</p>
 
   <h2>Fälle und Endungen</h2>
-  <p>Hier liegt der eine Punkt, an dem Deutsch mehr verlangt als
-  Englisch. Der englische Quelltext schreibt jeden verlinkten Begriff als
+  <p>An einer Stelle verlangt das Deutsche mehr als das Englische. Der englische Quelltext schreibt jeden verlinkten Begriff als
   <code>\gls{{key}}</code>, und im Englischen ist das immer richtig, weil
   ein Substantiv dort keine Fälle hat. Im Deutschen rendert derselbe
   Aufruf stets den Nominativ, der Satz braucht aber oft eine andere Form:
@@ -4109,8 +4172,8 @@ def german_method_page(n_published=None):
   Namens, die sich regelmäßig aus dem Artikel ergeben.</p>
   <p>Welche Form ein Satz braucht, steht erst nach der Übersetzung fest:
   der Artikel oder die Präposition vor dem Verweis sagt den Fall. Ein
-  Werkzeug liest deshalb die übersetzte Prosa und schreibt den Verweis
-  um, wo ein Fall oder eine schwache Endung verlangt ist, in die
+  Programmschritt liest deshalb die übersetzte Prosa und schreibt den
+  Verweis um, wo ein Fall oder eine schwache Endung verlangt ist, in die
   Standardform <code>\glslink{{key}}{{flektierter Name}}</code> des
   Pakets <code>glossaries</code>: der Link zum Eintrag bleibt, das Wort
   wird gebeugt. Aus <code>aus den $40$ \glspl{{datapoint}}</code> wird so
@@ -4133,22 +4196,23 @@ def german_method_page(n_published=None):
   Gradient</em> statt <em>das Gradient</em>); jeder übrige Befund geht
   als Auflage in den zweiten Übersetzungsauftrag und lässt den Eintrag
   scheitern, wenn er bleibt. Rechtschreib- und Typografieregeln sind
-  ausgenommen, weil Fachvokabular und TeX-Reste sie überfluten würden.
-  Was LanguageTool nicht sieht, ist die Mehrzahl der Fehler, die ein
-  Leser dann doch findet: ein Dativ Plural ohne Artikel (<em>auf
+  ausgenommen, weil sie bei Fachwörtern und TeX-Befehlen fast nur
+  Fehlmeldungen geben. Die meisten Fehler, die ein Leser findet, sieht
+  LanguageTool nicht: ein Dativ Plural ohne Artikel (<em>auf
   ungelabelten Datenpunkte</em>), ein Genitiv nach einem Zahlwort, eine
   Adjektivendung nach <em>beide</em>. Auf fünf solcher Sätze aus der
-  ersten Lesung der deutschen Ausgabe meldete es keinen einzigen. Diese
-  Klassen werden deshalb deterministisch aus der Tabelle repariert
-  (siehe oben) und der Rest von einer Leseprüfung gefunden.</p>
+  ersten Durchsicht der deutschen Ausgabe meldete es keinen einzigen.
+  Diese Fehlerarten werden deshalb mit festen Regeln aus der Tabelle
+  berichtigt (siehe oben); den Rest findet die Leseprüfung.</p>
 
   <h2>Die Leseprüfung</h2>
   <p>Die Strukturprüfung belegt, dass die Übersetzung jeden Verweis, jede
   Formel und jedes Zitat behalten hat; Deutsch lesen kann sie nicht. Eine
-  tägliche Durchsicht der veröffentlichten Seiten gegen ihre englischen
-  Zwillinge fand am ersten Tag achtzehn Kongruenzfehler auf sechs Seiten,
-  die Strukturprüfung und LanguageTool hatten passieren lassen. Dieselbe
-  Lesung geschieht seither vor dem Aufbau der Seite: ein Sprachmodell
+  tägliche Durchsicht der veröffentlichten Seiten neben ihren englischen
+  Vorlagen fand am ersten Tag achtzehn Fehler in Artikel, Fall oder
+  Endung auf sechs Seiten (zum Beispiel <em>einen Wahrscheinlichkeit</em>),
+  die Strukturprüfung und LanguageTool nicht gemeldet hatten. Dieselbe
+  Durchsicht läuft seither vor jedem Aufbau der Seite: ein Sprachmodell
   liest die deutsche Prosa neben der englischen, mit der Namensliste der
   verlinkten Begriffe, und meldet jeden Befund als genaue Textstelle mit
   Korrektur. Übernommen wird eine Korrektur nur, wenn ihre Textstelle
@@ -4165,20 +4229,50 @@ def german_method_page(n_published=None):
   der englischen gleicht: dieselben Querverweis-Schlüssel in derselben
   Zahl (ein <code>\glslink</code> zählt als Verwendung seines Schlüssels),
   dieselben Zitierschlüssel, dieselben Labels und Verweise, dieselben
-  Formeln (bis auf die Wörter in <code>\text{{}}</code>, die übersetzt
+  Formeln (bis auf die Wörter in <code>\\text{{}}</code>, die übersetzt
   werden dürfen), dieselben Makros, dieselben Umgebungen, dieselben
-  Datendateien, ebenso viele Registereinträge. Ein Modell, das hilfsbereit
-  einen Schlüssel eindeutscht, einen Verweis fallen lässt oder eine Formel
-  umschreibt, scheitert hier und nicht erst beim Setzen. Mechanisch
-  zurückgenommen werden vor der Prüfung die Fehler, die das Modell
-  regelmäßig macht: ein Dezimalkomma in einer Formel wird aus der
-  englischen Quelle wieder zum Punkt, ein übersetzter oder gebeugter
-  Schlüssel durch den englischen ersetzt, ein hinzugefügter Verweis in
-  Klartext aufgelöst, ein fallengelassener um das Wort der Tabelle
-  wiederhergestellt, eine ausgepackte Zahl wieder in Mathematik gesetzt.
-  Scheitert die Prüfung, wird die Übersetzung ein zweites Mal
+  Datendateien, ebenso viele Registereinträge. Eine Übersetzung, die
+  einen Schlüssel übersetzt, einen Verweis weglässt oder eine Formel
+  ändert, wird hier abgewiesen, bevor sie gesetzt wird.</p>
+  <p>Sechs Fehler macht das Modell so regelmäßig, dass sie vor der
+  Prüfung automatisch rückgängig gemacht werden. Je ein Beispiel aus den
+  Übersetzungsläufen:</p>
+  <ul>
+  <li><strong>Dezimalkomma in einer Formel.</strong> Für
+  <code>$0.85$</code> schreibt das Modell <code>$0,85$</code>, obwohl
+  Formeln unverändert bleiben sollen. Jede Formel, die sich von der
+  englischen nur durch solche Kommas unterscheidet, wird durch die
+  englische ersetzt.</li>
+  <li><strong>Übersetzter Schlüssel.</strong> Ein Querverweis hat einen
+  festen englischen Schlüssel: <code>\\gls{{dataset}}</code>. Das Modell
+  schreibt daraus <code>\\gls{{Datensatz}}</code> oder, nach dem Satz
+  gebeugt, <code>\\gls{{Datensatzes}}</code>. Beides ist kein Schlüssel
+  mehr; der englische wird aus der Vorlage zurückgesetzt.</li>
+  <li><strong>Verlorener Querverweis.</strong> Aus
+  <code>\\gls{{layer}}</code> wird das bloße Wort <em>Schicht</em>, und
+  der Link zum Eintrag ist weg. Das Wort wird wieder zu
+  <code>\\gls{{layer}}</code>.</li>
+  <li><strong>Hinzugefügter Querverweis.</strong> Das Modell verlinkt ein
+  Wort, das die englische Vorlage nicht verlinkt: ein
+  <code>\\gls{{cluster}}</code> zu viel. Der überzählige Verweis wird zum
+  bloßen Namen <em>Cluster</em>.</li>
+  <li><strong>Zahl ohne Formelzeichen.</strong> Die Vorlage setzt eine
+  Jahreszahl als Formel, <code>$2024$</code>; das Modell schreibt
+  <em>2024</em> ohne die Dollarzeichen. Die Zahl wird wieder als Formel
+  gesetzt.</li>
+  <li><strong>Zweiter Registereintrag.</strong> Jeder Eintrag hat genau
+  einen <code>\\index{{...}}</code> für das Buchregister; das Modell fügt
+  einen zweiten für den deutschen Namen hinzu. Er wird entfernt.</li>
+  </ul>
+  <p>Dazu kommt ein siebter, der nicht das Modell, sondern LaTeX
+  betrifft: in einem Dateipfad wie
+  <code>pythondemos/linreg_fit.csv</code> schreibt das Modell den
+  Unterstrich als <code>\\_</code>, wie es in Fließtext richtig wäre; im
+  Pfad wird die Datei dann nicht gefunden. Der Unterstrich wird
+  zurückgesetzt.</p>
+  <p>Scheitert die Prüfung trotzdem, wird die Übersetzung ein zweites Mal
   angefordert, von einem stärkeren Modell und mit den gefundenen
-  Abweichungen im Auftrag; scheitert sie wieder, bleibt der Eintrag
+  Abweichungen im Auftrag. Scheitert sie wieder, bleibt der Eintrag
   unübersetzt und wird gemeldet.</p>
   <p>Jede angenommene Übersetzung wird anschließend wie ein englischer
   Eintrag als eigenständiges PDF gesetzt, mit deutschen Überschriften und
@@ -4191,15 +4285,15 @@ def german_method_page(n_published=None):
   <code>translations/de/&lt;key&gt;.tex</code> mit dem vollständigen
   deutschen Eintrag und, in ihrem Kopf, dem SHA-256-Hash des englischen
   Quelltexts. Ein Eintrag, dessen englische Quelle sich nicht geändert
-  hat, wird nie neu übersetzt; ein revidierter Eintrag fällt aus dem
-  Bestand und wird beim nächsten Lauf neu übersetzt. Die Dateien werden
+  hat, wird nie neu übersetzt; ein geänderter Eintrag gilt als veraltet
+  und wird beim nächsten Lauf neu übersetzt. Die Dateien werden
   wie die Daten der Abbildungen in die Versionsverwaltung übernommen, so
   dass jede Änderung an der Übersetzung als Unterschied lesbar ist und
   ein Aufbau der Seite kein Sprachmodell braucht. Die Strukturprüfung
-  kann jederzeit ohne Modell über den gesamten Bestand wiederholt
-  werden, und ebenso die deterministischen Reparaturen: eine Regel, die
-  nach einer Übersetzung hinzukommt, erreicht den Bestand durch einen
-  Lauf über alle Dateien, nicht durch 150 neue Übersetzungen.</p>
+  kann jederzeit ohne Modell über alle gespeicherten Übersetzungen
+  wiederholt werden, und ebenso die festen Reparaturregeln: eine Regel,
+  die nach einer Übersetzung hinzukommt, wird in einem Lauf auf alle
+  Dateien angewendet, statt 150 Einträge neu zu übersetzen.</p>
   <p>Drei Programme tun die Arbeit, und ihr Quelltext liegt offen im
   <a href="{COMPANION_URL}" rel="noopener">Begleit-Repositorium</a>:
   {script_link("translate_entries.py")} übersetzt einen Eintrag,
@@ -4230,8 +4324,8 @@ def german_method_page(n_published=None):
 
   <h2>Stand</h2>
   <p>{stand} Jeder übersetzte Eintrag hat seine Seite unter
-  <a href="./">dictionaryofml.org/de/</a>; für die übrigen führt der Weg
-  vorerst zur englischen Fassung. Die deutsche Prosa ist eine maschinelle
+  <a href="./">dictionaryofml.org/de/</a>; für die übrigen wird vorerst
+  auf die englische Fassung verwiesen. Die deutsche Prosa ist eine maschinelle
   Übersetzung der geprüften englischen Fassung und noch nicht Satz für
   Satz gegengelesen; maßgeblich ist der englische Eintrag. Hinweise auf
   Fehler sind willkommen.</p>
