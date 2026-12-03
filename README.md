@@ -11,6 +11,7 @@ states.
 | [`notebooks/`](notebooks/) | The per-term Python demos as Jupyter notebooks — each opens in Colab with one click from its [demo page](https://dictionaryofml.org) |
 | [`mldict/`](mldict/) | `mldict.sty`: the dictionary's notation as a LaTeX package (`\usepackage{mldict}`) |
 | [`mcp/`](mcp/) | An MCP server exposing the dictionary to AI assistants (Claude Code, VS Code Copilot, …) |
+| [`scripts/`](scripts/) | The Python scripts that make the German edition (translation, site build, page check), mirrored for reading; they run only inside the dictionary's private source tree |
 
 The notebooks and `mldict.sty` are generated from the dictionary's source;
 edits belong there, not here. The dictionary itself — definitions, symbol
