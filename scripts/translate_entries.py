@@ -655,6 +655,13 @@ _DAT_PL_DET = ("den", "allen", "diesen", "jenen", "keinen", "ihren", "seinen", "
 _NUMBER_WORDS = {"zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn",
                  "elf", "zwölf", "zwanzig", "dreißig", "vierzig", "fünfzig", "sechzig",
                  "siebzig", "achtzig", "neunzig", "hundert", "tausend"}
+# an article right before a preposition makes the prepositional phrase an
+# attribute ("die mit $2/m$ skalierten Singulärwerte"): the article's case holds
+_ATTR_ARTICLES = {"die", "der", "das", "diese", "jene", "alle", "welche", "eine", "ein",
+                  "keine", "jede", "jeder", "jedes"}
+# adverbs that may stand between a preposition and the adjective of its phrase
+_ADVERBS_OK = {"bereits", "schon", "noch", "bisher", "bislang", "nur", "erst", "zuvor",
+               "ebenfalls", "jeweils"}
 # the plural quantifiers that are dative only when nothing marks the case
 # before them: "allen Merkmalen" is dative, "der beiden Merkmale" genitive
 # and "die beiden Merkmale" nominative or accusative -- the word BEFORE the
@@ -912,8 +919,10 @@ def _split_det(m):
     # were both refused here until the German routine's first report
     # quoted "das trainierte tiefes Netz" and "allen vierzig rohen
     # Merkmale" (companion issue #36, 2026-12-03)
+    # an adverb between the preposition and the adjective ("aus bereits
+    # vorhandenen \glspl{feature}", issue #38) does not open a new phrase
     if not all(re.fullmatch(r"\$[^$]+\$|\d+|[a-zäöüß]+en?", w) or w in _NUMBER_WORDS
-               for w in between):
+               or w in _ADVERBS_OK for w in between):
         return None
     # a numeral AFTER an adjective opens a new phrase: "aus den vierzig rohen
     # zwei neue \glspl{feature}" is "aus den vierzig rohen [Messwerten]" and
@@ -921,6 +930,8 @@ def _split_det(m):
     # run (featlearn, 2026-12-03)
     seen_adj = False
     for w in between:
+        if w in _ADVERBS_OK:
+            continue
         is_num = w.isdigit() or w in _NUMBER_WORDS
         if is_num and seen_adj:
             return None
@@ -965,6 +976,22 @@ def _inflect_cases(translated, table, lang):
         if not row:
             return m.group(0)
         a = art.lower(); plural = "pl" in cmd; g = row.get("gender", "")
+        # "die mit $2/m$ skalierten quadrierten \glspl{singularvalue} sind":
+        # an article right before the preposition makes the prepositional
+        # phrase an attribute of the noun, whose case the ARTICLE sets
+        # (nominative plural here); the preposition governs only the words
+        # between (issue #38, featuremtx)
+        # Only when the preposition's object is a math span: "die aus denselben
+        # zehn \glspl{datapoint} gelernt wurden" is a relative clause whose
+        # dative is right, and a first version of this rule undid it
+        if (a in _DAT_PREPS or a in _ACC_PREPS) and between and between[0].startswith("$"):
+            words = [m.group(1)] + m.group(2).split()
+            idx = max(k for k, w in enumerate(words) if w == art)
+            prev_word = (words[idx - 1] if idx > 0
+                         else (re.search(r"([A-Za-zÄÖÜäöüß]+)\s*$",
+                                         translated[max(0, m.start() - 30):m.start()]) or [None, ""])[1])
+            if (prev_word or "").lower() in _ATTR_ARTICLES:
+                return m.group(0)
         name = row.get(f"name_{lang}", ""); gen = row.get("genitive_de", ""); datpl = row.get("datpl_de", "")
         # "dieses Minimums", "jedes Merkmals": for a NEUTER noun these forms
         # are also nominative and accusative ("dieses Minimum beträgt"), so
@@ -1005,6 +1032,42 @@ def _fix_bogus_gls(text):
     return re.sub(r"\\[Gg]lspllink\{", r"\\glslink{", text)
 
 
+_FEM_GEN_ART = {"des": "der", "eines": "einer", "dieses": "dieser", "jedes": "jeder",
+                "keines": "keiner"}
+
+
+def _undo_feminine_genitive(translated, table, lang):
+    """A feminine noun never takes a genitive -s: "des \\glslink{datasetsize}
+    {Datensatzgrößes}" and "des \\gls{datasetsize}s" (featurevec, issue #38)
+    go back to the nominative call with the feminine article, "der
+    \\gls{datasetsize}". Masculine and neuter names are left alone, since
+    there the form is a legitimate genitive."""
+    def fix(m):
+        art, key, text, glued = m.group(1), m.group(2), m.group(3), m.group(4)
+        row = table.get(key)
+        if not row or row.get("gender") != "f":
+            return m.group(0)
+        name = row.get(f"name_{lang}", "")
+        if text is not None and text not in (name + "s", name + "es"):
+            return m.group(0)
+        if text is None and glued not in ("s", "es"):
+            return m.group(0)
+        return f"{_FEM_GEN_ART[art.lower()]} \\gls{{{key}}}"
+    return re.sub(r"\b(des|eines|dieses|jedes|keines)\s+(?:\\glslink\{([\w-]+)\}\{([^{}]+)\}"
+                  r"|\\gls\{([\w-]+)\}([a-z]{1,2})(?![\w]))",
+                  lambda m: fix(_FemMatch(m)), translated)
+
+
+class _FemMatch:
+    """Normalize the two alternatives of _undo_feminine_genitive's pattern to
+    (article, key, link text or None, glued ending or None)."""
+    def __init__(self, m):
+        self._m = m
+        self.groups_ = (m.group(1), m.group(2) or m.group(4), m.group(3), m.group(5))
+    def group(self, i=0):
+        return self._m.group(0) if i == 0 else self.groups_[i - 1]
+
+
 def _repair_all(text, table, lang):
     """Every deterministic repair, in the order the translation path applies
     them. One definition, so --rerepair cannot drift from a fresh pass."""
@@ -1015,6 +1078,7 @@ def _repair_all(text, table, lang):
     text = _inflect_bare_plural(text, table, lang)
     text = _inflect_adjectives(text, table, lang)
     text = _strip_glued(text)
+    text = _undo_feminine_genitive(text, table, lang)
     text = _fix_calques(text)
     return text
 
@@ -1057,8 +1121,19 @@ def _inflect_bare_plural(translated, table, lang):
         if not row or text != (row.get("datpl_de") or "") or text == (row.get(f"plural_{lang}") or ""):
             return m.group(0)
         return f"{m.group(1)} {m.group(2)}\\glspl{{{key}}}"
-    return re.sub(r"\b(die|der|diese|jene)\s+((?:(?:beiden|allen|vielen|wenigen|einigen|mehreren|"
-                  r"[a-zäöüß]+en|\d+)\s+)+)\\glslink\{([\w-]+)\}\{([^{}]+)\}", back, out)
+    # "die vier \glslink{datapoint}{Datenpunkten} allein" is nominative
+    # (finetuning, issue #38): a number word counts like a quantifier
+    # ... and so is "die mit $2/m$ skalierten quadrierten \glslink{singularvalue}
+    # {Singulärwerten}": the prepositional phrase after the article is an
+    # attribute, and an earlier pass had inflected the noun to the dative
+    # of its preposition (featuremtx, issue #38); the optional group takes
+    # one preposition with a MATH object only -- "die aus denselben zehn
+    # Datenpunkten gelernt wurden" is a relative clause and keeps its dative
+    preps = "|".join(sorted(_DAT_PREPS | _ACC_PREPS))
+    return re.sub(r"\b(die|der|diese|jene)\s+((?:(?:" + preps + r")\s+\$[^$]+\$\s+)?"
+                  r"(?:(?:beiden|allen|vielen|wenigen|einigen|mehreren|"
+                  + "|".join(sorted(_NUMBER_WORDS)) + r"|[a-zäöüß]+en|\d+)\s+)+)\\glslink\{([\w-]+)\}\{([^{}]+)\}",
+                  back, out)
 
 
 def _inflect_adjectives(translated, table, lang):
@@ -1917,16 +1992,23 @@ PIPELINE = [
     ("repair:cases", ["_inflect_cases"],
      "Genitiv und Dativ Plural, die ein \\gls nicht setzen kann, werden aus der Tabelle als "
      "\\glslink geschrieben; ein Zahlwort trägt keinen Fall, ein Quantor nach die/der ist "
-     "nicht Dativ, dieses/jedes ist Genitiv nur vor einem Maskulinum."),
+     "nicht Dativ, dieses/jedes ist Genitiv nur vor einem Maskulinum, ein Adverb zwischen "
+     "Präposition und Adjektiv („aus bereits vorhandenen“) unterbricht die Phrase nicht, und "
+     "ein Artikel vor der Präposition („die mit $2/m$ skalierten“) macht sie zum Attribut, "
+     "dessen Fall der Artikel bestimmt."),
     ("repair:bareplural", ["_inflect_bare_plural"],
      "Ein Adjektiv in der starken Endung -en vor einem Plural ohne Artikel ist Dativ "
-     "(„auf ungelabelten Datenpunkten“); nach die/der plus Quantor geht ein Dativ Plural "
-     "zurück in den Plural."),
+     "(„auf ungelabelten Datenpunkten“); nach die/der plus Quantor oder Zahlwort („die vier“) "
+     "geht ein Dativ Plural zurück in den Plural."),
     ("repair:adjectives", ["_inflect_adjectives"],
      "Ein Name, der mit Adjektiven beginnt, erhält nach dem Artikel die schwache oder gemischte "
      "Endung („das tiefe Netz“, „beide linearen Abbildungen“)."),
     ("repair:glued", ["_strip_glued"],
      "Eine Endung, die das Modell hinter ein \\glslink geklebt hat, wird entfernt."),
+    ("repair:femgen", ["_undo_feminine_genitive"],
+     "Ein Genitiv-s an einem femininen Namen („des Datensatzgrößes“) ist keine deutsche Form: "
+     "der Verweis geht zurück in den Nominativ und der Artikel wird feminin („der "
+     "Datensatzgröße“)."),
     ("repair:calques", ["_fix_calques"],
      "Die Lehnübersetzung „Verlust auf einem Datenpunkt“ wird zu „für einen Datenpunkt“."),
     ("guard", ["--check"],
