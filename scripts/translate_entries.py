@@ -995,9 +995,20 @@ def _inflect_cases(translated, table, lang):
     return _LINK_PAT.sub(fix, translated)
 
 
+def _fix_bogus_gls(text):
+    """A command the model made up by merging two it knows, \\glspllink{k}{t}
+    for \\glslink{k}{t}, becomes the real one. The 3 Dec translation of
+    randomexperiment carried two; the structural guard counted neither (no
+    known command matches) and the site build failed on the page
+    ("unconverted LaTeX commands"), the first German page lost that way
+    (2026-12-04)."""
+    return re.sub(r"\\[Gg]lspllink\{", r"\\glslink{", text)
+
+
 def _repair_all(text, table, lang):
     """Every deterministic repair, in the order the translation path applies
     them. One definition, so --rerepair cannot drift from a fresh pass."""
+    text = _fix_bogus_gls(text)
     text = _fix_article_gender(text, table, lang)
     text = _fix_compounds(text, table, lang)
     text = _inflect_cases(text, table, lang)
@@ -1289,6 +1300,11 @@ def grammar_findings(text, table, lang):
 def guard(english, translated):
     """Return a list of human-readable differences; empty means accepted."""
     findings = []
+    # a \gls-family command glossaries does not define cannot be counted
+    # by the signature and fails the site build instead; name it here
+    for cmd in sorted(set(re.findall(r"\\([Gg]ls[A-Za-z]*)\b", translated)) - set(GLS_CMDS)):
+        findings.append(f"unknown command \\{cmd}: not one of "
+                        + ", ".join("\\" + c for c in GLS_CMDS))
     sig_en, sig_tr = signature(english), signature(translated)
     if _dollar_parity(translated) != _dollar_parity(english):
         # one dropped dollar shifts every later pairing (featuremtx, run 4
@@ -1882,13 +1898,14 @@ PIPELINE = [
      "Genus, Plural und Genitiv. Nach einer Ablehnung bekommt ein zweiter Versuch die Befunde als "
      "Auflage, wahlweise auf einem stärkeren Modell."),
     ("takebacks", ["_restore_math", "_repair_gls", "_rewrap_gls", "_rewrap_numbers",
-                   "_trim_index", "_unescape_paths"],
-     "Sieben regelmäßige Fehler des Modells werden automatisch rückgängig gemacht, je mit "
+                   "_trim_index", "_unescape_paths", "_fix_bogus_gls"],
+     "Acht regelmäßige Fehler des Modells werden automatisch rückgängig gemacht, je mit "
      "Beispiel: ein Dezimalkomma in einer Formel ($0,85$ für $0.85$), ein übersetzter oder "
      "gebeugter Schlüssel (\\gls{Datensatzes} für \\gls{dataset}), ein verlorener Querverweis "
      "(„Schicht“ für \\gls{layer}), ein hinzugefügter (\\gls{cluster}, wo das Englische keinen "
      "hat), eine Zahl ohne Dollarzeichen (2024 für $2024$), ein zweiter \\index-Eintrag, ein "
-     "als \\_ geschriebener Unterstrich in einem Dateipfad."),
+     "als \\_ geschriebener Unterstrich in einem Dateipfad, ein aus zwei bekannten Befehlen "
+     "zusammengezogener Befehl (\\glspllink für \\glslink)."),
     ("repair:article", ["_fix_article_gender"],
      "Ein Artikel gegen das Genus der Tabelle wird berichtigt, wo seine Form den Fall festlegt "
      "(„einen“ ist Akkusativ Maskulinum und sonst nichts); eine regierende Präposition "
@@ -1915,7 +1932,8 @@ PIPELINE = [
     ("guard", ["--check"],
      "Die Strukturprüfung vergleicht die Signatur mit der englischen: dieselben "
      "Querverweis-, Zitier- und Label-Schlüssel in derselben Zahl, dieselben Formeln, Makros, "
-     "Umgebungen und Datendateien, ebenso viele Registereinträge."),
+     "Umgebungen und Datendateien, ebenso viele Registereinträge; ein \\gls-Befehl, den das "
+     "Paket glossaries nicht kennt, ist ein Befund."),
     ("articles", [],
      "Ein Artikel, der dem Genus der Tabelle widerspricht und nicht berichtigt werden konnte, "
      "ist ein Befund."),
