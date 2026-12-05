@@ -1096,6 +1096,16 @@ LOCATOR_DE = [
     (r"\bAlg\.", "Alg."), (r"\bAlgorithms?\b", "Algorithmus"),
     (r"\bTables?\b", "Tabelle"), (r"\bTab\.", "Tab."),
     (r"\bpp?\.", "S."), (r"\bpages?\b", "S."),
+    # the rest of the locator vocabulary the published entries use; "Remark
+    # 2.44" survived on the gradient page (issue #40, finding 13)
+    (r"\bRemarks?\b", "Bemerkung"), (r"\bRem\.", "Bem."),
+    (r"\bAppendix\b", "Anhang"), (r"\bApp\.", "Anh."),
+    (r"\bExercises?\b", "Aufgabe"), (r"\bProblems?\b", "Aufgabe"),
+    (r"\bParts?\b", "Teil"), (r"\bAssumptions?\b", "Annahme"),
+    (r"\bObs\.", "Beob."), (r"\bObservations?\b", "Beobachtung"),
+    (r"\bChaps\.", "Kap."), (r"\bArts\.", "Art."),
+    (r"\bAbstract\b", "Zusammenfassung"), (r"\bFootnote\b", "Fußnote"),
+    (r"\bProof\b", "Beweis"), (r"\bNotes?\b", "Anmerkung"),
     (r"\band\b", "und"),
 ]
 
@@ -1608,6 +1618,12 @@ class Converter:
         def glslink(m):
             k, txt = m.group(1), m.group(2)
             self.seen.add(k)
+            # \glslink{key}{} is the translator's invisible link: the key is
+            # kept for the structural guard where the German compound has
+            # absorbed its word ("EM-Algorithmus" for "EM algorithm", issue
+            # #40); nothing is drawn, not even an empty anchor
+            if not txt:
+                return ""
             txt = self.protect(txt, self.mstore, r"(?<!\\)\$[^$]+\$", "M")
             txt = html.escape(txt, quote=False)
             return (f'<a href="{k}.html">{txt}</a>'
