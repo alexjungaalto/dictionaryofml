@@ -1466,6 +1466,45 @@ def _fix_ordinals(translated, english):
     return out
 
 
+# names the table retired, by key: a link in a cache that still carries one of
+# them is reset to the plain call. A general "text no longer names the term"
+# rule was tried first on 2026-12-05 and would have reset 46 links, most of
+# them right ("maximaler Likelihood" for Maximum-Likelihood-Schätzung,
+# "Entscheidungsgrenze" for a decision \gls{boundary}, the attributive
+# "Lipschitz"), so the list is explicit: add the old name when renaming a row.
+_RETIRED_NAMES = {
+    "highdimregime": ["hochdimensionales Regime"],                                   # -> hochdimensionaler Fall (author, 2026-12-05)
+    "banachfixedpoint": ["Banachscher Fixpunktsatz"],                                # -> Fixpunktsatz von Banach (2026-12-05)
+    "lime": ["lokale interpretierbare modellunabhängige Erklärungen"],               # -> LIME (2026-12-05)
+}
+
+
+def _stem(word):
+    w = word.lower().replace("ä", "a").replace("ö", "o").replace("ü", "u").replace("ß", "ss")
+    return re.sub(r"(?:en|er|el|es|s|e|n)$", "", w)
+
+
+def _reset_renamed_links(translated, table, lang):
+    """A \\glslink that still carries a name the table retired: after
+    "hochdimensionales Regime" became "hochdimensionaler Fall" (author's
+    decision, 2026-12-05), ridgeregression still linked "hochdimensionalen
+    Regime", since the repairs leave a link's text alone by design. A link
+    whose last word is a form of the retired name's last word goes back to
+    the plain call, and the article and case passes then inflect the
+    current name ("im hochdimensionalen Fall"). The retired names are an
+    explicit list, _RETIRED_NAMES, kept with the table."""
+    def fix(m):
+        key, text = m.group(1), m.group(2)
+        old = _RETIRED_NAMES.get(key)
+        if not old or not text:
+            return m.group(0)
+        last = _stem(re.split(r"[\s-]+", text.strip())[-1])
+        if any(last == _stem(re.split(r"[\s-]+", n)[-1]) for n in old):
+            return f"\\gls{{{key}}}"
+        return m.group(0)
+    return re.sub(r"\\glslink\{([\w-]+)\}\{([^{}]*)\}", fix, translated)
+
+
 def _reset_acronym_links(translated, table, lang):
     """A term whose German name IS its abbreviation (LIME, DBSCAN, SHAP) has
     no inflected forms, so a \\glslink carrying one is a leftover from an
@@ -1497,6 +1536,7 @@ def _repair_all(text, table, lang, english=""):
     `english` is the same field of the source, for the repairs that read
     it (the ordinal dot); the English is never changed."""
     text = _fix_bogus_gls(text)
+    text = _reset_renamed_links(text, table, lang)
     text = _fix_article_gender(text, table, lang)
     text = _fix_compounds(text, table, lang)
     text = _fold_echo(text, table, lang)
@@ -2565,6 +2605,11 @@ PIPELINE = [
      "behält den Bindestrich), ein Kopfnomen nach -ung, -heit, -keit, -schaft, -ion oder -tät "
      "mit Fugen-s („Bildsegmentierungsmethode“), und eine als Attribut gebrauchte Eigenschaft "
      "(„\\gls{Lipschitz}-stetig“ zu „Lipschitz-stetig“ statt „Lipschitz-Stetigkeit-stetig“)."),
+    ("repair:renamed", ["_reset_renamed_links"],
+     "Ein \\glslink, der noch einen von der Tabelle zurückgezogenen Namen trägt („hochdimensionalen "
+     "Regime“ nach der Umbenennung in „hochdimensionaler Fall“), geht zurück in den einfachen "
+     "Verweis, den die Artikel- und Fallregeln dann neu beugen („im hochdimensionalen Fall“); die "
+     "zurückgezogenen Namen stehen in einer Liste im Skript, die bei jeder Umbenennung wächst."),
     ("repair:acronym", ["_reset_acronym_links"],
      "Ein Begriff, dessen deutscher Name ein Akronym in Großbuchstaben ist (LIME, DBSCAN, "
      "SHAP), hat keine gebeugten Formen: ein \\glslink mit einem älteren Namen der "
