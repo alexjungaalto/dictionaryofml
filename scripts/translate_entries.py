@@ -1404,16 +1404,24 @@ def _undo_initial_genitive(translated, table, lang):
     #36). Two positions do decide it: a capitalized Jedes/Dieses opens the
     sentence and is its subject, and jedes/dieses after a preposition that
     takes the accusative ("für jedes Token", attention, issue #32) is an
-    object. Both go back to the plain call."""
+    object. Both go back to the plain call. So does a lowercase jedes/dieses
+    after any other lowercase word or a comma: a genitive attribute follows
+    its head noun ("die Skalierung jedes Merkmals", "mit einer Kopie jedes
+    Neurons"), which is capitalized, so after a verb, a conjunction or a
+    pronoun ("und jedes Arrays enthält", featurevec caption, issue #38;
+    "verschiebt jedes Clusterzentrums", "da jedes Labels") the phrase is a
+    subject or object; only a genitive preposition (wegen, mittels, ...)
+    keeps the genitive. 39 sites at introduction, 2026-12-06."""
     def fix(m):
         lead, det, key, text, ws = m.group(1) or "", m.group(2), m.group(3), m.group(4), m.group(5)
         row = table.get(key)
         if not row or row.get("gender") != "n" or text != (row.get("genitive_de") or ""):
             return m.group(0)
-        if not det[0].isupper() and lead.lower() not in _ACC_LEADS:
+        lower_lead = bool(lead) and lead[0].islower() and lead.lower() not in _GEN_DET and lead.lower() not in _ALL_DETS
+        if not det[0].isupper() and lead.lower() not in _ACC_LEADS and not lower_lead and lead:
             return m.group(0)
         return f"{lead}{ws}{det} \\gls{{{key}}}"
-    return re.sub(r"(?:([A-Za-zÄÖÜäöüß]+)|^|(?<=[.;:!?{(]))(\s*)\b(Jedes|Dieses|Welches|jedes|dieses|welches)\s+"
+    return re.sub(r"(?:\b([A-Za-zÄÖÜäöüß]+)|^|(?<=[.,;:!?{(]))(\s*)\b(Jedes|Dieses|Welches|jedes|dieses|welches)\s+"
                   r"\\glslink\{([\w-]+)\}\{([^{}]+)\}",
                   lambda m: fix(_LeadMatch(m)), translated, flags=re.M)
 
@@ -2596,9 +2604,11 @@ PIPELINE = [
      "der Verweis geht zurück in den Nominativ und der Artikel wird feminin („der "
      "Datensatzgröße“)."),
     ("repair:initialgen", ["_undo_initial_genitive"],
-     "Jedes/dieses vor einem Neutrum ist am Satzanfang und nach einer Präposition mit Akkusativ "
-     "kein Genitiv: „Jedes Ereignis“ und „für jedes Token“ statt „Jedes Ereignisses“ und „für "
-     "jedes Tokens“; mitten im Satz entscheidet weiter nur das Maskulinum."),
+     "Jedes/dieses vor einem Neutrum ist am Satzanfang, nach einer Präposition mit Akkusativ und "
+     "nach einem Verb, einer Konjunktion oder einem Komma kein Genitiv: „Jedes Ereignis“, „für "
+     "jedes Token“, „und jedes Array enthält“ statt „Jedes Ereignisses“, „für jedes Tokens“, „und "
+     "jedes Arrays enthält“; nur nach einem großgeschriebenen Kopfnomen („die Skalierung jedes "
+     "Merkmals“) oder einer Genitivpräposition bleibt der Genitiv."),
     ("repair:glue", ["_glue_compounds"],
      "Drei Bindestrich-Komposita auf einem einwortigen Begriff werden ein Wort: ein deutscher "
      "Vorsatz aus einer festen Liste („Einheits-\\gls{matrix}“ zu „Einheitsmatrix“; „Gram-Matrix“ "
