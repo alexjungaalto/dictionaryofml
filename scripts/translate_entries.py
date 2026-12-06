@@ -1484,6 +1484,8 @@ _RETIRED_NAMES = {
     "highdimregime": ["hochdimensionales Regime"],                                   # -> hochdimensionaler Fall (author, 2026-12-05)
     "banachfixedpoint": ["Banachscher Fixpunktsatz"],                                # -> Fixpunktsatz von Banach (2026-12-05)
     "lime": ["lokale interpretierbare modellunabhängige Erklärungen"],               # -> LIME (2026-12-05)
+    "abserr": ["absoluter Verlust"],                                                 # -> absolute Verlustfunktion (author, 2026-12-06)
+    "counterfactual": ["Kontrafaktum"],                                              # -> kontrafaktische Erklärung (author, 2026-12-06)
 }
 
 
