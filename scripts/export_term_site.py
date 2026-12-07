@@ -1106,6 +1106,7 @@ LOCATOR_DE = [
     (r"\bChaps\.", "Kap."), (r"\bArts\.", "Art."),
     (r"\bAbstract\b", "Zusammenfassung"), (r"\bFootnote\b", "Fußnote"),
     (r"\bProof\b", "Beweis"), (r"\bNotes?\b", "Anmerkung"),
+    (r"\bpart\b", "Teil"),      # "Thm. 3.11, part (a)" (hilbertspace, issue #42)
     (r"\band\b", "und"),
 ]
 

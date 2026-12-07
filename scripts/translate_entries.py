@@ -1735,6 +1735,11 @@ def _inflect_adjectives(translated, table, lang):
             # "beide lineare Abbildungen" -> "beide linearen Abbildungen"
             # (issue #36, finding 13)
             end = "en"
+        elif a in ("beiden", "allen", "vielen", "einigen", "mehreren", "wenigen") and plural:
+            # "die beiden lineare Abbildungen" -> "die beiden linearen
+            # Abbildungen": the quantifier after die/der is the determiner
+            # _split_det finds, and it was in no branch (inverse, issue #44)
+            end = "en"
         elif pm and pm.group(1) == "e":
             # a possessive in -e: feminine singular keeps the strong -e, the
             # plural takes -en ("seine euklidischen Abstände", gmm, #40)
@@ -2592,7 +2597,7 @@ PIPELINE = [
      "Clustern zugeordnet“)."),
     ("repair:adjectives", ["_inflect_adjectives"],
      "Ein Name, der mit Adjektiven beginnt, erhält nach dem Artikel die schwache oder gemischte "
-     "Endung („das tiefe Netz“, „beide linearen Abbildungen“), auch wenn das Adjektiv "
+     "Endung („das tiefe Netz“, „beide linearen Abbildungen“, „die beiden linearen Abbildungen“), auch wenn das Adjektiv "
      "großgeschrieben ist und auf -sch, -isch, -lich oder -al endet („das Gaußsche "
      "Mischmodell“, „der Künstlichen Intelligenz“); nach einem Possessivartikel gilt die "
      "gemischte Deklination („seine euklidischen Abstände“, „seine empirische Verteilung“)."),
