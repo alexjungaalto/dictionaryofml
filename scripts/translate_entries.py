@@ -1486,6 +1486,46 @@ _RETIRED_NAMES = {
     "lime": ["lokale interpretierbare modellunabhängige Erklärungen"],               # -> LIME (2026-12-05)
     "abserr": ["absoluter Verlust"],                                                 # -> absolute Verlustfunktion (author, 2026-12-06)
     "counterfactual": ["Kontrafaktum"],                                              # -> kontrafaktische Erklärung (author, 2026-12-06)
+    # 2026-12-07: five rows renamed to the attested German form, 31 rows
+    # without a German literature anchor keep the English name (author's
+    # decision: "for those terms without any good german literature anchor
+    # keep the english term")
+    "constrainedoptprob": ["eingeschränktes Optimierungsproblem"],                   # -> Optimierungsproblem mit Nebenbedingungen
+    "dataminprinc": ["Datensparsamkeitsprinzip"],                                    # -> Grundsatz der Datenminimierung (DSGVO Art. 5)
+    "sgd": ["Subgradientenabstieg"],                                                 # -> Subgradientenverfahren
+    "diffentropy": ["Differentialentropie"],                                         # -> differentielle Entropie
+    "stdnormvec": ["Standardnormal-Zufallsvektor"],                                  # -> standardnormalverteilter Zufallsvektor
+    "algconn": ["algebraische Konnektivität"],
+    "classactivationmap": ["Klassenaktivierungskarte"],
+    "contentprovenance": ["Inhaltsprovenienz"],
+    "contextualbandit": ["kontextueller Bandit"],
+    "cvxclustering": ["konvexes Clustering"],
+    "diffpriv": ["differenzielle Privatheit"],
+    "eerm": ["erklärbare empirische Risikominimierung"],
+    "featurestandardization": ["Merkmalsstandardisierung"],
+    "flnetwork": ["föderiertes Lernnetzwerk"],
+    "flowbasedclustering": ["flussbasiertes Clustering"],
+    "gbdt": ["Gradienten-Boosting-Entscheidungsbaum"],
+    "gtv": ["verallgemeinerte totale Variation"],
+    "gtvmin": ["verallgemeinerte Totalvariationsminimierung"],
+    "huberloss": ["Huber-Verlust"],
+    "huberreg": ["Huber-Regression"],
+    "ladregression": ["Kleinste-Absolute-Abweichungs-Regression"],
+    "localdataset": ["lokaler Datensatz"],
+    "majmin": ["Majorisierungs-Minimierungs-Algorithmus"],
+    "mechanisticinterpretability": ["mechanistische Interpretierbarkeit"],
+    "modelpruning": ["Modellpruning"],
+    "networklasso": ["Netzwerk-Lasso"],
+    "onlineGD": ["Online-Gradientenabstieg"],
+    "onlinemirrordescent": ["Online-Mirror-Descent"],
+    "postvar": ["Posterior-Varianz"],
+    "privattack": ["Datenschutzangriff"],
+    "privleakage": ["Datenschutzleckage"],
+    "rerm": ["regularisierte empirische Risikominimierung"],
+    "sampleweighting": ["Stichprobenwichtung"],
+    "testsetcontamination": ["Testdatensatzkontamination"],
+    "widematrix": ["breite Matrix"],
+    "zerogradientcondition": ["Nullgradientenbedingung"],
 }
 
 
@@ -2905,6 +2945,11 @@ def benennung_lines(row):
         m = re.match(r"AI Act(?: \(DE\))? Art\. ([\d]+(?: \(\d+\))?)(?:\s+'([^']+)')?", seg)
         if m:
             add(f"KI-Verordnung (AI Act), Art. {m.group(1)}" + (f": „{m.group(2)}“" if m.group(2) else "")); continue
+        # the GDPR's German text, "DSGVO Art. 5 Abs. 1 lit. c 'Datenminimierung'"
+        # (author's instruction, 2026-12-07: the regulation is the source)
+        m = re.match(r"DSGVO Art\. (\d+(?: Abs\. \d+)?(?: lit\. [a-z])?)(?:\s+'([^']+)')?$", seg)
+        if m:
+            add(f"Datenschutz-Grundverordnung (DSGVO), Art. {m.group(1)}" + (f": „{m.group(2)}“" if m.group(2) else "")); continue
         # Anything else is the author's shorthand to the author -- "KNN is
         # the common textbook abbreviation", "GENDER DIFFERS: table n,
         # Wiktionary m" -- and does not belong on the page: the German
