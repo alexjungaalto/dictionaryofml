@@ -1388,7 +1388,53 @@ def _glue_compounds(translated, table, lang):
         if adj.startswith("\\"):
             adj = "\\glslink{continuous}{stetig}"
         return f"\\glslink{{{key}}}{{{mm.group(1)}}}-{adj}"
-    return re.sub(r"\\gls\{([\w-]+)\}-(\\gls\{continuous\}|stetig[a-z]*)(?![\w-])", attributive, out)
+    out = re.sub(r"\\gls\{([\w-]+)\}-(\\gls\{continuous\}|stetig[a-z]*)(?![\w-])",
+                 attributive, out)
+
+    # (4) In a hyphen compound only the head declines, so a case form on the
+    # first element is no German form: "\glslink{label}{Labels}-Werts" and
+    # "\glslink{cluster}{Clusters}-Index" put the genitive on the first half
+    # (lda four times, kmeans once, issue #46, findings 8 and 11). The
+    # trigger is a case form OF THE TABLE, so a linking -s that belongs to
+    # the name itself ("Merkmalsraum") is never touched.
+    def first_element(m):
+        key, text, head = m.groups()
+        row = table.get(key)
+        name = (row or {}).get(f"name_{lang}", "")
+        if not row or not name or text == name:
+            return m.group(0)
+        if text not in {row.get("genitive_de", ""), row.get("datpl_de", "")}:
+            return m.group(0)
+        return f"\\glslink{{{key}}}{{{name}}}-{head}"
+    out = re.sub(r"\\glslink\{([\w-]+)\}\{([^{}]+)\}-([A-ZÄÖÜ][A-Za-zÄÖÜäöüß]*)",
+                 first_element, out)
+
+    # (5) The model also glues the stem onto the call itself, with no
+    # hyphen to glue across: "Normalen\gls{vector}", "Einheits\gls{norm}",
+    # "Innerklassen-Streu\gls{matrix}" render "NormalenVektor",
+    # "EinheitsNorm" and "Innerklassen-StreuMatrix", because a \gls sets the
+    # capitalized nominative (lda, kmeans, issue #46, finding 9). The word is
+    # already one word here, so the only thing wrong is the capital at the
+    # join; the prefix list of (1) does not apply, since the decision to glue
+    # has already been made -- "Normalen" and "Streu" are not in it.
+    def glued_stem(m):
+        stem, cmd, pl, key, lkey, ltext = m.groups()
+        key = key or lkey
+        row = table.get(key)
+        if not row or not single(row):
+            return m.group(0)
+        if ltext is not None:
+            head = ltext
+        else:
+            head = (row.get(f"plural_{lang}") or row.get(f"name_{lang}")) if pl \
+                else row.get(f"name_{lang}")
+        if not head or " " in head or "-" in head or not head[:1].isupper():
+            return m.group(0)
+        return f"\\glslink{{{key}}}{{{stem}{head[:1].lower()}{head[1:]}}}"
+    return re.sub(r"(?<![\w\\-])([A-ZÄÖÜ][A-Za-zÄÖÜäöüß]*(?:-[A-ZÄÖÜ][A-Za-zÄÖÜäöüß]*)*)"
+                  r"(?:\\([Gg]ls(pl)?)\{([\w-]+)\}"
+                  r"|\\glslink\{([\w-]+)\}\{([^{}]*)\})(?![\w-])",
+                  glued_stem, out)
 
 
 _ACC_LEADS = {"für", "durch", "gegen", "ohne", "um", "in", "auf", "an", "über", "unter",
@@ -1672,7 +1718,11 @@ def _inflect_bare_plural(translated, table, lang):
                                      or lead.lower() in _DAT_PL_LEADS):
             return m.group(0)
         return f"{lead}{ws}{num} \\glspl{{{key}}}"
-    out = re.sub(r"(?:([A-Za-zÄÖÜäöüß]+)|^|(?<=[.;:!?{(]))(\s*)\b(" + "|".join(sorted(_NUMBER_WORDS))
+    # ")" belongs in the lead class for the panel markers of a caption:
+    # "(a) Vier \glslink{datapoint}{Datenpunkten}" is nominative and was
+    # missed because the character before the numeral is ")" (kfoldcv,
+    # issue #46, finding 5)
+    out = re.sub(r"(?:([A-Za-zÄÖÜäöüß]+)|^|(?<=[.;:!?{()\]]))(\s*)\b(" + "|".join(sorted(_NUMBER_WORDS))
                  + "|" + "|".join(w.capitalize() for w in sorted(_NUMBER_WORDS))
                  + r")\s+\\glslink\{([\w-]+)\}\{([^{}]+)\}",
                  lambda m: numeral(_LeadMatch(m)), out, flags=re.M)
@@ -2632,7 +2682,8 @@ PIPELINE = [
      "Ein Adjektiv in der starken Endung -en vor einem Plural ohne Artikel ist Dativ "
      "(„auf ungelabelten Datenpunkten“); nach die/der plus Quantor oder Zahlwort („die vier“) "
      "geht ein Dativ Plural zurück in den Plural, ebenso nach einem bloßen Zahlwort ohne "
-     "Präposition davor („bilden drei Cluster“, „Zwei Datenpunkte“ am Satzanfang); vor einem "
+     "Präposition davor („bilden drei Cluster“, „Zwei Datenpunkte“ am Satzanfang, „(a) Vier "
+     "Datenpunkte“ nach der Panel-Marke einer Bildunterschrift); vor einem "
      "Partizip, das den Dativ regiert, wird ein Plural ohne Artikel Dativ („verschiedenen "
      "Clustern zugeordnet“)."),
     ("repair:adjectives", ["_inflect_adjectives"],
@@ -2657,11 +2708,15 @@ PIPELINE = [
      "jedes Arrays enthält“; nur nach einem großgeschriebenen Kopfnomen („die Skalierung jedes "
      "Merkmals“) oder einer Genitivpräposition bleibt der Genitiv."),
     ("repair:glue", ["_glue_compounds"],
-     "Drei Bindestrich-Komposita auf einem einwortigen Begriff werden ein Wort: ein deutscher "
+     "Fünf Komposita auf einem einwortigen Begriff werden ein deutsches Wort: ein deutscher "
      "Vorsatz aus einer festen Liste („Einheits-\\gls{matrix}“ zu „Einheitsmatrix“; „Gram-Matrix“ "
      "behält den Bindestrich), ein Kopfnomen nach -ung, -heit, -keit, -schaft, -ion oder -tät "
-     "mit Fugen-s („Bildsegmentierungsmethode“), und eine als Attribut gebrauchte Eigenschaft "
-     "(„\\gls{Lipschitz}-stetig“ zu „Lipschitz-stetig“ statt „Lipschitz-Stetigkeit-stetig“)."),
+     "mit Fugen-s („Bildsegmentierungsmethode“), eine als Attribut gebrauchte Eigenschaft "
+     "(„\\gls{Lipschitz}-stetig“ zu „Lipschitz-stetig“ statt „Lipschitz-Stetigkeit-stetig“), "
+     "ein Bindestrich-Kompositum, dessen erstes Glied gebeugt ist („Labels-Werts“ zu "
+     "„Label-Werts“, „Clusters-Index“ zu „Cluster-Index“, denn nur der Kopf wird gebeugt), und "
+     "ein Vorsatz, den das Modell ohne Bindestrich an den Verweis geklebt hat "
+     "(„Normalen\\gls{vector}“ gesetzt „NormalenVektor“, jetzt „Normalenvektor“)."),
     ("repair:renamed", ["_reset_renamed_links"],
      "Ein \\glslink, der noch einen von der Tabelle zurückgezogenen Namen trägt („hochdimensionalen "
      "Regime“ nach der Umbenennung in „hochdimensionaler Fall“), geht zurück in den einfachen "
