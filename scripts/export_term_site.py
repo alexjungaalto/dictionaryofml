@@ -344,8 +344,14 @@ FIG_PREAMBLE = r"""\documentclass[border=4pt]{standalone}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
 \usepgfplotslibrary{groupplots,fillbetween}
+% patterns: the hatched cells of iou's bitmaps and the postaction fills of
+% exp3, featuremtx, gaussrv, hedge, interpretability, secureaggregation and
+% spca. Missing here until 2026-12-08, while the master document and the
+% per-term export preamble both had it, so a figure using a pattern failed
+% to compile to SVG and the page silently fell back to an embedded PDF --
+% the third preamble of the same family to be caught short of a library.
 \usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds,matrix,shapes,
-  shadows,intersections,trees,shapes.geometric}
+  shadows,intersections,trees,shapes.geometric,patterns}
 \definecolor{darkgreen}{rgb}{0.0, 0.5, 0.0}
 \definecolor{aaltoBlue}{RGB}{0, 51, 102}
 \definecolor{pinegreen}{cmyk}{0.92,0,0.59,0.25}
@@ -437,6 +443,9 @@ CSS = """
   p.pubversion { margin: .2rem 0 .6rem; font-size: .95rem;
                  border-left: 3px solid rgba(128,128,128,.45);
                  padding-left: .7rem; }
+  p.mtnote { margin: 1.6rem 0 .4rem; font-size: .95rem; font-weight: 600;
+             border: 1px solid rgba(128,128,128,.5); border-radius: 4px;
+             padding: .7rem .8rem; }
   h3.cell { font: 600 .82rem/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
     letter-spacing: .04em; text-transform: none; margin: 2rem 0 .3rem; }
   h3.cell a { text-decoration: none; }
@@ -4086,7 +4095,7 @@ def german_translation_facts(n_published=None):
 
 
 def german_method_page(n_published=None):
-    """Wie die deutsche Ausgabe entsteht: the German counterpart of
+    """Wie entsteht diese Übersetzung?: the German counterpart of
     how-it-is-made.html. The English page explains the book; this one
     explains the translation, since that is what stands between a German
     reader and the checked English source."""
@@ -4110,7 +4119,7 @@ def german_method_page(n_published=None):
     stamp = german_method_last_updated()
     updated = (f'\n  <p class="updated">Zuletzt geändert am {stamp}</p>'
                if stamp else "")
-    body = f"""  <h1>Wie die deutsche Ausgabe entsteht</h1>{updated}
+    body = f"""  <h1>Wie entsteht diese Übersetzung?</h1>{updated}
   <p class="sub">Die deutsche Ausgabe wird aus der englischen abgeleitet:
   jeder Eintrag wird auf der Ebene seines LaTeX-Quelltexts übersetzt, mit
   einer vom Autor festgelegten Terminologie, und nur angenommen, wenn seine
@@ -4379,9 +4388,9 @@ def german_method_page(n_published=None):
             f'<link rel="alternate" hreflang="en" '
             f'href="{SITE_URL}/how-it-is-made.html">\n'
             f'<meta name="description" content="{desc}">\n'
-            + og_html("Wie die deutsche Ausgabe entsteht — Wörterbuch des "
+            + og_html("Wie entsteht diese Übersetzung? — Wörterbuch des "
                       "angewandten maschinellen Lernens", desc, url))
-    return page_de("Wie die deutsche Ausgabe entsteht — Wörterbuch des "
+    return page_de("Wie entsteht diese Übersetzung? — Wörterbuch des "
                    "angewandten maschinellen Lernens", body, head)
 
 
@@ -4696,13 +4705,25 @@ def term_page_html_de(key, entry, conv, entries, preview, n_en, n_de):
         f'Fassung</a>), erzeugt mit {html.escape(entry.get("model") or "einem Sprachmodell")}, '
         f'Fachbegriffe nach der Begriffstabelle der deutschen Ausgabe; '
         f'maßgeblich ist die englische Fassung.{stale} '
-        f'<a href="../{GERMAN_METHOD_PAGE}">Wie die deutsche Ausgabe entsteht</a>.</p>')
+        f'<a href="../{GERMAN_METHOD_PAGE}">Wie entsteht diese '
+        f'Übersetzung?</a></p>')
     parts.append(benennung_html(key, (_translate_entries_module().load_term_table("de")).get(key)))
     parts += ['<h2 id="cite">Diesen Eintrag zitieren</h2>',
               f'<p>Zitiert wird der englische Eintrag im Springer-Nachschlagewerk '
               f'<a href="{SPRINGER_BOOK_URL}"><em>{SPRINGER_BOOK}</em></a>; diese Seite '
               f'ist seine maschinelle Übersetzung und wird in der Notiz genannt.</p>',
               f'<pre class="cite">{html.escape(bibbox_de(key, entries[key].get("name") or key, name))}</pre>']
+    # The author's wording, verbatim and last on the page (2026-12-08): the
+    # note above states the facts of the run, this states the standing
+    # caveat, and a reader who scrolls to the end of a German entry must
+    # meet it without having to read the fine print of the note.
+    parts.append(
+        '<p class="mtnote">Das ist eine automatisch generierte Übersetzung '
+        'des entsprechenden englischen Wörterbuch-Eintrags. Die '
+        'Übersetzungsmethode wird kontinuierlich weiterentwickelt, kann aber '
+        'noch immer fehlerbehaftet sein. '
+        f'<a href="../{GERMAN_METHOD_PAGE}">Wie entsteht diese '
+        'Übersetzung?</a></p>')
     abstract_text = re.sub(r"<[^>]+>", "", abstract_html)
     if not abstract_text.strip():
         abstract_text = one_liner(key, entries)
@@ -4748,7 +4769,7 @@ def index_page_de(published_de, n_en, demo_keys=()):
   und auf das Python-Skript, das nachrechnet, was der Eintrag behauptet
   (<span class="demomark-note"><code>py</code></span>).</p>
 {search_html("", "Im Wörterbuch suchen…")}
-  <p class="sub"><a href="{GERMAN_METHOD_PAGE}">Wie die deutsche Ausgabe entsteht</a> ·
+  <p class="sub"><a href="{GERMAN_METHOD_PAGE}">Wie entsteht diese Übersetzung?</a> ·
   <a href="{SITE_URL}/" hreflang="en">Englische Ausgabe</a> ·
   <a href="symbols.html">Symbolverzeichnis</a> ·
   <a href="{SITE_URL}/demos.html" hreflang="en">Demos</a></p>
@@ -6810,6 +6831,17 @@ def term_needs_rebuild(key, terms_dir):
     # not from the term's own artifacts: a German twin that appeared or
     # vanished since the page was written must rewrite the page
     if (key in GERMAN_KEYS) != ('hreflang="de"' in page):
+        return True
+    # A page that fell back to term_page_pdf is not a finished page, it is
+    # the record of a failed render, so it is stale until it renders. The
+    # two checks above teach this predicate about an input it cannot see;
+    # this one is the other direction, evidence that the OUTPUT is
+    # defective. Without it a fallback outlives the fix for its own cause:
+    # on 2026-12-08 a figure using the patterns library failed because
+    # FIG_PREAMBLE lacked it, and the build after the preamble was mended
+    # reported "rebuilding 0 changed" and kept the embed page, since the
+    # term's artifacts had not moved and the renderer is not one of them.
+    if '<object class="pdf"' in page:
         return True
 
     def same_bytes(a, b):

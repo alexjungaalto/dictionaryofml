@@ -364,6 +364,11 @@
      "url": "https://dictionaryofml.org/terms/iidasspt.html"
     },
     {
+     "key": "iou",
+     "name": "intersection over union",
+     "url": "https://dictionaryofml.org/terms/iou.html"
+    },
+    {
      "key": "kfoldcv",
      "name": "k-fold cross-validation",
      "url": "https://dictionaryofml.org/terms/kfoldcv.html"
@@ -8522,6 +8527,88 @@
     "inverse.md": "657be5231f9da1ffca2d1a0f86809d921c447ac069ac22103c72d3d3d1e726db",
     "inverse.py": "284e7e48bd5406d18f34bdabf1ce2f511be3b6a52964a84199459370ba538c6c",
     "inverse.tex": "ddc5b9b1ce868507993db53406f427b6cbfc485d1d6792bf2841d44ba573fe2e"
+   }
+  },
+  {
+   "key": "iou",
+   "name": "intersection over union (IoU)",
+   "url": "https://dictionaryofml.org/terms/iou.html",
+   "pdf": "https://dictionaryofml.org/terms/iou.pdf",
+   "abstract": "The intersection over union (IoU) of two regions of a pixel grid is the number of pixels they share divided by the number of pixels in at least one of them. It measures how well a predicted region agrees with a reference region, and it is the metric that image segmentation and object detection judge a predicted region or a bounding box by. It counts no pixel that both regions leave out. That is what separates it from the accuracy of a pixel-wise binary classification, which stays high when the region of interest covers a small part of the image, as it does on imbalanced data. The intersection over union of two finite sets is the Jaccard index, and it equals the number of true positives divided by the number of true positives, false positives, and false negatives together. It says how much two regions overlap and nothing about where they differ, so a thin structure is penalized hardest. It is also piecewise constant and supplies no gradient, so training minimizes a differentiable substitute and reports the intersection over union for evaluation only.",
+   "description": "An aerial photograph of the Wachau, the Danube valley west of Krems an der Donau (Austria), is to be marked for water. A machine learning method decides for each pixel whether it shows the river, and a surveyor's marking records which pixels do. Both markings are regions of the same pixel grid, the predicted region SP and the reference region SR, and they overlap without agreeing (Fig. 1). Accuracy judges such a marking poorly, since the river covers a small part of the photograph: a pixel-wise accuracy stays high for a method that marks no pixel at all, which makes it unusable on imbalanced data. The intersection over union of two regions is the number of pixels they share divided by the number of pixels in at least one of them, \\begin{equation}\n\t\t\t\n\t\t\t\\operatorname{IoU}(\\mathcal{S}_{\\mathrm{P}}, \\mathcal{S}_{\\mathrm{R}}) :=\n\t\t\t\\frac{\\big| \\mathcal{S}_{\\mathrm{P}} \\cap \\mathcal{S}_{\\mathrm{R}} \\big|}\n\t\t\t{\\big| \\mathcal{S}_{\\mathrm{P}} \\cup \\mathcal{S}_{\\mathrm{R}} \\big|} \\text{.}\n\t\t\\end{equation} The ratio Eq. (1) is 1 for two regions that match and 0 for two that share no pixel. It counts only pixels that belong to at least one region, so the pixels both markings leave out do not enter it. This is what separates it from accuracy. The intersection over union of two finite sets is the Jaccard index (Jaccard, 1912), and it is the metric that image segmentation and object detection judge a predicted region or a bounding box by (Everingham et al., 2010). Fig. 1 is small enough to count. The two regions hold 16 pixels each, share 12, and cover 20 together, so the intersection over union is 12/20 = 0.6. Accuracy on the same grid is 88/96 = 0.92: the two markings disagree on eight pixels, and the other 88 include the 76 that neither marking claims. Each pixel is a data point of a binary classification here. The 12 shared pixels are then true positives, the 4 pixels in SP only are false positives, and the 4 pixels in SR only are false negatives. The three counts give a second form of the ratio Eq. (1), \\begin{equation}\n\t\t\t\n\t\t\t\\operatorname{IoU}(\\mathcal{S}_{\\mathrm{P}}, \\mathcal{S}_{\\mathrm{R}}) =\n\t\t\t\\frac{\\mathrm{TP}}{\\mathrm{TP} + \\mathrm{FP} + \\mathrm{FN}}\n\t\t\t\\text{,}\n\t\t\\end{equation} in which the true negatives are missing. The counts Eq. (2) also tie the metric to the two it is built from: precision is 12/16 = 0.75, recall is 12/16 = 0.75, and the harmonic mean of the two, the Dice coefficient, is 2 · 12 / (16 + 16) = 0.75. Dice is a strictly increasing function of the intersection over union, so the two rank any set of markings in the same order. Two limitations decide when the metric is the wrong one. It says how much two regions overlap and nothing about where they differ, so a thin structure is penalized hardest (Fig. 2). Shifting the marking of a river two pixels wide by one pixel leaves a third of the overlap, an intersection over union of 8/24 ≈ 0.33, while the same shift applied to a compact lake of the same 16 pixels leaves 12/20 = 0.6. Both markings are wrong by 8 pixels, and the metric penalizes the river twice as much. The ratio is also piecewise constant in the pixels it counts, so it supplies no gradient for training. Worse, two regions that do not touch give 0 whatever the distance between them. Training therefore minimizes a differentiable substitute, a Dice loss on soft labels (Milletari et al., 2016) or a generalized intersection over union that grows as two disjoint boxes approach (Rezatofighi et al., 2019), and reports IoU itself only for evaluation.",
+   "synonyms": [
+    "Jaccard index",
+    "Jaccard similarity coefficient"
+   ],
+   "see_also": [
+    "accuracy",
+    "precision",
+    "recall",
+    "imagesegmentation",
+    "objectdetection",
+    "binclass",
+    "imbalanceddata",
+    "metric"
+   ],
+   "references": [
+    {
+     "key": "Jaccard1912",
+     "authors": [
+      "Jaccard"
+     ],
+     "year": "1912",
+     "title": "The distribution of the flora in the alpine zone",
+     "venue": "New Phytologist",
+     "url": "https://doi.org/10.1111/j.1469-8137.1912.tb05611.x"
+    },
+    {
+     "key": "Everingham2010VOC",
+     "authors": [
+      "Everingham",
+      "Gool",
+      "Williams",
+      "Winn",
+      "Zisserman"
+     ],
+     "year": "2010",
+     "title": "The Pascal Visual Object Classes (VOC) Challenge",
+     "venue": "International Journal of Computer Vision",
+     "url": "https://doi.org/10.1007/s11263-009-0275-4"
+    },
+    {
+     "key": "Milletari2016VNet",
+     "authors": [
+      "Milletari",
+      "Navab",
+      "Ahmadi"
+     ],
+     "year": "2016",
+     "title": "V-Net: Fully convolutional neural networks for volumetric medical image segmentation",
+     "venue": "Proc. Fourth Int. Conf. 3D Vision (3DV)",
+     "url": "https://doi.org/10.1109/3DV.2016.79"
+    },
+    {
+     "key": "Rezatofighi2019GIoU",
+     "authors": [
+      "Rezatofighi",
+      "Tsoi",
+      "Gwak",
+      "Sadeghian",
+      "Reid",
+      "Savarese"
+     ],
+     "year": "2019",
+     "title": "Generalized intersection over union: A metric and a loss for bounding box regression",
+     "venue": "Proc. IEEE/CVF Conf. Computer Vision and Pattern Recognition (CVPR)",
+     "url": "https://doi.org/10.1109/CVPR.2019.00075"
+    }
+   ],
+   "readiness": 70,
+   "markdown": "https://dictionaryofml.org/terms/iou.md",
+   "latex": "https://dictionaryofml.org/terms/iou.tex",
+   "sha256": {
+    "iou.md": "9deed0b1d5f131c70c458e8c45c26b2f19ab31e345103c5cb4a57c3d1e99e20b",
+    "iou.tex": "57d98d61279c2901a7c190ecf310bc5c16cb2528d797bd03eedc8db701e438a9"
    }
   },
   {
