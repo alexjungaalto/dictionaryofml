@@ -1006,7 +1006,7 @@
    "notebook": "https://dictionaryofml.org/terms/LapMat.ipynb",
    "sha256": {
     "LapMat.ipynb": "072ab3234113b4416d0cdf301fe9af7aa03a926eaad7dfaa04e13b1331874abb",
-    "LapMat.md": "7fce23a8b567eee5d49af6d0e6bf8b4e8e5be9a3456002aa2c0b2bb9975a28f8",
+    "LapMat.md": "e8fbc8e85e573cc3834bfadae1c2c38d746a43ecf97b840f51da64cd7b2ccb1e",
     "LapMat.py": "9b3c438c3896f9c9a2f3a36ed5175e67e1947fde90c4c90b8b1430e059c0436d",
     "LapMat.tex": "09896c1b76e2c2fb5ccb35071f5a707ccf17596c69497b6d899a111c0da7a9cb"
    }
@@ -1070,7 +1070,7 @@
    "notebook": "https://dictionaryofml.org/terms/accuracy.ipynb",
    "sha256": {
     "accuracy.ipynb": "29abf70894804b69355fe2ce15e05db71755e48a34fef1d3f9d841f73c66c36c",
-    "accuracy.md": "2e49c5e5dc9c3d8b97ea36d51bf0d43b4ee4e51ee64007feae0aaaf8cbc561d7",
+    "accuracy.md": "ebd30a923e880dd73a8ae2bb0a9bed495f7f18beb14341946f1b92adea73201e",
     "accuracy.py": "eaafb209196c1a42a434bc36642c7beba5332b38e5dd7ff0a05bd05c1d4e84e8",
     "accuracy.tex": "ac493cef02c787b32fe8a76bca1dbfc62bac602e26844ba57f6011179113eb62"
    }
@@ -1179,7 +1179,7 @@
    "notebook": "https://dictionaryofml.org/terms/ann.ipynb",
    "sha256": {
     "ann.ipynb": "b0bd0e3835e203f1ab10eae1ff58389412e7d98db2336f1d1c055e08493d73c0",
-    "ann.md": "78e5df08a446cf640089f941a3d85c40459c400a8c55a47736f7d6a49a8977a8",
+    "ann.md": "29fdf4392802902ead4071121ef7ee11acee2b1c30e901a9aaf8d9decd94bfab",
     "ann.py": "3d56ea5dc1ab1bcaaa56ca96f90016e659886e3bb751c702fc4840146dec9f33",
     "ann.tex": "dc7232445bfa152c090b5f7e4d5e3b07b8809bcdb9dd873772f6b6d4c61bd0e3"
    }
@@ -1465,7 +1465,7 @@
    "notebook": "https://dictionaryofml.org/terms/autoencoder.ipynb",
    "sha256": {
     "autoencoder.ipynb": "7b4fe668ffb60da707c51ccb7a231ec12f0b4ede31a9b0dc4523abb911316f68",
-    "autoencoder.md": "71ecedec6b9ccc7dc4757bf2ad09622d7e0b7662cbf111c76023368b4fdde1ec",
+    "autoencoder.md": "df4d8096c222d9001976116b21564c7ce1c847530ed6efd7eb5de3b99e1c4259",
     "autoencoder.py": "42fb4a103c3781c3852e2046b8607edd357434473e7534ab9e2561d61f18dd95",
     "autoencoder.tex": "54529a86f3ac653eb55823f2c353ad32cd2247aa6ed1f32ac65177ccf923d6ae"
    }
@@ -1538,7 +1538,7 @@
    "notebook": "https://dictionaryofml.org/terms/backpropagation.ipynb",
    "sha256": {
     "backpropagation.ipynb": "f606543b37279c5a043de17402a70574a9253f51d670c32c66dae06826add000",
-    "backpropagation.md": "8da85c8e1f0f08ae83c337663a0ee87e011e05df37a63aefaae7ed916d144b5c",
+    "backpropagation.md": "70566012ca773e7e2cf0b51ea29e3f15ab6323fec4c716f92da2ea7f7ce3660d",
     "backpropagation.py": "bc084d49dfab63f3b4dfd9310ba716dc52348a56da1cbfe600f438f2eacaacd3",
     "backpropagation.tex": "6f2f538667fedbbec65d856e65d1eb8bc3310873b3f488c7e30c779b729dcc4d"
    }
@@ -1615,7 +1615,7 @@
    "notebook": "https://dictionaryofml.org/terms/bagging.ipynb",
    "sha256": {
     "bagging.ipynb": "3b2068c6bdf682898ee300c4a3b72401f9940e95fbd7b8cb9f1cbd2f6dedd76e",
-    "bagging.md": "ee6c8575a2fa628bfd4c5dcaaa9b5bea2832bab18f4fce4a8402345d77a7670b",
+    "bagging.md": "cd9dbc432c5d1c4776af4bdf2d9a890bc14233644c636dd780aad60c35aa2c4e",
     "bagging.py": "11c49c6aab3bc99635b7102689443bbd1453caabcf20d132008873dd432cf369",
     "bagging.tex": "5dea89042205522e88c12099aed6603fbe980f58bbf38eb32392c3ed327853f6"
    }
@@ -1675,7 +1675,7 @@
    "notebook": "https://dictionaryofml.org/terms/baselearner.ipynb",
    "sha256": {
     "baselearner.ipynb": "a60cad72e0ec91e6d6d2cd04029f65038a0504a147f2505eb0d31dee92841199",
-    "baselearner.md": "79446cfd93cc57d77b54032e774f233d08b195968f123605a95748daa400bcb6",
+    "baselearner.md": "72325d79bc47bc8b582aed33d73537cd3383b51d61db67f7bc378d4f7584709e",
     "baselearner.py": "7f497457bfc92be6035b5ec172140c565fb85e02edc887246a0a5f780d3c322c",
     "baselearner.tex": "f27ec6d79a25405874d8df08b09596e3eaa6e300e4ffef54792b8abe5888ad3f"
    }
@@ -1811,7 +1811,7 @@
    "notebook": "https://dictionaryofml.org/terms/baseline.ipynb",
    "sha256": {
     "baseline.ipynb": "69ed144d8e1b555c7f3b9694be13bd2ee393ed0a985d3e01b0b90779271108f0",
-    "baseline.md": "0aa224f9e379adf9c33080f4b929df095e4d6d78ff625df10f8c097cbfd632db",
+    "baseline.md": "3a73e5ad0348f6e2f4d5e171626f7c96b1d21a87f478ca4f987ca61af04114e8",
     "baseline.py": "2f35f77f62bec8a7def59454972f929b75e2900cf5f062d7341798a3f9f8e914",
     "baseline.tex": "6cd8b2c3184f541f55d96f82e5a45e4ffc0733911186ac980cee1f1fea7c6113"
    }
@@ -1889,7 +1889,7 @@
    "notebook": "https://dictionaryofml.org/terms/binclass.ipynb",
    "sha256": {
     "binclass.ipynb": "e28bd2d558961478d5da1026e91dccb4a73ae88b9d73565cc82be9fe0a5174e2",
-    "binclass.md": "a1fcf01d2bbc77138c483904dd3d32fa9153670830045484650ee691607859c5",
+    "binclass.md": "7dc5164229a487a3bbb8f9d1fda8eab4ecf232b7969be862276bc9600bcd300c",
     "binclass.py": "130b12f00bff758dcb684eab0811bc54a6e604884a0f4bcf1d079a8218f674d7",
     "binclass.tex": "1b2417c6ef89d95c26f657f6922241309182e72fa642373d36af584251c4aeee"
    }
@@ -1962,7 +1962,7 @@
    "notebook": "https://dictionaryofml.org/terms/boosting.ipynb",
    "sha256": {
     "boosting.ipynb": "d431e6fc96b787d5dbf72680a4307b23d9a9b2822be121d153caf6b7b8a18d79",
-    "boosting.md": "54c3b0ffa085a0250d7ed95a376bcb3111adc94f8004954b91b11fdd9dc8671c",
+    "boosting.md": "8d119be356c3b38af364ac3ef78092b37b502500daea63abcccbf5b607c9cd1e",
     "boosting.py": "3aa523e07cc688423a1d250ac28df01495d41a997ad13c3889e88db63d671dba",
     "boosting.tex": "31e5c477496625396ba426f228459066bda474adde6d5fed46dbd65b544988d5"
    }
@@ -2047,7 +2047,7 @@
    "notebook": "https://dictionaryofml.org/terms/bootstrap.ipynb",
    "sha256": {
     "bootstrap.ipynb": "868ea63b8eee61e7d643a3628f133eb1090a9c66be88cfa0c550839759dc4574",
-    "bootstrap.md": "dfeaaf0b362c2b83f814ca2a06b6e372ce9e85fee3e513815e9e9b15782a2305",
+    "bootstrap.md": "32a9a5e635d9318e6a9014e88af6d223ad29ab965c3737fd84dcad27a880a99c",
     "bootstrap.py": "9c6e75766e302159b3d0f06bca4b4e98edfc204c8316be105c5f4510e8f8c601",
     "bootstrap.tex": "b3e778381fed2a9deeb6d5fa9537d23d0ced4acd2a27082a03cb1fa37ad64ce4"
    }
@@ -2121,7 +2121,7 @@
    "notebook": "https://dictionaryofml.org/terms/cav.ipynb",
    "sha256": {
     "cav.ipynb": "7b66b4ef84296486a5176f15b5d16a803922650e005600c6fddd5a549a02cad2",
-    "cav.md": "edd0b60eff5bcabaf034738a79d6683f83e97c6e3017d9569508aa6d467649ea",
+    "cav.md": "ec74ff430d8153d2e62c0006db8af1a8829ba71d95ec6e9b50367b7762ffffc0",
     "cav.py": "226961f45198018028c985630fa148f7becd1b718bfbe1d532b8fb2599efbd7d",
     "cav.tex": "be28c871e99276eeb47e979c6e64620fc12233d3e93472e73a6ebc4257f5acd2"
    }
@@ -2229,7 +2229,7 @@
    "notebook": "https://dictionaryofml.org/terms/classification.ipynb",
    "sha256": {
     "classification.ipynb": "3121ba1b492960ef599cc8f370bc80979de9460c37d81c5e45aeb90e87983e9f",
-    "classification.md": "dcbc0bfe8ffa345713df4a2ac813a90b8e972fcd45d590cdaaa0309ad9230a9e",
+    "classification.md": "087954ed384533e519e00063fd1413a705229b1694fac6de650ab9a744172648",
     "classification.py": "6229ebcc5dae05d7b706d81ae1ac4360daf9ccdfea78046b85b4f12575ac7d78",
     "classification.tex": "0f7c1bfaa990e86d2d37b407feb9fca86f85a8e2898822722dd9d99e3d2355c2"
    }
@@ -2330,7 +2330,7 @@
    "notebook": "https://dictionaryofml.org/terms/cluster.ipynb",
    "sha256": {
     "cluster.ipynb": "039d628a34297c7d2472b1e71eee802e8bfe33dcb9cb825c1f220b2711868dc2",
-    "cluster.md": "3139b890c55010aede1d62049fdea09147051c3aecb056fd1e3f5c6bc5faca34",
+    "cluster.md": "e4764f5bb34c0a1307eecef1d38578c9dc3a4033c69a465ce79e49ffac5bb7f5",
     "cluster.py": "623d17b44d6164242033dc188bcf4c0539a83795a23b7e61651e70fdc0413404",
     "cluster.tex": "29b5d3bce50ad2ff0d87783edc35ead74e893e5bdf5787a1a96233510811bd4e"
    }
@@ -2476,7 +2476,7 @@
    "notebook": "https://dictionaryofml.org/terms/clustercentroid.ipynb",
    "sha256": {
     "clustercentroid.ipynb": "6680cb8757990d1e3ab65d616372ae8044b294473f07547851401844680dbe02",
-    "clustercentroid.md": "5b4f822f2268edeb669c1ee58dae54070fec3a4c63bd25bc7b46d4f7f4fd7f11",
+    "clustercentroid.md": "09ed21fd5512f76ac5538866c85ed7d97f07fbc9c2d683abb7b1d02ea9db9fd0",
     "clustercentroid.py": "3fb7788396d6d2965b0c99597664f91c796286c2844862f18969879ea14ca403",
     "clustercentroid.tex": "0ef15820a019e29cc8cb004b1a6a3cf45353c77fb0073edd4e0a2d8f06d13411"
    }
@@ -2727,7 +2727,7 @@
    "notebook": "https://dictionaryofml.org/terms/clustering.ipynb",
    "sha256": {
     "clustering.ipynb": "425b11a177c21db7a044108f862695592a819220d691a1f988a7d9b98b0bba8c",
-    "clustering.md": "6c2f1e3ac86d2e29df32dfc4e1af66fd26376502934535532b1fcc290608e3a6",
+    "clustering.md": "22c3ff986274374515a923dc26a4dca0eecfd5f0eb8165b97945c0aa899edee6",
     "clustering.py": "0aaaca56723b5964958fb24807c53ed6464005f5fcad32442da6e230930a83d0",
     "clustering.tex": "1d86531bc02f48b3422882a1c43bc51801c351117bbf5aefb2fd39eed2b40140"
    }
@@ -2838,7 +2838,7 @@
    "notebook": "https://dictionaryofml.org/terms/clusteringerror.ipynb",
    "sha256": {
     "clusteringerror.ipynb": "7c6beac6449d340b90b9ae4babaf710d8fef83cfe82c4667dc8eb7abb099370b",
-    "clusteringerror.md": "5709613fbc4569849dd1216d59ac2e67598b4a1c74a6e9a0b07214fca97d81d6",
+    "clusteringerror.md": "f5783a957bd67ca99b2dbb1e8b71c1674e43840f8b8ace056e01b6a9d59aa289",
     "clusteringerror.py": "5e4516b8a67941f823acb6bde2963bf1f2fd9acd429ccf637f7fa842ad4b105a",
     "clusteringerror.tex": "55c987da360266b0aecbbdb09e8030f57c2fd406c19aabdc44c89591ca1364ad"
    }
@@ -2886,7 +2886,7 @@
    "notebook": "https://dictionaryofml.org/terms/cm.ipynb",
    "sha256": {
     "cm.ipynb": "7cc740027c8077ad72cdfb5967bda7f837551fd097c60bafde40e79be63e06eb",
-    "cm.md": "45f2ab4897f05baed816b6299a0dd04ad703ae2e3a21df82804a231ab142c1f2",
+    "cm.md": "b131dec609a0025e7a444dc41b180bc3a2cc509e56643682d34de09d7b5fced3",
     "cm.py": "c6e2abca26f4268bad7cc4c0d442461149f0959e6d8d18260e99c24f70948872",
     "cm.tex": "8899a4d67d32d0ba1a26749f24bd4f236087147b52ec41026d67293bc1054728"
    }
@@ -3044,7 +3044,7 @@
    "notebook": "https://dictionaryofml.org/terms/correlation.ipynb",
    "sha256": {
     "correlation.ipynb": "79e83b7ca00df929db0a69dcd63f02a90980f3af121da16938af3baba16a03de",
-    "correlation.md": "f74e7bada44cfa54d83aada5a8eb7fb0831ff962f41e94e2f3127176cde0a420",
+    "correlation.md": "ff8f293271dad62532defebde2de6a03522f7ac2c1a98c95ccb81deb9b3ecf15",
     "correlation.py": "d93df14f173556a00ba26bfa3673c2af788f20632ff121d93d3c0e2e8f16825b",
     "correlation.tex": "84f324de226df6034f9e4b762cf89abd80204997af9287ef9f4edeadbefb262a"
    }
@@ -3152,7 +3152,7 @@
    "notebook": "https://dictionaryofml.org/terms/covmtx.ipynb",
    "sha256": {
     "covmtx.ipynb": "394034a6b576e76654d00d0f771d1d3e2a2fae0afe0e6675837cd479958e091b",
-    "covmtx.md": "dc5dd3e6109addd46b2fed376745f1417210d61f57e1dd2196f7f97f613dd75e",
+    "covmtx.md": "c4a4db5b73ce3d061efff6b2c7f04046883a2a9e8e0d60507f95032c7e99faff",
     "covmtx.py": "48cb7915f15d089222f784390a60b8d2ea5d0435041f67c8df69998d094f88ce",
     "covmtx.tex": "5a1efda1921825489758a83da67b773062520ec39bb54c01ff11e4be8a059968"
    }
@@ -3301,7 +3301,7 @@
    "notebook": "https://dictionaryofml.org/terms/dataaug.ipynb",
    "sha256": {
     "dataaug.ipynb": "13f5a48aa16105bf2a3f30f851d2e1460886b18e2869ac16457a3a099fe43b05",
-    "dataaug.md": "47053f26fcbb1092a7d3f1392d42e6567b111dfe152f65c0680251b70fd099e0",
+    "dataaug.md": "67f02611f15b497b8e985bda21d5dbf8b1104cd4da30b18bd64d98afca5fa3d6",
     "dataaug.py": "5f26f397c9550d467587950a284368ad87c5eb71dc1b00264feaa96b6a3eafa2",
     "dataaug.tex": "b0f8c88b9659b85b578ae784699edddcbe70107d3c2e0ed892ffc7ec5e1c4eea"
    }
@@ -3395,7 +3395,7 @@
    "notebook": "https://dictionaryofml.org/terms/dataimputation.ipynb",
    "sha256": {
     "dataimputation.ipynb": "bc79b41ff904f895dc93b26c129cbf849e8a084aaf7e584b1f9007ee779063b2",
-    "dataimputation.md": "9fc8c55b5c22188f967228ec603b664ca7d0568af8c07d5d9b93f76837885769",
+    "dataimputation.md": "37990d60eedffaf73a8e324532bcf3126d83bef68c396e038ec4c80d9939ac6b",
     "dataimputation.py": "c139680621d04392f3112d42a1527dcc6a78c66477a9369989601972234d29a2",
     "dataimputation.tex": "38cf850090dcdb11cf511c0d483cad6dd4a6bbcb8e1e169278e0e3c380cbc6b4"
    }
@@ -3449,7 +3449,7 @@
    "notebook": "https://dictionaryofml.org/terms/dataleakage.ipynb",
    "sha256": {
     "dataleakage.ipynb": "063937f0ae0e70d2d060523a569bb398fa87a928599ec05fbca6353d0f417ca2",
-    "dataleakage.md": "07f90c27fb2d51f49ccd1e130d9faaac7e68e5742d9a4220a98a97fdf5475ae3",
+    "dataleakage.md": "3ee058e8e4a2b772884e0ceefc1c33f98dd4028c1146b5aab94cec0765569e49",
     "dataleakage.py": "6b59d87be67099e6e24144b44900d61d51de27140c058f7c0662bc73c83884c5",
     "dataleakage.tex": "5525be8d3b8c04a9e6383d93f101a129f49f2f8e7833fa09fb2c5c1efce22968"
    }
@@ -3716,7 +3716,7 @@
    "notebook": "https://dictionaryofml.org/terms/dbscan.ipynb",
    "sha256": {
     "dbscan.ipynb": "bcae1bb142cd83ff3ded7508ac05dabb23a2e15f4cd240b8db71cf9f2b18c86e",
-    "dbscan.md": "5f4da8e1cd56481807b13c5eea4d594c68cd5d8c337447a0a9b87dfb0d68110f",
+    "dbscan.md": "1056ddc5d382fc3b410c2737f4ebb2ac082c41c7fb71a5cfeec754c06268b597",
     "dbscan.py": "fd1e0312e277caa2d5000b98b0db502d9e03f5d12ea0889f17a6b5be90f0eb44",
     "dbscan.tex": "12ac23b0e90259498ca3066d9cdcbfea76f0b9711d56ddb1c06c056a7175e37d"
    }
@@ -3768,7 +3768,7 @@
    "notebook": "https://dictionaryofml.org/terms/decisionboundary.ipynb",
    "sha256": {
     "decisionboundary.ipynb": "b80cad61fb7de0fb0ec86c7210f3d659a98db573df0c9bfc87ac4d7fcf1e5ca7",
-    "decisionboundary.md": "339e3403d92b0b72f4f81c240c50c7e5fc07d6935c02eee3b4d07dbde7767941",
+    "decisionboundary.md": "f3c5ec2803de5b4185df0a2b319121423c4b195b243ea88fe325d244450e8642",
     "decisionboundary.py": "4c4aab2c5774d1fe2718c326f458848b44892ae5fe5a3aeb879e929cae0c2703",
     "decisionboundary.tex": "3b6f54c25912910dae8dcfd309f7b4f07f25aea6e578c7a94cc000609d337565"
    }
@@ -3828,7 +3828,7 @@
    "notebook": "https://dictionaryofml.org/terms/decisionregion.ipynb",
    "sha256": {
     "decisionregion.ipynb": "e4e8941c8a56e54eda99487b713608b7c090858d67e599f5887e6364caa8ceb4",
-    "decisionregion.md": "c2e16888954840c429ea2f80218e8c3e5f0e5ee1efb7cc1e0acaa164ecbbae4d",
+    "decisionregion.md": "92f62d190e0b15585d72cf23e579ca36f6c48f8b966cf3284fd78893f10dcc28",
     "decisionregion.py": "e41b18425d8e8873de368a20470cbd6f7830dffce0884a710771bf9efe493636",
     "decisionregion.tex": "13f34a5113618cb167bf2e7ef466b63f904824b99b80637e15b1665b7f8aefcc"
    }
@@ -3923,7 +3923,7 @@
    "notebook": "https://dictionaryofml.org/terms/decisiontree.ipynb",
    "sha256": {
     "decisiontree.ipynb": "0cc469c34e9a325e040465be9c9c683add05241df2ed72f74cc2773355c044a2",
-    "decisiontree.md": "98b9b14f37f274a43dfa6ae4037ceee9c89c6450906a0f9ed327738515ba3bc6",
+    "decisiontree.md": "9d870611b7fa48ca80b60d674e6289571965df95f2b47b804500974dc0e43935",
     "decisiontree.py": "4040697314811ec16e280656f0eceaecfab3e44cd7e1e5278ed54916bde3ae34",
     "decisiontree.tex": "92b0a9dc951ecb25167266fc3739f7dda2a2f15c3565a9e5d8fed192993af906"
    }
@@ -4037,7 +4037,7 @@
    "notebook": "https://dictionaryofml.org/terms/decoder.ipynb",
    "sha256": {
     "decoder.ipynb": "0b9d4f1c1a519d84e35d3a4055d7eca8e9fee25e7743c01d33c97343a8b0a861",
-    "decoder.md": "4c5099849d1de5149b2142e583cb935fd30bdd49ae94c137aa8327c9331ba3fd",
+    "decoder.md": "3b8c6dac23621f7d1b84a97f3a501ed11fa4f9d3e133c41a4e3fc87a891aeca5",
     "decoder.py": "31a5a909203fbbf4b24e6330afb9c8a629dce2d490a9a835ec844418c7cc96fd",
     "decoder.tex": "56c54972b77c4b3a0b6dcbfd8eb5b5b5bfb4268e115fbd73b59a0b80ae3b664c"
    }
@@ -4121,7 +4121,7 @@
    "notebook": "https://dictionaryofml.org/terms/deepnet.ipynb",
    "sha256": {
     "deepnet.ipynb": "827fad5c91a6c0548ae4ebc1337da84a0b1b4b38f736109dcf31d6328913c4f3",
-    "deepnet.md": "c3bb8f3af5c12c62d05a6e6e0fc4ad2e0cbbfdde2304cb96e0f6a3b297a964fb",
+    "deepnet.md": "7fa7b375bd2e6c4c38442c9f687ffba1ba03c1cc99597fa0dfdab37c10a1c684",
     "deepnet.py": "878856207055b5e7de5fefcee6c96cef97feac2007ebb51519372b021a6628da",
     "deepnet.tex": "9ffeeb0ead36b5a3f70a23557d6840f6305873d5807e5ec444efbf0a7b9946a6"
    }
@@ -4238,7 +4238,7 @@
    "notebook": "https://dictionaryofml.org/terms/dimred.ipynb",
    "sha256": {
     "dimred.ipynb": "2677c43ad0cbe90dccee91b717aa0957c7c095c41c1d999a4dab565c81eb8bae",
-    "dimred.md": "6e2bcab7f25ce2640e7b6f8e7021a935be6225616003440a147e8c387ae7d2c9",
+    "dimred.md": "f0d5f7617e30786bebbd6b95b62dae93e17d276f779d96f63a9a60cd652f4f6c",
     "dimred.py": "9c4887b9412fbb003d6134d64edc8d25bd47978e7401f8c9db1d45d05a62b704",
     "dimred.tex": "923caa3248e3d6fa6c02eb94d8303c1a7546d3b02d2068ccda6077a187c8cb7e"
    }
@@ -4311,7 +4311,7 @@
    "notebook": "https://dictionaryofml.org/terms/distshift.ipynb",
    "sha256": {
     "distshift.ipynb": "d50cec23f87ac5525dfa3956de10fbcada0edce97c6c1ae94c96a0d143a40e55",
-    "distshift.md": "affad86c9407d883336133b1f5de4f99e875766a37a454f55b9352a183ba73e4",
+    "distshift.md": "85a74b95a93f4e21daff59ef3995b1fa36ec804f6f3c8b3278871ff167388ebe",
     "distshift.py": "677d13dec86f76d96d70836d2f16ea1631b5815a9a393580413522e76dcc6b9f",
     "distshift.tex": "b07733a63f66885823987e646a0f796ca7a17fd253fd0edd6b62e93ccfa59649"
    }
@@ -4424,7 +4424,7 @@
    "notebook": "https://dictionaryofml.org/terms/dob.ipynb",
    "sha256": {
     "dob.ipynb": "767f7c4050751ca1116de90770594a1d9f32e80fbace7c4f0e7e859c4cf8ef91",
-    "dob.md": "44b80e465056e36eb75674f39f78508936f72944d3e1030beea8d14cf29f9c37",
+    "dob.md": "2e8a18d1a88b0072adb2ab425f8a6bcbd3dfc7435f3dc86ccff55a893b051a39",
     "dob.py": "4993e84213bc01c60d1993f29073a25408c8b888f5bc0045c13b277a0f5412bb",
     "dob.tex": "ffc4a3ac8c2d1c754313d199fd815519955118f3d49f95d3e8cf3fb4c87e058e"
    }
@@ -4559,7 +4559,7 @@
    "notebook": "https://dictionaryofml.org/terms/edgeweight.ipynb",
    "sha256": {
     "edgeweight.ipynb": "6b4395257a88490a7cd4a4bdfdcafac3e55c1b6d2125d262fc0dae9edea4d135",
-    "edgeweight.md": "c822870ed6637ef389bc6b739ac13ad7d79c4f90fe68574e7a1908489578580f",
+    "edgeweight.md": "2c8e002e0b71b1a00a2df50a52dd41ef30913135e2fce6c31fc625e00a0ab4d8",
     "edgeweight.py": "91705354b777ede4d05fa6132e2077d7ec125f6a690f7eabdfacfad79e2dbee6",
     "edgeweight.tex": "592b6e7c3eb3249c97f0fe53fa39adcd0461bba5d5ed5ab04ae0155e0e452ab6"
    }
@@ -4638,7 +4638,7 @@
    "notebook": "https://dictionaryofml.org/terms/effdim.ipynb",
    "sha256": {
     "effdim.ipynb": "601819d368c5a8e6f3d038da5aa7818dce5f0112ea395b38fd8f6f64ed60647d",
-    "effdim.md": "3203cda3f6007cb9e90a57c782a0c69558a5499fb28e15e6cedcd74ebc481df1",
+    "effdim.md": "57a025f16ea6ae52d6fa9df4de9f8e4ef0d07edc8f5102b33a9b5633a900d985",
     "effdim.py": "ae1c5949fd250f40daf6596d3fdbc87283b2f3580779a846a1b1fa842c865332",
     "effdim.tex": "6037cacca26a56f50b035f9f8e16bbe05b88ebe7d2b3ae0393cc987a5d458f78"
    }
@@ -4741,7 +4741,7 @@
    "notebook": "https://dictionaryofml.org/terms/eigenvalue.ipynb",
    "sha256": {
     "eigenvalue.ipynb": "0dd537bd414aca0abaf851c76c2d14fb17b790bde1646cd7b2eb850ffc2bdb78",
-    "eigenvalue.md": "3d7e79cb29dc3d3371e73e804d3b360be368e7bb2b3308d9f84959ff77f0b1ea",
+    "eigenvalue.md": "28bd24a3c1503537a80949920622f74d0aee00264fb5d7243da0868cf6436d7b",
     "eigenvalue.py": "735d4a9953035f086373caa8c3451c89e58adb15f396828ee40dc31198e32fdd",
     "eigenvalue.tex": "2cef4e94f91a3154823b2b804c16ce3e76bc1c61504763c7fe3421ce3818de3f"
    }
@@ -4809,7 +4809,7 @@
    "notebook": "https://dictionaryofml.org/terms/eigenvector.ipynb",
    "sha256": {
     "eigenvector.ipynb": "d3ab346f08ea234a6fa94e1a40e28c9815ba97a766418057bfefeccb87182177",
-    "eigenvector.md": "7cf038f2ffcedaae3a3d794d2f48d018c7cfac7f3986b7fa513fd5bfe25a61f3",
+    "eigenvector.md": "e0865219be62ce15156a35ed94b981bd90d35be7031f06e087215c3c7064aad5",
     "eigenvector.py": "46aeeebe5f423201492fcd4a0e74f57cc867af1d3e6f52964d5e19c2b5c5cb96",
     "eigenvector.tex": "dbe5014a5114a817b19c468ddf7f9a73b2d9b3e71970cc59128349d19faab24e"
    }
@@ -4911,7 +4911,7 @@
    "notebook": "https://dictionaryofml.org/terms/em.ipynb",
    "sha256": {
     "em.ipynb": "3c899f5adf6cd34f8bd252ed8865af06bad963d08ab781ab15f4683c4ec381a7",
-    "em.md": "603e0030106696b2b9176f778903f1d0e7dd22975c5012e8db91b064ea8f37dd",
+    "em.md": "28b8ef1ec61db8ff3c84e1995e621fba1878530427b3a2717137adcdbaeccb7e",
     "em.py": "b59790dc771301326a8bb64c2ce34be1540807aef3d6c2a9b82be587f1847095",
     "em.tex": "187843d205bc0eab96a1e751a48434c6b5d4b568a2f8aa7535e61f225dba128e"
    }
@@ -5007,7 +5007,7 @@
    "notebook": "https://dictionaryofml.org/terms/encoder.ipynb",
    "sha256": {
     "encoder.ipynb": "3b9b9fac084c03decf8d48ec55746d5cae49e2c06f1970e6b24f8745c154a38a",
-    "encoder.md": "77c066045c776e8b9b78db6522d87b7a04136fec59402fbc2bccdb10899d649b",
+    "encoder.md": "d94786e065f73273c6d92452d26d86071e057314f3226ccdf03be54ad1d2ab41",
     "encoder.py": "f61547289595f2b6e75b8aaf770b020404d69142f9d896e58c5639dd96ae8afe",
     "encoder.tex": "dda8564406ccc040e5ec6f8edd7a3ec28ec7cca4625c74642474296f1c57695c"
    }
@@ -5070,7 +5070,7 @@
    "notebook": "https://dictionaryofml.org/terms/ensemble.ipynb",
    "sha256": {
     "ensemble.ipynb": "4283bbcf9e1f97758698910da442c4163240109536736df3ac70756310c0b5f6",
-    "ensemble.md": "37547481140f9a652631454d5907cc1386c135e1ed96fd743da66bd50b48c3fb",
+    "ensemble.md": "29a9d01ed4074f902204aeb74959313073ff4e482b8d724ef20e3f75617165ce",
     "ensemble.py": "a0eb4314d4cbb1100b121efe17a190b5c4a9fa689c1f435250d732a3e3d88340",
     "ensemble.tex": "fa5373bc2d86bc2ebc9c0fe2a9aed88053f2d591b81986d1cc883de955bb446c"
    }
@@ -5284,7 +5284,7 @@
    "notebook": "https://dictionaryofml.org/terms/evd.ipynb",
    "sha256": {
     "evd.ipynb": "15c1c3e6d1e9a1545321fcf58f2263172e1971ae4519f70eb63c63a2100645b6",
-    "evd.md": "f434f255055c16172f0b82eb9b19b263ea668c902796cda1a999c61f91c14ddf",
+    "evd.md": "e20987b12437d93cb2e2ebc85e341bc2894daffb9a7c84512b6f2242648d61f9",
     "evd.py": "a678b88e9cbaf9da55f2be404a73e9b5bc9dbe25f039e2a8bf28859f867cf6cf",
     "evd.tex": "98224cbea979a42fe7e52aca1c13d2062e7bcf5f9b694a62fc178c39f3cc70fd"
    }
@@ -5437,7 +5437,7 @@
    "notebook": "https://dictionaryofml.org/terms/explainability.ipynb",
    "sha256": {
     "explainability.ipynb": "6d2b1ec3dffa98b6707686f1e9e250932dec12bf3c663a016e762f75f00300c6",
-    "explainability.md": "70761b744193a6a285b6158f1ae5d2485b6dac790cbb817abb0a4f5d81fae1d9",
+    "explainability.md": "c313eaad0c36e6ce16cdb18828b1f3d9db2875bde38f87f86b320a36ebd03cf5",
     "explainability.py": "a1e55038086ed174a72a298445f14466803ed1856a4cef5fa93c05d2ca0859d3",
     "explainability.tex": "bf48df6f8a6ea15594b759a0a4d6ee5945e91ed4929108d82f6084b0ae183f9f"
    }
@@ -5595,7 +5595,7 @@
    "notebook": "https://dictionaryofml.org/terms/explanation.ipynb",
    "sha256": {
     "explanation.ipynb": "9b565520612ba3ceea019439fdf3bbcee13b25909a9ad48624f853de3da97eae",
-    "explanation.md": "474aa335ffac983af3855cc0589bffe734f0a2cd18b7c23cc11aef650a12d3e0",
+    "explanation.md": "3412225fc62161fe9ac9f01b020695cf5d4ec36a31d6327bd888f993abab5ea8",
     "explanation.py": "8afca98ecab2cc2970f0b8a3a2d2a69d67c688ebf8f8e71b4a6245685ba6c169",
     "explanation.tex": "060300723d0c999e23f09e1d80a178067cbb640a284436d83639cb09ff226e76"
    }
@@ -5741,7 +5741,7 @@
    "notebook": "https://dictionaryofml.org/terms/fairness.ipynb",
    "sha256": {
     "fairness.ipynb": "699387dd221934d9a9951b0aac5634a74d701056462a7b172c7765d0368cbed7",
-    "fairness.md": "5b6a9de52633d7f3742b92e8d546aa127ba7c5fb7f59a522879c62dff7117280",
+    "fairness.md": "c4269dea81fb83532704858b0e10403505c8176db58a03c42c4dacdeec253b2f",
     "fairness.py": "a00e41071731e0e6c94cc84cd6b03d12f794509eac0b66e3b0dd59c2e05d135f",
     "fairness.tex": "d70eed5d06d09ed5db00e37f02b0742c76be776e1c25dded26d58e9ac592cb76"
    }
@@ -5822,7 +5822,7 @@
    "notebook": "https://dictionaryofml.org/terms/featlearn.ipynb",
    "sha256": {
     "featlearn.ipynb": "4b998ecf876b346e5eab472cbbbe6d390fb48787b2e1f4341e3bf730d44f55a6",
-    "featlearn.md": "94ac6702fbb0aaf77accb7fcb5e3d4e3a419484d2fdd2dd456c3890d13811c17",
+    "featlearn.md": "e6db26465c60edfd3c3b161297757015387ef9df33807c875a2b4d847009f50a",
     "featlearn.py": "db88b6db292d44f4ae746de6e842297473500f5fd9f390d0d6666af7693f6c5c",
     "featlearn.tex": "059f3f97d192d848b93e5bb695c104dea23c219aacbc2bdd176589fe984d2d40"
    }
@@ -6076,7 +6076,7 @@
    "notebook": "https://dictionaryofml.org/terms/featureimportance.ipynb",
    "sha256": {
     "featureimportance.ipynb": "1f4d5dd433f5e2203d4a6e94de7cd918b54743bc7f3b80800601c4a5928b95d4",
-    "featureimportance.md": "099f69aa18006ddbfae4b86aa48e35ec5fc30da85dec5c568a3bb96ff9fc74cc",
+    "featureimportance.md": "1e321ac20b80b10ff0fb85f77b7095519797ac7dadf57d5cd1bef861c4d4650a",
     "featureimportance.py": "821202588c882dbf1c2e18cb2690ec3ee8cfc434a15adb17ac774a13401e9fdf",
     "featureimportance.tex": "aef6245ba40c05aad252dcb6577c1b1903d6abe2a852fb0d177c8aab76edef7f"
    }
@@ -6172,7 +6172,7 @@
    "notebook": "https://dictionaryofml.org/terms/featuremtx.ipynb",
    "sha256": {
     "featuremtx.ipynb": "24b7d51327cd0311e19d4efbd6993146710e6266bf682769098f4f5aa21ee652",
-    "featuremtx.md": "9a1496bf1c107b0be298d791f2c961d68bbe4c312c775543e63c9e931ba178e2",
+    "featuremtx.md": "547222a2e06f1a174a3e773fddcb1a4a2d91b89ec8668c3a8cba79fc1ead08c0",
     "featuremtx.py": "64f04f8ec588b2ae7672d8fdb4c7da156edf09549bd8abe09d96f345f9d223be",
     "featuremtx.tex": "3c970d290793b53e84f8bda319de23ea4f5b1d6f809e4c37883019b233c95ca4"
    }
@@ -6306,7 +6306,7 @@
    "notebook": "https://dictionaryofml.org/terms/featurespace.ipynb",
    "sha256": {
     "featurespace.ipynb": "4e2d4d379ead339fc8b441b74fa4b370871fa4e43f31976424613c0944ee7add",
-    "featurespace.md": "472386350c3ed046ee64784c0390f7ae7c48daf936cc2a50d36bc66e56a1065f",
+    "featurespace.md": "b1858da4e04fb9391ba09b338195afd07b010c925002d74610a157690eeff2b4",
     "featurespace.py": "208a2f912232e3c3de25b71e1d69692f4277ccd060ce0483fabc475173f9fd8a",
     "featurespace.tex": "c7b54113ef5cfafd0db64323cba80379bffae90f0c4d404a9c3a0e6c3cb57165"
    }
@@ -6412,7 +6412,7 @@
    "notebook": "https://dictionaryofml.org/terms/featuretransformation.ipynb",
    "sha256": {
     "featuretransformation.ipynb": "6fc4704130729b0929c1355577d8806407ba9deddc4617028bf30ccf586e3a18",
-    "featuretransformation.md": "dddec981767979a9d75f29cab69a782d53d4ed78ce814d74d363b23f6364ad46",
+    "featuretransformation.md": "1d5d92f45458d99329c95cbb5a9a668744cdb24a68c4cc9646f6c68745572b05",
     "featuretransformation.py": "8066e17b80c2c005acc77ddedbb98a94d8e3168b3f9b27e3ffb74841192cca2b",
     "featuretransformation.tex": "0b955cfac329a9fc20f933c3d0bb56fc6960c60cf9afe0b09ac02834578e07b4"
    }
@@ -6559,7 +6559,7 @@
    "notebook": "https://dictionaryofml.org/terms/featurevec.ipynb",
    "sha256": {
     "featurevec.ipynb": "51f2689586781a637fa925b97fdd680c4f6cfbf2ccb8427a3556df5992572c36",
-    "featurevec.md": "9ab90321a9a2d6b37af67db86574c5fd0d537c4f603ff1dccb562ae4025aafc6",
+    "featurevec.md": "d605d18bc359a3910a60755037456c0dd7a38fd222a800276abff1835851a197",
     "featurevec.py": "26443ad4a8d5078352e4d87f56f6f58c73c3beffd9f31903b47a9c85aadc9e29",
     "featurevec.tex": "d0f5e9afcc867b33e2bb97b21eb922dc9a66af0aa9b56c13697be151520e8e63"
    }
@@ -6671,7 +6671,7 @@
    "notebook": "https://dictionaryofml.org/terms/finetuning.ipynb",
    "sha256": {
     "finetuning.ipynb": "654c06946172ca26e892b81f70c53895e31ebbd1bbb31e37a4f4052f175b8dde",
-    "finetuning.md": "659eb36d23a03c90010e3f1adced18127f0ce1e9e0fcf20eb6a742a9482f7e35",
+    "finetuning.md": "3d821ec5925523d69029bbec983a401f335e4db5b9ffa996a8a3e1c6b99a89e5",
     "finetuning.py": "f16067985a23b00a5f596684f8fe037ecd965ea71d9a7523ab6a153ae26a4ad8",
     "finetuning.tex": "a68d3e0a83722f22e2d31c35ce76ecb0693551215ce165e1c5ce38cb32a859b0"
    }
@@ -6781,7 +6781,7 @@
    "notebook": "https://dictionaryofml.org/terms/gaussrv.ipynb",
    "sha256": {
     "gaussrv.ipynb": "5cd87b2861be5fe190ed2d95c85d32e45213f2d403064586b5bf9b41582d84b3",
-    "gaussrv.md": "1ee43c3c4bafd4b4a11575bf60f4bd4665880ea1fe43c762a7184f7a8d36e5ea",
+    "gaussrv.md": "da3ca8fdd1704ad6232a7bd2f9c166e2429cd4033be95e0e0a9cb2d0374030f3",
     "gaussrv.py": "3d7f49d897555e432d63702e986bd42721e8fffa5f25d73492975ef14754c096",
     "gaussrv.tex": "c2465e48e5c85442d02983b58fb516272f1088aeb5817a3af712abeb11c8d620"
    }
@@ -7074,7 +7074,7 @@
    "notebook": "https://dictionaryofml.org/terms/gmm.ipynb",
    "sha256": {
     "gmm.ipynb": "afd98bb851eb956777e049a91e4dda1520d68a74f0a7a4629f3dfd539440bdda",
-    "gmm.md": "6e44ef39e8f5583066d82ebfa9a88ad534c2418f96a96130a90f66ef307c7cb3",
+    "gmm.md": "35d99a734da76bbe5c3a2607889d8fb8785ae933fcc7d5d6420597b92cdf442b",
     "gmm.py": "fe93029a893606ddb7cb98bb0cd186ddbc32e6a6e46fd9c695bd2a85daec18da",
     "gmm.tex": "59c8f70ddff0d6b6bb39704ae3fb439b083bde861cf65cbe8dad49dd0d4cf6f5"
    }
@@ -7180,7 +7180,7 @@
    "notebook": "https://dictionaryofml.org/terms/gradient.ipynb",
    "sha256": {
     "gradient.ipynb": "5be0069df38dc3b769daf0fccb4e26e850ce60ab4e4e5342e215d2aa797cfb4e",
-    "gradient.md": "8dea7483b96cbffd5091410ace26cc12a9896ece56e9a0d7a3b8f38619788137",
+    "gradient.md": "8f9af399ae3050497e2cc295c9c1cc2ac67cc53c7eecb4e2b8193bcc800370ad",
     "gradient.py": "d8b4210544e13a71f4e0f0cb13dafa50256035b4040004b795f441b7be9eca41",
     "gradient.tex": "f534abdcba738fbc8c86a4375c295d384f1348a10e929c5420816a85f1cfa791"
    }
@@ -7324,7 +7324,7 @@
    "notebook": "https://dictionaryofml.org/terms/graphclustering.ipynb",
    "sha256": {
     "graphclustering.ipynb": "d92c859c5f63cbcc1ba6b1817666a00f1f6eaa32004c3373b62d616cc0793f59",
-    "graphclustering.md": "85ad42ea45e229fb6e1ca8835812d68ef72f994c50b1fd719e1a72aa7bad115e",
+    "graphclustering.md": "bf94c74473b4af85827655c918fe62cd6776450e5575887e9c9db2f5b070a9f5",
     "graphclustering.py": "615532d7fb138b381a1485ae5bb3700e909e19517d5bf0b30ff95bcc3ebedb41",
     "graphclustering.tex": "eecdbf729839c46c397915460223e34612cb38549ef74a139b961452bbc97aae"
    }
@@ -7489,7 +7489,7 @@
    "notebook": "https://dictionaryofml.org/terms/hardclustering.ipynb",
    "sha256": {
     "hardclustering.ipynb": "445bdc7ec79d5c9185f00b82fa6d29c67c6c713928c54994a8551a8a19a29278",
-    "hardclustering.md": "c88cb40a3fe6fb2a1d25ec36a6e3ea2356e5239f86a9f2daffff6122c931b3c0",
+    "hardclustering.md": "4565bd83ff798e48fa06dfc10420b18e4b7ad0cf1ce1f87ee7807a563583bcde",
     "hardclustering.py": "c9f739f8c6a541ed2ccc5fc78adf10cbab8e9b86480a0ab9b57ad696d1b07702",
     "hardclustering.tex": "be6985d97fbe7785c76ba56f27dea1fc9a05fabff1852c32a95063032dc427a7"
    }
@@ -7588,7 +7588,7 @@
    "notebook": "https://dictionaryofml.org/terms/highdimregime.ipynb",
    "sha256": {
     "highdimregime.ipynb": "4a90689f8821d4ccb7baeeb8916ba80f773a865f331729d15e02569e339eb11c",
-    "highdimregime.md": "2d806ea7f492bd498fbbab27ae17fecea59f7ac2053bfbb7bb574675c1480872",
+    "highdimregime.md": "c0296e0b1b57b0ad38adfd2642f4dc1cc5fb3b8459e6fb2be633b12f23aa8bbc",
     "highdimregime.py": "a3e298a745a4656263e3873bed246d454a5f989b1c640b3ae5f5c444cadc8e99",
     "highdimregime.tex": "d1a1ffd201c824c553022488264aa97b32a5f461b2a49c41b799d73f6d9f576a"
    }
@@ -7730,7 +7730,7 @@
    "notebook": "https://dictionaryofml.org/terms/hyperparameter.ipynb",
    "sha256": {
     "hyperparameter.ipynb": "d4512d19a661839484b9fbe0be70c1d47dce8881ec9d1b9a60c44420fedfa485",
-    "hyperparameter.md": "5a81c9daac040e6d980153357e878c410101121e825302647ccc9db46b42b993",
+    "hyperparameter.md": "222b382e24783a5da748cae75fa896eaafb666fc29aaea7676877a27d093d052",
     "hyperparameter.py": "f04bca749fdd6250af89bbd235117b33fc92d6e5ad506def7854b866f4c94f47",
     "hyperparameter.tex": "7b775a35bac3297b4f0749bdbeac2fbc3e2274cc0c40c49ade3c85f615a0ba95"
    }
@@ -7920,7 +7920,7 @@
    "notebook": "https://dictionaryofml.org/terms/iid.ipynb",
    "sha256": {
     "iid.ipynb": "2921bed41469d6c45507f7c75c90e921d37d27e3117c33ace399b23194c5cf8d",
-    "iid.md": "9fc5950412e2c7b33608d09b228df3dc6571d8bc244e4f1dfb675d465a6a9e26",
+    "iid.md": "b2085fbac1fe347dfbd4ad85319a61aa403816f744c7ad62195600254e294166",
     "iid.py": "ea1d2b4db7b7287a5f126f0674ac7427a895ee771f9f429d9b00cdd604f06fd4",
     "iid.tex": "49b7bc53c8b3758aa0c6d1428641514ce8a6afbcf424d36b6e39580e6f08b569"
    }
@@ -8041,7 +8041,7 @@
    "notebook": "https://dictionaryofml.org/terms/iidasspt.ipynb",
    "sha256": {
     "iidasspt.ipynb": "cd26b20d1ca92c1866dbe7cdb2605ec32ed3bcde4060d21c4aca98f58f9cf0bd",
-    "iidasspt.md": "0c38331586b1d0d663c264a36c2925aecde7c36e7cb1a9882bfb512b7baf00cc",
+    "iidasspt.md": "036deb3c59dbf6d673573a813223363c06c432002ceb80561f48d7a7b7c0ddb9",
     "iidasspt.py": "03e641720cfb429b743f59f119cab996d84e77c85a8f96ebdb98718b2ff43207",
     "iidasspt.tex": "f198e4e0864cb42b851bd83e15d6882a185c46b7baef18169fdebdda4d64e2d3"
    }
@@ -8361,7 +8361,7 @@
    "notebook": "https://dictionaryofml.org/terms/interpretability.ipynb",
    "sha256": {
     "interpretability.ipynb": "9812f5b82cf33d5350b38e3c9e3f1a872670c52eedfda25e7311c9cde4938383",
-    "interpretability.md": "c46758278946967671cabe98b145e9bef46a2ff7ca42d18795b35391a6069684",
+    "interpretability.md": "7eddf17d406339189b8b8f88642e0ec805ebf2eee75a350110b400212e51b0f6",
     "interpretability.py": "9d04903c5b30ee29b92ee901e4ba59cb3e5c904ce2c84db79faba3a2b8d2197e",
     "interpretability.tex": "534cb5527aecda0c2efe35339b0c37ae189bfe13f646ee53af883439af36710d"
    }
@@ -8519,7 +8519,7 @@
    "notebook": "https://dictionaryofml.org/terms/inverse.ipynb",
    "sha256": {
     "inverse.ipynb": "5acbd67f9051d0c2b9054e29cc72549e9690eee0e3386f487232c5f7081e5b38",
-    "inverse.md": "fec168a9387a141653e2a5f758c5161f17cad1a5617ec32056fc68edcf2e4fe8",
+    "inverse.md": "657be5231f9da1ffca2d1a0f86809d921c447ac069ac22103c72d3d3d1e726db",
     "inverse.py": "284e7e48bd5406d18f34bdabf1ce2f511be3b6a52964a84199459370ba538c6c",
     "inverse.tex": "ddc5b9b1ce868507993db53406f427b6cbfc485d1d6792bf2841d44ba573fe2e"
    }
@@ -8813,7 +8813,7 @@
    "notebook": "https://dictionaryofml.org/terms/kernelridgeregression.ipynb",
    "sha256": {
     "kernelridgeregression.ipynb": "1c8e6d915a0cc2e51c86f1d27c26a4ebdb519071e81b7e7046c07e5c0ca11043",
-    "kernelridgeregression.md": "bc7acd0fd9b9dcff490b28198dd4168f1b02686a657134621c9f7e143574b150",
+    "kernelridgeregression.md": "9c37283b54a958f01710dd13a12aa8e36f13cf3e5da9c58bc71182979d1ad4f6",
     "kernelridgeregression.py": "7ed615876ca1c0460955b8d2ed4f06fccd9c1354b939b23f4c4862aa9491788c",
     "kernelridgeregression.tex": "040caacd49054db30dfeaf274daf02d47bf0f832bd2530ec8078bfd83e28cd7e"
    }
@@ -8899,7 +8899,7 @@
    "notebook": "https://dictionaryofml.org/terms/kfoldcv.ipynb",
    "sha256": {
     "kfoldcv.ipynb": "9b2fe94e2bd8bffc422aba6b62af7b9f46e81e660e132bf1d374e1fb6d39cbd7",
-    "kfoldcv.md": "c19f398906f9498438b01a5facbf55b573aba429c8558421ba676fb01cfb36a0",
+    "kfoldcv.md": "b018e8a6b23255e4b7a25ed2f4ae6145994b826b279c6eb155a9a13f33112c51",
     "kfoldcv.py": "5715c4bd246e589f1dd690f3229275795cecfe729be5dd8b185eb3c3cf93e830",
     "kfoldcv.tex": "0bc7094cdb4578047cec092e7c5d6f4fbf3d67f9cbbbfa949b778e12a860f51b"
    }
@@ -9038,7 +9038,7 @@
    "notebook": "https://dictionaryofml.org/terms/kmeans.ipynb",
    "sha256": {
     "kmeans.ipynb": "95b2418617923e52ef010108c8946d7095f87ede415fb2d732f4514357307ac4",
-    "kmeans.md": "c6221f270f0f69ce9542402fda80f993adbab9a2eb249fd0f49213dbf7e9dc9b",
+    "kmeans.md": "ac8f7795525fc4baa043b65ff755b1e161f289f7a5caeff3bf4170bf752bd4ce",
     "kmeans.py": "008fe77d04737a38b56df8f1cae6f4da2b052dcfcded93d50aea32d4f6214138",
     "kmeans.tex": "a1d8a781eee84d426b0cf967e42d5e67689a06f9c17e2bd239714dabd14ee105"
    }
@@ -9145,7 +9145,7 @@
    "notebook": "https://dictionaryofml.org/terms/kmeanspp.ipynb",
    "sha256": {
     "kmeanspp.ipynb": "a8ce8c6401acb3a1d64ea07c886d23e2f14f23532fb18090f6f96f03847de5b9",
-    "kmeanspp.md": "09a8ed56ef190859637964180e175d0ba6162a7668dbb9502764ba0f75d8690d",
+    "kmeanspp.md": "d0ffa3a2b832e73b1a37f7ce195166ef6a1e5869a18ab483ff243c89961882b3",
     "kmeanspp.py": "5747ca7b480babc0c015188b54aa9bbdf13a7585d3a5c7e15a38eaab3fd6584e",
     "kmeanspp.tex": "625d19e44c2c0086267a9d280cb6188b04ab76e1a5586bf43c8c1a5d161e1d7d"
    }
@@ -9334,7 +9334,7 @@
    "notebook": "https://dictionaryofml.org/terms/lda.ipynb",
    "sha256": {
     "lda.ipynb": "f10de73e6b2d8280e8a34f6f893e2c482930464e2e34d64ad3919422d6796f60",
-    "lda.md": "6ca4688cbcae8efb64b45551949517c1f1ccb11a4575ebd3e6084a5f5ee6c1cc",
+    "lda.md": "2e1b330153193fec4007f6b79a003016f40be54dd34dac7ede35e1411f177ab5",
     "lda.py": "cdc9df22504ebc19bbbb5d8a28a8989828fade03d156ea834675fc40b8a30eba",
     "lda.tex": "f822e589cf6394981cd73f2be14730553c6342a4df32fcf03df180ad1df492b5"
    }
@@ -9393,7 +9393,7 @@
    "notebook": "https://dictionaryofml.org/terms/learnrate.ipynb",
    "sha256": {
     "learnrate.ipynb": "c63944d7a419af3faeac23d32bd588b83c3257df07adc29b64b5647535aafe2b",
-    "learnrate.md": "11c6aead98f6f2729c0021ef83107f386fe7be6f1e55ea13f62adc96c69367d5",
+    "learnrate.md": "56df6a1a6c4c73866511ea617fa5d63ee7d784d6952ed3a64b07b3bf0ea293a0",
     "learnrate.py": "f8e90e807b5efdddcb277e2e02816cf3ac481063caf13ea498e91e766d53d304",
     "learnrate.tex": "cd545a946c80fa8c802aa4253cc725406360b95acbca04661ff099623d667c70"
    }
@@ -9455,7 +9455,7 @@
    "notebook": "https://dictionaryofml.org/terms/leastsquares.ipynb",
    "sha256": {
     "leastsquares.ipynb": "8aeeff559935e4ca8255a5c9cd1ea70543bb712aba0b371378850e5e3494c774",
-    "leastsquares.md": "789af114ac678598cab53cc0e8f0f39122d5a99eddfd9aa3b3ceaf0723990f77",
+    "leastsquares.md": "c032968582f7ae4b67b2f159ee7e61e5576fa7d56e0386a413d2fbc9f10d316e",
     "leastsquares.py": "b83d27d35758179306e5b32b4a4d1625c0b56efa77f585fdcfb173792ba20c58",
     "leastsquares.tex": "919d8cac64b2bb3326e0731b1eea5da169ac53d07b7ef26689d7d1adc4677d3a"
    }
@@ -9568,7 +9568,7 @@
    "notebook": "https://dictionaryofml.org/terms/linclass.ipynb",
    "sha256": {
     "linclass.ipynb": "7c5f8a824e60ef744bebb94a5d04d79f911825ffe2ad887d77e7d0c11e2b11b8",
-    "linclass.md": "68f71f4a74db048c2fe5a5c45429203f9c1bf07d6ab89671ceade9b60b707715",
+    "linclass.md": "129181a61a662b313a9ccf6d7631b1d203ef71dc48601bc4635f65f10bf75fa4",
     "linclass.py": "bc1ea5b43c4d5ef0e9fd806a2c1401fba9456d985da89215cb33784de0fb4c24",
     "linclass.tex": "f15bead5fe618bbae0317e31329609e31b03775ee7812bbcff1c0af2a2ba4e6a"
    }
@@ -10005,7 +10005,7 @@
    "notebook": "https://dictionaryofml.org/terms/llm.ipynb",
    "sha256": {
     "llm.ipynb": "ae406ac3ba99048c355b14c60ee0bfdf1848990c18344a10f76a31fd2e04f1de",
-    "llm.md": "88d4d2486fbebc4a3876958e438bd06d7a9dcc147efaf9e8cef780397887e997",
+    "llm.md": "7c0bd9730bc2e351b4f691b5ed31da149ade4235b2a44d052763fdc3f1897a12",
     "llm.py": "0f1069aec59d2a89c5964f3a21d6052bb9df923b635e3dcf062d805eaf3121dc",
     "llm.tex": "ec530802f17368727222dd4bf7425a8c715f069090eb7843fddbabd777a64f50"
    }
@@ -10086,7 +10086,7 @@
    "notebook": "https://dictionaryofml.org/terms/logloss.ipynb",
    "sha256": {
     "logloss.ipynb": "dd389b4d4001dd58c5015d0f96ae5fe2a915e06b5e8ba3ce0c3e013d8179fcd8",
-    "logloss.md": "656dabe2095bc9f30a3f9ed6e24d2376e24496fdc4abf7734f00ee50fd92660d",
+    "logloss.md": "f69f30a0e775c709b2ea9efb1a40e52547b03e8b38cd6ae9b6c26030d5c7279d",
     "logloss.py": "0487cc2efdd2e9a85d378b2b13d0c52c45f19a5eedd75729b781a32ca1c37871",
     "logloss.tex": "2672763fa855ca2e42185c4ef0bb2d591c5ac855de5905b81551ead05323188e"
    }
@@ -10218,7 +10218,7 @@
    "notebook": "https://dictionaryofml.org/terms/logreg.ipynb",
    "sha256": {
     "logreg.ipynb": "3e78927d281cd890976123c47a2dd208bf215f164ba3d6de62bad557b4e3347f",
-    "logreg.md": "f222a4e15234feb8ecaf80bc4d7b35c6198b7ec7426c3702cf1bf777ec9feeb9",
+    "logreg.md": "ec10367edf48a83c9eec74cbbada2457853637e017079825077df8a901f04b2c",
     "logreg.py": "e21d71eb7a4c4d3aa8540c06b09597d3668f4e96b105c0570af92eab12fb3aa0",
     "logreg.tex": "8c1d29ba2fe01003336faadc6b1d151e25946b3ebc668c30714882fd525ca200"
    }
@@ -10346,7 +10346,7 @@
    "notebook": "https://dictionaryofml.org/terms/matrix.ipynb",
    "sha256": {
     "matrix.ipynb": "4fb9358cade303d6690f5f1709607809aed55f7d4c4e959095b4f11b6e7a4525",
-    "matrix.md": "b311a67596ea9a00f0f1071cc24918d89bd2cc7fbacd4878d30a02fcaf15045a",
+    "matrix.md": "73cf85e7b8e02d1f090a79fc225b28ce012edabe4a7a12483190a1ce699ef14e",
     "matrix.py": "88433da923b2a7c86c86311bb4878a79b2f38ea703e71d12100a6f30a7b02029",
     "matrix.tex": "52a3065b0b9b6a8a5d463d5fbff5473da2aad567fe88b4283dd5d12edc2319a3"
    }
@@ -10485,7 +10485,7 @@
    "notebook": "https://dictionaryofml.org/terms/maxlikelihood.ipynb",
    "sha256": {
     "maxlikelihood.ipynb": "274236943ebcbe06690b01fdc6b7d2e2adc1a285347065c3453a7c919a56f0b1",
-    "maxlikelihood.md": "6fb2783de18543c0e5634a706e4873728cb2474edfaac14b218f602a91a458a7",
+    "maxlikelihood.md": "b73ab65ee58e272a2e3e908d30094b0d6fd8d87011e40a5a417d369474563295",
     "maxlikelihood.py": "403f0218fbd58aa532cb9df4d23c26ccfcada7ef6263dd745182d4cff423170d",
     "maxlikelihood.tex": "5442632b081ae6911a13beb913df90a67c8c5b6d57b36bbd06dbc6b343fac921"
    }
@@ -10560,7 +10560,7 @@
    "notebook": "https://dictionaryofml.org/terms/mean.ipynb",
    "sha256": {
     "mean.ipynb": "4684acf7a58d6eca1cab3c848928f2bc4d12d570d628206e8a023c863c2df658",
-    "mean.md": "bd8cf4d220b17a65582c28e99a62c6fb987e50f3cf29aa7b9e8b62a7108d32a7",
+    "mean.md": "3bc92209aefd956cef68b1b082bf264235b193a2c1677d5fc4606ac2e906bf1b",
     "mean.py": "a7145bef1ed1aef83dfabe818b44f954c0eb8a96ddcfcd1be15d6f50ec074b6c",
     "mean.tex": "0477a18776d7251d9c10d9da243a0cd224706030d0f9b699f3064a8dca3f70f1"
    }
@@ -10664,7 +10664,7 @@
    "notebook": "https://dictionaryofml.org/terms/membershipinferenceattack.ipynb",
    "sha256": {
     "membershipinferenceattack.ipynb": "b3b90b44037dc917aa0827989238cfc16eb4cf782b0bc5c23ba2d728271bc183",
-    "membershipinferenceattack.md": "3c87f604aec7db60fc36f29b14f887a809bf8248fa5c165d9540a8e136280d92",
+    "membershipinferenceattack.md": "9dfe33c698432d8d02fecc849b2bc1fbf7d9165c1315f5cbd4055a6174c22bad",
     "membershipinferenceattack.py": "27ff2debfdca414751997405bc17ec01cd696909ffaf2d3823b3a604f9b04fb6",
     "membershipinferenceattack.tex": "0b407f13ea16e377b785cf64ac6208991026a5dab47ee2ede1c564e6db8fca5e"
    }
@@ -10744,7 +10744,7 @@
    "notebook": "https://dictionaryofml.org/terms/mlpipeline.ipynb",
    "sha256": {
     "mlpipeline.ipynb": "0d781090d23f33283a9cadde258f0dc4c0627a8355c2147847aeb4b85afff2e8",
-    "mlpipeline.md": "ac168aed1f94743ebab139a0e2c0a214adc781bfa4dbd1c20e19cdb46cd96391",
+    "mlpipeline.md": "01055571afbc3b1e7dfc7d5cf55bbd8fd67d3a4af69682de1a69c96387b860eb",
     "mlpipeline.py": "2ee9f7d5121195ccc5fdca2c0228fa0f40ee10779e7c0105f9b6b46e9c9a81cf",
     "mlpipeline.tex": "fd0871cce98d65c9091814f8408f58c021189374aab733106711fa6a42379aac"
    }
@@ -10929,7 +10929,7 @@
    "notebook": "https://dictionaryofml.org/terms/modelsel.ipynb",
    "sha256": {
     "modelsel.ipynb": "75d78860c1601d36e2f9fedcdb871942b4e259fd5cf68b63ca8f2a0b9afa1a78",
-    "modelsel.md": "529d9255db7c406cb5a9c671960ff3eda377cf6701c1fff6632ba567f1dc65bd",
+    "modelsel.md": "e4adabb8b8a0f1430c14d777354dcd9d05f5f93c4e4938e969738f32e8c01c60",
     "modelsel.py": "eeb46dfb956e44e94d4b677088f8edcb59cf5b437aaf024cf2c2476eef025538",
     "modelsel.tex": "03d11f271034803e98f4ed44b45b1375a5ac05d55f26e1526089079cfd74d9e4"
    }
@@ -10974,7 +10974,7 @@
    "notebook": "https://dictionaryofml.org/terms/mse.ipynb",
    "sha256": {
     "mse.ipynb": "446d1ba113b8d276f7eff6af18b23a4c3be0bb652293c5c7cf9690b3a21e86ff",
-    "mse.md": "17af3c98d87c94d8ab79fb45ecee58362bb1b43dc3f13ee7b050d0aee43c5cff",
+    "mse.md": "48e3e9ec605fd582661bf973522768593f82c5ecd1538f4d3dbca3b3efbcc18f",
     "mse.py": "399082978d1954ed7943d4615a6ec12da1529498925041e8c414d932f75e4790",
     "mse.tex": "bb3167303cf62b6d26b02e23f7b3c69ef5f3e391f9a7d66a39f7af6e6572cae6"
    }
@@ -11075,7 +11075,7 @@
    "notebook": "https://dictionaryofml.org/terms/mvndist.ipynb",
    "sha256": {
     "mvndist.ipynb": "b5c79ad86a0036cb077c45a8a918effd78d979b80288553a84b3712fd19e7717",
-    "mvndist.md": "8ca2745266397475335ae9178cbe18c12492d381efc64e2e3c6028f379115174",
+    "mvndist.md": "4edce957c7975dfa3aca40cccedab29cb59065698acafe869f839a840e3f0b1a",
     "mvndist.py": "6d96008c1969133f4fee9b469b1c03f6cb39559abb452ed123958bdb80ba060a",
     "mvndist.tex": "8fcc4579d364dcb68ad3671b9f7e21049d515913a338b8ffbecd141ec7d05317"
    }
@@ -11151,7 +11151,7 @@
    "notebook": "https://dictionaryofml.org/terms/norm.ipynb",
    "sha256": {
     "norm.ipynb": "2e2c254b3124402e49a3e19c987d948c9852d518834e75340b7b114ed8cbca9c",
-    "norm.md": "bb3f53cf56542a55782fb93a1870056feb360a076585a2434a2ae3acd6602702",
+    "norm.md": "7bf35bedb0ca145fd6f3aa551a322f6125fb3f965f2021e37f7d5e00f1cc16af",
     "norm.py": "477dcea41cc00c8390c19b6c25cfa8791cb7b908cdd70f3c081a0afa23a796f3",
     "norm.tex": "48ab13d57232c72a6500adcadc695b918d4be8002657aef56f70a72794d89b68"
    }
@@ -11246,7 +11246,7 @@
    "notebook": "https://dictionaryofml.org/terms/onlinelearning.ipynb",
    "sha256": {
     "onlinelearning.ipynb": "3e070815788a06f06306440db28627b4edd3a9a4d1dd6965b5cf2f1ee9625f51",
-    "onlinelearning.md": "acdaaa97d5222add455aa6d24cfc65e56249f615b70542c341a2008c4947e6d1",
+    "onlinelearning.md": "2723e54671579dcc2165cb57432f567d5f629cbca0c37b7fc510f69aa8afb0a5",
     "onlinelearning.py": "0aa2049c84fcdf6d3681e6fe634fdf66fd559a794c5b3c7bb68dd6c0bb2d9975",
     "onlinelearning.tex": "8cb9ec3becaa8b29172f0b73419023cfda82d193503f6ea62687d648f0147d09"
    }
@@ -11325,7 +11325,7 @@
    "notebook": "https://dictionaryofml.org/terms/outlier.ipynb",
    "sha256": {
     "outlier.ipynb": "ff4c10eb86364ee9e5cfd9085f843965427fc8d2dd4382269745e2426e2e37a6",
-    "outlier.md": "9b328710f0b1514c0317bd20de5d7c6230e46c37ac7a91e8323e5573a31c988e",
+    "outlier.md": "faa44a0d830e0f1088dd0bcfa2fe3909cb0b8e1069a1b2c85807317307488e7c",
     "outlier.py": "b691dac74686e5e1a600f0774e2699630249f3a114df13a009a09af4b2353cdc",
     "outlier.tex": "cc6b6de060bc3895674b55e11d43f91a54016b06e4155b53f0ab36fbe1930104"
    }
@@ -11399,7 +11399,7 @@
    "notebook": "https://dictionaryofml.org/terms/overfitting.ipynb",
    "sha256": {
     "overfitting.ipynb": "f42ddb272e7ca9b1f9accbaa06baa0048e60b44eccbe972ba23a049918a93d21",
-    "overfitting.md": "281572090948a4271190e8f8344aaf583af6ddff06afef55406af59728cfe4b3",
+    "overfitting.md": "18dcfd6dbcf6dc8bb4b438106cfe9e66dfb2dfa201829113d4ccac699bb97125",
     "overfitting.py": "768cc56bfc787a8c4721f76ce7556935cbb03c8f602a037fa35cfaec8f11fc99",
     "overfitting.tex": "35051023fd547b88718b811b5816f1a2cb8e7a3dbda1054c1f3e7b557da84a69"
    }
@@ -11538,7 +11538,7 @@
    "notebook": "https://dictionaryofml.org/terms/pca.ipynb",
    "sha256": {
     "pca.ipynb": "bf55d2abd044cc59c8cdbe43a20d0e6c8d9ac473ff6e8f83e121f6a1411eef62",
-    "pca.md": "84926023922a3b21972b497a93c4ef10a0cd7337abad68658d1275f39aa6a89d",
+    "pca.md": "8264a61d96688b5d1b212d270c46cce2f1a8cc5e93b2ddd182ebfbd9e42cf12e",
     "pca.py": "ba693267c7f225fc1252c061bf6dc2e026a3b204cf2b2a0278d949406c061139",
     "pca.tex": "daf00f2d70a855dbbc0443f17f1857db29db535606f0eb9fb5a8fd77688bc06c"
    }
@@ -11591,7 +11591,7 @@
    "notebook": "https://dictionaryofml.org/terms/policy.ipynb",
    "sha256": {
     "policy.ipynb": "ad72b1727d4056dfd2c1ba3000446669ff8ddc3f46c87fcb38efa1f557980904",
-    "policy.md": "eb9151b8c35c405eedbb4f8d236fd7ab4d5b66b65380d22060d8194d53bb1468",
+    "policy.md": "dfbed4b27124e8a6d7787327d98e75e770e46365b25c8eef2b2fe7a45c57df53",
     "policy.py": "d29ca4490fa86ad0f2093054f765ac6e55c91a6378bb7d66e992cebba2be397c",
     "policy.tex": "3bcdebdef735a82db4e8ba6a26da6b18c5a285ec56e0bf809c17a65f8208e82c"
    }
@@ -11651,7 +11651,7 @@
    "notebook": "https://dictionaryofml.org/terms/ppca.ipynb",
    "sha256": {
     "ppca.ipynb": "e4ef1e43e714c0ac8e6d1ac297f801b79fead262fbe493bed783a71449e2165c",
-    "ppca.md": "445144220ce7928514718c3dcfe24a459bb268cbc6a930b38a09a04a2b43d1fd",
+    "ppca.md": "f87122a286b4b03c94b989e28d5e696f6d6cb70950a3b89214af2f43001c85d4",
     "ppca.py": "002b156832ba54f1e793469fb8399ebf9285ef8d687df62e22013e9bbcaef18d",
     "ppca.tex": "6c4690ca272c0bf4e60c18c8192573514c8546a18573b31347c6baeecc0442e1"
    }
@@ -11794,7 +11794,7 @@
    "notebook": "https://dictionaryofml.org/terms/pretraining.ipynb",
    "sha256": {
     "pretraining.ipynb": "e2a087d776196c8d9c6c711e9616a6b8d2c0f8327a97935de3ff05df797960ac",
-    "pretraining.md": "b4d24868324d8460da84849a431e11ac0742c8173a29b34482c89273a93fa1bc",
+    "pretraining.md": "8e2d170df0c531753110fb06a6503bd13f38bc23bb937fc983269a665224849c",
     "pretraining.py": "47449a26d7866f89f0012371b77a88629056a7feb851923e1f57486b5850d2f3",
     "pretraining.tex": "d3195c3d10adbde1919adbb79b1f0d1efe7272b3b0536644d8ca5c9753874c89"
    }
@@ -11863,7 +11863,7 @@
    "notebook": "https://dictionaryofml.org/terms/probdist.ipynb",
    "sha256": {
     "probdist.ipynb": "fb2b623dcf99d2f190048a566d5f8f67e30cd23eded52db21bea9e651c649442",
-    "probdist.md": "dad011ae51a4b289a75adfc6a1ca989ca2980041eaf2ac288a421c03d2b77956",
+    "probdist.md": "7fa91e407e0690d28aa2e35bf3c3b28d4ea3a74d00906ba46c07dc52c4cc3d84",
     "probdist.py": "a6ca81546903016201b14af919ba54ff5e656512eadafbd93a082170a2208687",
     "probdist.tex": "c7b1bb0a39d38f9893cc4e8c94a8c7d0e2d2c0d69129e4294d0c4ad9822d77a1"
    }
@@ -11975,7 +11975,7 @@
    "notebook": "https://dictionaryofml.org/terms/projection.ipynb",
    "sha256": {
     "projection.ipynb": "4b5f623e5d9e8b673c5f76fe0b26bd88b16856bf589d8e9f114409d0d4eafaea",
-    "projection.md": "0005a5a6d21ca7a0b72602b50db1a3c17e8c2e09d3016d0c85881bb2e2d31064",
+    "projection.md": "06a3d8af43e40c01bc43cfe7f5eb5b6f9738daaf64f02c8b1c1e33d3f5eeeec1",
     "projection.py": "c2191dcb67245b9ef8ab04af342ca71e9ae4e2e3aafc370a4596c6d1f871a59d",
     "projection.tex": "2f57de5d33e66f873035460eeb9c52ee5749c565ec9b0071eb8f994ed7f127b3"
    }
@@ -12116,7 +12116,7 @@
    "notebook": "https://dictionaryofml.org/terms/randomexperiment.ipynb",
    "sha256": {
     "randomexperiment.ipynb": "ee334c5c83bcd36343f11b60c38bd1f8bc3d46d9a9b9dceae98e7617915715de",
-    "randomexperiment.md": "68df7689b03d484a7e05efa052f9320b436249ae9f247c1fd0f40adc190a9681",
+    "randomexperiment.md": "aa698e448fe5a3a9d9c27e797d7174ece414a41682eac0db4ea28feb328657ef",
     "randomexperiment.py": "c36d1180614be15571e5824447dca3f5b549c56f2f259586e7a480eb95de02ab",
     "randomexperiment.tex": "083e0eaf25f488a7ba0975bf08d34c8625d814031b6a49fffd31102e34052c10"
    }
@@ -12169,7 +12169,7 @@
    "notebook": "https://dictionaryofml.org/terms/randomforest.ipynb",
    "sha256": {
     "randomforest.ipynb": "5ce11483be0baf19dff59d4a01796efb143b5e4e36484c4ced94a31fdf4d5082",
-    "randomforest.md": "98505783630dd3cada8aec3b2de8b29148d1f35dad96a79d8d654dd11d9bef0d",
+    "randomforest.md": "33ffab1a30ea6c0ac7d23d209d39e14ad037da46745886e6d4c1f853888f1d89",
     "randomforest.py": "edc0ce626043e4fa70bb2c9638c3fe1b3e0dfe23237349a23dcf531f49ba0ace",
     "randomforest.tex": "8aeff848fc7b31efa8a941a395b933ed084ddf6f8d82667fbb725ca419507bf0"
    }
@@ -12244,7 +12244,7 @@
    "notebook": "https://dictionaryofml.org/terms/randomprojection.ipynb",
    "sha256": {
     "randomprojection.ipynb": "25e9f5d7674676c7fcbb3e87102dd67ef44de2a2e0743a39ead15cbb0a3345f3",
-    "randomprojection.md": "2f1fce3d9120ff178393bf0f89cded4d00515832bb0bfb7cf7ba2e75cd3dce3d",
+    "randomprojection.md": "a0e10ea6a03eee42278bd7041874df0f047d1a7c0510bed6ec42cd5f58edbd49",
     "randomprojection.py": "4beb87e228037b950b93d3ccad12c4948de2731dd12d0190610606bd079fd86c",
     "randomprojection.tex": "c14240431b52beef33523c573b1ba81f86da221987387cd57bd64bbf0eda342c"
    }
@@ -12453,7 +12453,7 @@
    "notebook": "https://dictionaryofml.org/terms/reinforcementlearning.ipynb",
    "sha256": {
     "reinforcementlearning.ipynb": "d9ea9be53bd2072d1e5cdb8b659d1f0fa6d9e3d8a8e0ed63432bd3c853007374",
-    "reinforcementlearning.md": "52525031275ab67374c6d3be7fa51545d92cc68da64e6a6e4f3c701404f2258c",
+    "reinforcementlearning.md": "3e25233c99971dfaf0d7d7c9f150e96f13090f67dee8a08c662cb57260eff75c",
     "reinforcementlearning.py": "dc757196a754185c6f8498b898ef66f06d2e39a64d1bbc07f3a532f03a9f5a20",
     "reinforcementlearning.tex": "91f75da002c1a87179475ac4f493f538984d24621148e0881472a2319d087923"
    }
@@ -12493,7 +12493,7 @@
    "notebook": "https://dictionaryofml.org/terms/reward.ipynb",
    "sha256": {
     "reward.ipynb": "8e25e9fdabf283070af612bc28976de0c2c435478e3baba0e576eb286a851954",
-    "reward.md": "a43eb6effa46544d3d28e3c5103b4a8d279204b9068267fcdd5e824247c75217",
+    "reward.md": "cd6fe1a6cb27e99f8e52272b35a2d5ce6322d7c044c46593e96265c47c8f2097",
     "reward.py": "397ec6ab402d5d8863fdd23e1628326dd20b5507bab94603910af84b1300573d",
     "reward.tex": "6ff8c338199f32f8919085c1b1c7231bdb2b2f55261af313d258f8eda4a6272e"
    }
@@ -12571,7 +12571,7 @@
    "notebook": "https://dictionaryofml.org/terms/ridgeregression.ipynb",
    "sha256": {
     "ridgeregression.ipynb": "623f5291a358de0077f380aaa5cea9a7e828b4a70108ebf68e169c7f34b1cb00",
-    "ridgeregression.md": "2cede93ae8b43cd364310febe2419ad83794169610803936c10fd00ac498a085",
+    "ridgeregression.md": "b6bac8d73291bf036a5a5b97ebcd2a7e5bdb635c57d9c44d4e3f92dd6e345e64",
     "ridgeregression.py": "ce1c42410b2d2ceed60fb3d8671a4ca9c426484ba01b182cf53a20cdb9434204",
     "ridgeregression.tex": "b9690b3828cffffe4cb3891000e063d9709e97976ec933817c4943f0e4d6a11e"
    }
@@ -12671,7 +12671,7 @@
    "notebook": "https://dictionaryofml.org/terms/rpca.ipynb",
    "sha256": {
     "rpca.ipynb": "b9946e2f9341cd46d3504d909c2af6b6554685e650360184e6eaa7b96da0ecc3",
-    "rpca.md": "8fd766e77e62bd2d7be12a27f486283856143594aff4d482abd7b0c4fa418d4f",
+    "rpca.md": "12705c71c0ee6bf136fa4b0b89dd89f705e81a3c431749b6b37d727a8170f3a2",
     "rpca.py": "5e9ce9b9173baec692c95fb2e10fc256eea163c9d5d4eff75ff3acef7cf9dc50",
     "rpca.tex": "0e3d860c8fec884448c40ea44e7295b4fdb22a6ab49e28586203eb577390da0e"
    }
@@ -12738,7 +12738,7 @@
    "notebook": "https://dictionaryofml.org/terms/rv.ipynb",
    "sha256": {
     "rv.ipynb": "c60892dca0985a993d55117218bcee23bd4ffac23ae4736f1d08bfd78d360992",
-    "rv.md": "1d95f5bfbe0efcb1cb8214165aa43d51bac82b11a4ba0ce722ad89a193eefcbf",
+    "rv.md": "eb2a7c262dc2f817f3d715a4a2890a7337e010e6babaa29c744e5e65c79bf4e7",
     "rv.py": "cbbf2a5db98c21896438b75fa3ed3ef6dcc4220f09cade38d6138f798d828656",
     "rv.tex": "6da6f98574d98d6895714fd30608cd3033f6e279a87ae774ee647075bf18d02f"
    }
@@ -12823,7 +12823,7 @@
    "notebook": "https://dictionaryofml.org/terms/samplecovmtx.ipynb",
    "sha256": {
     "samplecovmtx.ipynb": "25e24ebadb5bffd4d81653da162a66d8b05144dcfb2c5f6b12960ef7da667605",
-    "samplecovmtx.md": "8cd2f2481f9437c69e71f3db71176cda2583f2ebede75b6fe8088c5693e70b8e",
+    "samplecovmtx.md": "6e13bc223bc2ca3706a95e461268228ecab9e8ad71f609212899dbc057880d70",
     "samplecovmtx.py": "b2e9ddcf9cc835bcb1d85f10e878f6197f92b781dd75f02ac421c142ef0476a9",
     "samplecovmtx.tex": "ebb1ea380540cf0de339a5eea080a0f91efb6f5b793592731770ca0c995ca9ce"
    }
@@ -12936,7 +12936,7 @@
    "notebook": "https://dictionaryofml.org/terms/samplesize.ipynb",
    "sha256": {
     "samplesize.ipynb": "14265128f04c132e6bd79f2a2a5b56515f1ffc06a4aa200c444090b51b34ccda",
-    "samplesize.md": "0342ef4e98955b38f5a567c8a26a640a9e8b47e61a0670d40896cdd1fa490fa1",
+    "samplesize.md": "123c5202a4d5da636966a633625b782f5c963e84c4bc3c5f32acbcdd0ba7af35",
     "samplesize.py": "96fd1537710f2473a736527f98d3755c17faa535e20eddbadfe1f54c6c83c684",
     "samplesize.tex": "ef155a168682b53f1d1680895153592172d1cc8684bee6a31ec5d8e5bdf885af"
    }
@@ -13008,7 +13008,7 @@
    "notebook": "https://dictionaryofml.org/terms/scatterplot.ipynb",
    "sha256": {
     "scatterplot.ipynb": "eaefdf168a24abc77d2034078e5f6c750f65de3031cba34de6ee4e5acdff3d3a",
-    "scatterplot.md": "373533fa87916b47686476ca456590647f64842484f3512f37c6e2f3a4e1a290",
+    "scatterplot.md": "ed8528fc0d9b869865b01b989116f11ef07dc59a912a29838d9479bb5ee98561",
     "scatterplot.py": "59549180562cfb38fc8f8f3ee73fac7e20d3e7e5d1e6af36b23c02212bc8c100",
     "scatterplot.tex": "895c457aafccd144c30d4086d23cd2958392c6f060bb03f3498fd010af217d85"
    }
@@ -13163,7 +13163,7 @@
    "notebook": "https://dictionaryofml.org/terms/selfsupervisedlearning.ipynb",
    "sha256": {
     "selfsupervisedlearning.ipynb": "cbf7af0338d1d98c3203bfbd63df0ddb44be4820912d57268192d6a2c37956fa",
-    "selfsupervisedlearning.md": "b12cdd03d5c72b06f3650e8f4972307e5f16201fa952d9c50829870ea354919e",
+    "selfsupervisedlearning.md": "bb6664ee8c7f15981c13d4e159cc04240f957d814618feec223558a2d03da301",
     "selfsupervisedlearning.py": "7b092bc431e57c4f263865777dea83aa15456be43db018a3e6e11ef9a6da8eea",
     "selfsupervisedlearning.tex": "15d8f66febcb06a73cede118d3c601b0b346321b37707f52c9893b0c0a65b988"
    }
@@ -13261,7 +13261,7 @@
    "notebook": "https://dictionaryofml.org/terms/sensattr.ipynb",
    "sha256": {
     "sensattr.ipynb": "6171a027fb56906c07c7d18ac9ca27dd3d356fe3ad5417c6fd2d924d143100d2",
-    "sensattr.md": "7cc360af6ed449fbac7128c815d044dd503755e6ffe2fe2a92e8c7abde29fcaf",
+    "sensattr.md": "2c65f3710247368fc14596f4f98fc4f3b83ed9f2d93f67bd731c97c3cd3293dc",
     "sensattr.py": "49ca6c46baf1c971a591696510a588083e6a9a707ea32cfa4d6d1f914b02610e",
     "sensattr.tex": "d65fd8a144adf74f5415ef650edae240f085c54a57dbe126500eb2e5947fcd48"
    }
@@ -13338,7 +13338,7 @@
    "notebook": "https://dictionaryofml.org/terms/sigmoid.ipynb",
    "sha256": {
     "sigmoid.ipynb": "9ccb8f4be35d5180bfc5c0558352241076217e6cdfd4403ef28316d43041800a",
-    "sigmoid.md": "a607e3006ca9a5fcc84a5741ba14c4b8ca5983f8083f525800f70848c857acf5",
+    "sigmoid.md": "f02cad42d31967d0a36b116d7db2319da14b32cd0d74317ec22c0b0a68835ef5",
     "sigmoid.py": "dc93b657d49e37e7d58176bdc8f68ccbd7107adabe394072085c73f713f80d42",
     "sigmoid.tex": "8a1a86721947e54418d844064cbe03f4a26644a87abb92a667c8bcaf923476ed"
    }
@@ -13473,7 +13473,7 @@
    "notebook": "https://dictionaryofml.org/terms/sobolevspace.ipynb",
    "sha256": {
     "sobolevspace.ipynb": "f74490d4f633867cbdd56dd6c61f95c8f4b75b4eaf98da6ca90f15982d1926fb",
-    "sobolevspace.md": "adf328ba8455ceeebc3f0fca336784b34a45be3f8e5f7027fd86a06ba9cab3ca",
+    "sobolevspace.md": "7ec0c1258e1dbdee1877b34d840e181bbb5731719a86defc259585f652afc9fc",
     "sobolevspace.py": "55077613106eafc158ab3f148ae9394a387c58002b33fa876b81e5c836758a6c",
     "sobolevspace.tex": "6e58499b78e494f5470e1485fe559dc998862571619d39a6ce6c04c472ccac2d"
    }
@@ -13569,7 +13569,7 @@
    "notebook": "https://dictionaryofml.org/terms/softclustering.ipynb",
    "sha256": {
     "softclustering.ipynb": "a4a6d7d471256e2d5fa3761667857e05a7485470e0546891edfae142ab5d623e",
-    "softclustering.md": "a9e0b3544e0a319c4636f803f9c2e417272485afe145f29d4c2eb873891708e9",
+    "softclustering.md": "8c01adb4ee8b418c62b30a795d0389b6ea1a8eadcee353c55aaf6972bd0648c0",
     "softclustering.py": "b17cfe5c19f13f258197c6e252dc92f9528a3f3b4aa81f1692558559a5baf970",
     "softclustering.tex": "66e140772566ef2dcae334e0ccc11ffeadeeadf21d5a60ff71377f0a059f3ce6"
    }
@@ -13690,7 +13690,7 @@
    "notebook": "https://dictionaryofml.org/terms/specclustering.ipynb",
    "sha256": {
     "specclustering.ipynb": "442b0540720664c13023c10224bba22ddcb65bbc151f5f93984f88fd0bed8ea4",
-    "specclustering.md": "9cfc79549dcba1ad0b76342e7ba58d832d5adf2644d04dbdca962c09fe36432f",
+    "specclustering.md": "a09947dc11ec50439a43ab6374bb2afdf64edb21b298939426e0e4fa8cc876f7",
     "specclustering.py": "d56aae0e6339d19a22725dd487b98c27f2d283850298f434ab67c5caccf27d2f",
     "specclustering.tex": "26f5c6ea7d90f8196bbe2e4624782561e48e0964b12f6b0a0164170c71d8d2eb"
    }
@@ -13765,7 +13765,7 @@
    "notebook": "https://dictionaryofml.org/terms/spectraldecomp.ipynb",
    "sha256": {
     "spectraldecomp.ipynb": "7e679ad1474336414db484300a875743dec94d37e17547723b8ff0ca4518b529",
-    "spectraldecomp.md": "96adfe8cf9e2db5024dc8612acbf0e9d43416ab47c18cb869f200cf4536dabea",
+    "spectraldecomp.md": "a609e267cac575ef3ba0053d32b70ae491ff91654424682c038fd379f541c9ed",
     "spectraldecomp.py": "60b03bffdbd1b2af96bec056b7bcfa59df7d8aa4e827e80c1d19a90b627f5dfe",
     "spectraldecomp.tex": "ac1d26eb40a81e7758a8c53d642779b9f2c1842134a9ee046125dffe481209e0"
    }
@@ -13822,7 +13822,7 @@
    "notebook": "https://dictionaryofml.org/terms/spectrum.ipynb",
    "sha256": {
     "spectrum.ipynb": "263a20f573149438d8dfed9d5b5b40d742a1cd1df39e95743245cf1a161c77fc",
-    "spectrum.md": "4e3746fd38511e85b6eec3d23d6104fb4f235cb94e428d1280a125e44b4cf7b7",
+    "spectrum.md": "c0e0bd076a010261b9c009fc4bb5f0c587f51b98cbfa7a20afc7081672f95ae5",
     "spectrum.py": "2800b919bcc8aa3913241b379b67d66dc03c747c9134dad7984a9355ffb31e57",
     "spectrum.tex": "6074f81dbe35adf0dd5c9aec32cb66094aafa64279b917917380338acb3f6b61"
    }
@@ -13922,7 +13922,7 @@
    "notebook": "https://dictionaryofml.org/terms/sqerrloss.ipynb",
    "sha256": {
     "sqerrloss.ipynb": "6599792280830b87e6c1850a3965dbd9bd15c67180bd3577c8eec29b36503502",
-    "sqerrloss.md": "8317e4d958f2837ff8bf7e5d13f5e44546c30eff57247eaf1034e586d9acaf82",
+    "sqerrloss.md": "6a5914a430e7b398436136c8bf44483487d3aa72ee793ff3ff5cfe498ab8a3b8",
     "sqerrloss.py": "43de842ad8ae4537cd80a500061852b4b672e8fce624666add9e712c7c0f01fe",
     "sqerrloss.tex": "e4fba308290d985050a534b7b937a044105dc27ffea51931105646b611816bc0"
    }
@@ -14005,7 +14005,7 @@
    "notebook": "https://dictionaryofml.org/terms/stochGD.ipynb",
    "sha256": {
     "stochGD.ipynb": "99e07f2c6171a764c695aa82e7ec656853bcf067ae925df22b816558515498bd",
-    "stochGD.md": "6bd4afee1dd3ea2b63d90a0e3792c50228a6a0081e783fa7fdca0031e6c8356b",
+    "stochGD.md": "046c778fd1cf5c5acedc6d86318925465d0f76b3bae9c065b19de7dfddce7375",
     "stochGD.py": "ea72354f672e5653868b58cc63fffd6fd5fa9ca13a4e5c34d6d15dbbf202ddf1",
     "stochGD.tex": "bc775b43ec42e73b736f3cd8f523976add91430cbd99a2c7f4ea4d0c3243d7d3"
    }
@@ -14030,7 +14030,7 @@
    "notebook": "https://dictionaryofml.org/terms/subspace.ipynb",
    "sha256": {
     "subspace.ipynb": "6b374cc04c68a8d89a480f75e977038119dff7fd24e26f3e58ccce6fc08a974c",
-    "subspace.md": "1fd37bef37162e825915463313583b52556cdbe2deba24952b577f97ced8841e",
+    "subspace.md": "0a264af64870567982b2422fae1b900cb7c702778bf823eb1f4cafe873230180",
     "subspace.py": "0c2eba2ae143efc565b2e17e18f759bd0a0f485278b247cd565ba2e31557c01b",
     "subspace.tex": "1d4c8661f5f910e4df24318ff6330ce63c0204a03ae592257a24b28c974e10a5"
    }
@@ -14041,7 +14041,7 @@
    "url": "https://dictionaryofml.org/terms/supervisedlearning.html",
    "pdf": "https://dictionaryofml.org/terms/supervisedlearning.pdf",
    "abstract": "Supervised learning is the machine learning setting that needs the label values of some data points. That requirement is what sets it apart from other forms of machine learning, such as unsupervised learning or reinforcement learning. Two main types of supervised learning are regression, for a numeric label, and classification, for a label with finitely many values. Empirical risk minimization learns a hypothesis of a hypothesis space that minimizes the average loss on a training set of labeled data points. A label can be obtained from a sensing device, computed, or annotated by a person. These labeling processes typically involve errors, so a recorded label value is a noisy estimate of the true one.",
-   "description": "A weather station of GeoSphere Austria at Krems an der Donau (Austria) records the air temperature every hour (GeoSphere Austria, 2026). From ten such days, two learning tasks can be built: predicting the 15:00 (UTC) reading of a day from its 06:00 (UTC) reading, and predicting whether the next day is at least two degrees warmer at 15:00. Both need, for each of the ten days, the value to be predicted, its label. Supervised learning refers to machine learning methods that need the label values of some data points, the ones forming a training set. That requirement sets it apart from the other settings: in unsupervised learning, no such value is available, and the loss is defined through model parameters that summarize the whole dataset; in reinforcement learning, a reward signal measures the usefulness of a prediction instead (Sutton and Barto, 2018, Sect. 1.1). Supervised learning methods evaluate the quality of a hypothesis by comparing its prediction against a known label value (Hastie et al., 2009, Ch. 2; Sutton and Barto, 2018, Sect. 1.1). Empirical risk minimization learns a hypothesis by comparing its predictions for the data points in a training set with their actual labels. The training set D(train) = { ( x(r),y(r) ) }r=1m consists of m labeled data points, each with a feature vector x(r) and a label y(r). Among the hypotheses of a hypothesis space H it chooses one that minimizes the average loss on the training set, \\[\n\t\t\t\\widehat{h} \\in \\mathop{\\mathrm{arg\\,min}}_{h \\in \\mathcal{H}}\n\t\t\t\\frac{1}{m} \\sum_{r=1}^{m}\n\t\t\tL\\left(\\left( {\\mathbf x}^{(r)},y^{(r)} \\right),h \\right)\n\t\t\t\\text{.}\n\t\t\\] The loss of a data point can be evaluated on that data point alone, since its label supplies the value to compare with. The label space Y, the set of values a label can take, decides which of two main types a learning task is: Y = R makes it regression, a discrete label space makes it classification. Both learning tasks can be built from the same data points. Fig. 1 shows two supervised learning tasks, one regression and one classification, obtained from the same data points, the ten days of Krems an der Donau. With the 15:00 reading of the day as label, the learning task is regression, and empirical risk minimization with the squared error loss learns the curve of panel (a). The second learning task uses both readings of the day as features. Its label is +1 if the next day is at least two degrees warmer at 15:00 and -1 otherwise, so the learning task is classification. The two classes overlap, so no straight line separates them: the same pair of readings can be followed by a warmer or by a cooler day, and the best straight line gets nine of the ten days right. The label values of data points can be obtained in different ways, such as physical sensing devices, computations, or human annotation. For example, the 15:00 (UTC) reading of a day at Krems comes from a calibrated thermometer of the weather station (GeoSphere Austria, 2026). The label value can also be obtained by numerical computations. GeoSphere Austria runs INCA, which computes the temperature across Austria on a grid of one kilometer (Haiden et al., 2010, Sect. 2; Haiden et al., 2011). INCA starts from the forecast of a numerical weather prediction model and corrects it with the differences between forecast and observation at the surrounding stations, so it returns a temperature value also for a location that has no station (Haiden et al., 2010, Sect. 5.1). The temperature recordings can be annotated by a person instead, a meteorologist or a panel of local residents. These labeling processes differ in the amount of required resources and in the resulting label quality. Each carries an error of its own, so a recorded label value is a noisy estimate of the true one. The station thermometer has a calibration tolerance. A computed label inherits the error of the equations and of the readings they were given. A resident might misreport temperatures. Human annotation also limits how large the training set can be, since it requires the expert whose judgment is to be reproduced. Crowdsourcing lifts this limit: ImageNet, a dataset of 3.2 million annotated images at the time of its first publication, was assembled by annotators working through a crowdsourcing platform (Deng et al., 2009, Sect. 3.2). An annotated label records a judgment rather than a measurement, and two annotators need not return the same value. ImageNet was assembled to limit this disagreement. Several annotators vote on each image, which is kept only on a convincing majority. The number of votes required is fixed per category, from an initial subset of its images (Deng et al., 2009, Sect. 3.2).",
+   "description": "A weather station of GeoSphere Austria at Krems an der Donau (Austria) records the air temperature every hour (GeoSphere Austria, 2026). From ten such days, two learning tasks can be built: predicting the 15:00 (UTC) reading of a day from its 06:00 (UTC) reading, and predicting whether the next day is at least two degrees warmer at 15:00. Both need, for each of the ten days, the value to be predicted, its label. Supervised learning refers to machine learning methods that need the label values of some data points, the ones forming a training set. That requirement sets it apart from the other settings: in unsupervised learning, no such value is available, and the loss is defined through model parameters that summarize the whole dataset; in reinforcement learning, a reward signal measures the usefulness of a prediction instead (Sutton and Barto, 2018, Sect. 1.1). Supervised learning methods evaluate the quality of a hypothesis by comparing its prediction against a known label value (Hastie et al., 2009, Ch. 2; Sutton and Barto, 2018, Sect. 1.1). Empirical risk minimization learns a hypothesis by comparing its predictions for the data points in a training set with their actual labels. The training set D(train) = { ( x(r),y(r) ) }r=1m consists of m labeled data points, each with a feature vector x(r) and a label y(r). Among the hypotheses of a hypothesis space H it chooses one that minimizes the average loss on the training set, \\[\n\t\t\t\\widehat{h} \\in \\mathop{\\mathrm{arg\\,min}}_{h \\in \\mathcal{H}}\n\t\t\t\\frac{1}{m} \\sum_{r=1}^{m}\n\t\t\tL\\left(\\left( {\\mathbf x}^{(r)},y^{(r)} \\right),h \\right)\n\t\t\t\\text{.}\n\t\t\\] The loss of a data point can be evaluated on that data point alone, since its label supplies the value to compare with. The label space Y, the set of values a label can take, decides which of two main types a learning task is: Y = R makes it regression, a discrete label space makes it classification. Both learning tasks can be built from the same data points. Fig. 1 shows two supervised learning tasks, one regression and one classification, obtained from the same data points, the ten days of Krems an der Donau. With the 15:00 reading of the day as label, the learning task is regression, and empirical risk minimization with the squared error loss learns the curve of panel (a). The second learning task uses both readings of the day as features. Its label is +1 if the next day is at least two degrees warmer at 15:00 and -1 otherwise, so the learning task is classification. The two classes overlap, so no straight line separates them: the same pair of readings can be followed by a warmer or by a cooler day, and the best straight line gets nine of the ten days right. The label values of data points can be obtained in different ways, such as physical sensing devices, computations, or human annotation. For example, the 15:00 (UTC) reading of a day at Krems comes from a calibrated thermometer of the weather station (GeoSphere Austria, 2026). The label value can also be obtained by numerical computations. GeoSphere Austria runs INCA, which computes the temperature across Austria on a grid of one kilometer (Haiden et al., 2010, Sect. 2; Haiden et al., 2011). INCA starts from the forecast of a numerical weather prediction model and corrects it with the differences between forecast and observation at the surrounding stations, so it returns a temperature value also for a location that has no station (Haiden et al., 2010, Sect. 5.1). The temperature recordings can be annotated by a person instead, a meteorologist or a panel of local residents. These labeling processes differ in the amount of required resources and in the resulting label quality. Each carries an error of its own, so a recorded label value is a noisy estimate of the true one. The station thermometer has a calibration tolerance. A computed label inherits the error of the equations and of the readings they were given. A resident might misreport temperatures. Human annotation also limits how large the training set can be, since it requires the expert whose judgment is to be reproduced. Crowdsourcing lifts this limit: ImageNet was assembled by annotators working through a crowdsourcing platform (Deng et al., 2009, Sect. 3.2). The dataset held 3.2 million annotated images at the time of its first publication (Deng et al., 2009, Sect. 2). An annotated label records a judgment rather than a measurement, and two annotators need not return the same value. ImageNet was assembled to limit this disagreement. Several annotators vote on each image, which is kept only on a convincing majority. The number of votes required is fixed per category, from an initial subset of its images (Deng et al., 2009, Sect. 3.2).",
    "synonyms": [],
    "see_also": [
     "label",
@@ -14143,9 +14143,9 @@
    "notebook": "https://dictionaryofml.org/terms/supervisedlearning.ipynb",
    "sha256": {
     "supervisedlearning.ipynb": "3333c9d38ab7704853f73957504144c2ab12006addf61fd99a4793b033f15952",
-    "supervisedlearning.md": "079b2cadd6b15a18960f5eefef6a4bfc904927959d411d17a83d42e2daec4304",
+    "supervisedlearning.md": "c435fb21dae5ae4fcca9d83f80ca9c767e7a454cfdfcc98ae5adfc96e96e819f",
     "supervisedlearning.py": "25627fe9bb956154a954a453cc3239138139c71427d62fde1296423aff15089b",
-    "supervisedlearning.tex": "ef25b6a890be003ce637ad932c7c8cc6a2bd585ba92f00ceddf911d731e661fb"
+    "supervisedlearning.tex": "0052a270e69c02332ccfe1c431d5470373cfc5b5b55a4b65643c411a5b9deb26"
    }
   },
   {
@@ -14211,7 +14211,7 @@
    "notebook": "https://dictionaryofml.org/terms/svd.ipynb",
    "sha256": {
     "svd.ipynb": "32c68d270101625aced27321124bdb72004f2ea8c2a73d970db79f5682a774a4",
-    "svd.md": "b953368ebae06cf0dfd5b3da86741d377441eb06d812308d71a1f874982c9c02",
+    "svd.md": "28e6f44702eaafb9dd8da6529dc646da6845ce5b68383e00e1f91f7a64944685",
     "svd.py": "500874de1df7b970ea3b37b2519365a0c784622b940c2b6741d213eb8c33b36e",
     "svd.tex": "c6e9a7d8903557de37773a0df5c995825b66692e93492ca3b57c793943a973f3"
    }
@@ -14457,7 +14457,7 @@
    "notebook": "https://dictionaryofml.org/terms/tabulardata.ipynb",
    "sha256": {
     "tabulardata.ipynb": "5d6e21dd1c51504f8bcb7ff1287f1b92a0ac03f8cff4362da80790abce200a68",
-    "tabulardata.md": "d70bd2e778921963edbd7821b57300940291d07ab184963990143afbd46ca184",
+    "tabulardata.md": "a49a27b426cf2a966c953475fba2f0a1f6837a4d1a55a19fbea6c6d82383319c",
     "tabulardata.py": "8c6497bc4b358b733e47da6ba2ad6738b6930a885f91f1798773d90246010e98",
     "tabulardata.tex": "4ced7bb56cfad2a9c8be5ef9871affea8204b572337aa8624be87e28ba969e35"
    }
@@ -14624,7 +14624,7 @@
    "notebook": "https://dictionaryofml.org/terms/tee.ipynb",
    "sha256": {
     "tee.ipynb": "60fe627e32f9cb6de084ca9728ed1c5e0ee641c2a03eb2d980beda81c4b9a74e",
-    "tee.md": "9298bd976b85c7aefb774d484443cc0b2101500d44bdc66571f60f6f129225aa",
+    "tee.md": "399b1c0f097c87e019930e19068f719a06676e4905af9263f2a08af9bcff69fe",
     "tee.py": "5ed517771fb0cb7a16acc937b61ea2b63c0759c6f58ab55b1303207610737d9a",
     "tee.tex": "b4f85fd21d47eaf22ce971e913c0cecba08208f039041ee1ba96fbbf1d7e5996"
    }
@@ -14703,7 +14703,7 @@
    "notebook": "https://dictionaryofml.org/terms/testset.ipynb",
    "sha256": {
     "testset.ipynb": "20d27db99a67f95cdc6e258c396b00300b724cacfbfb61cc550eb3bb120f5144",
-    "testset.md": "f8ab6252802cbf598e48b49ff0b39fa01a2b0c98be945eb611a9911fea2da5af",
+    "testset.md": "9ffd960c69446b356ce8fc21a085c046dd58cd63b7fd14537d3774894ea77510",
     "testset.py": "446ae03cca445840caef2c2e9d62074cb849bb3ddc9e285b9ccbe3296cafef4b",
     "testset.tex": "ad58bea3d232fef780ae0ae5f9d285cda1b20115b5b92ea81ef3874ae012964a"
    }
@@ -14786,7 +14786,7 @@
    "notebook": "https://dictionaryofml.org/terms/trainerr.ipynb",
    "sha256": {
     "trainerr.ipynb": "3b6c53a98785ac6e45fc47f2cf2b08ed95c9cef4b4c5cd9862c4f7f78ffe022a",
-    "trainerr.md": "dadff79839c315b11e3553a1e3166e69bed51c4f6c9670d0b2f946933ba89301",
+    "trainerr.md": "7a4a937e687067736ec8a8fdc0677b1498d9c9238b0b74e34fc4b0acb81c06e8",
     "trainerr.py": "43b7caaaf597d2ac5ec95506d2076400ef9d52f18a740c5ed93fcd02eaecd2f8",
     "trainerr.tex": "f47acc8d2de399cc453cd047898b99e6ec8e47ba44a911e66f30942a84f0febd"
    }
@@ -14932,7 +14932,7 @@
    "notebook": "https://dictionaryofml.org/terms/training.ipynb",
    "sha256": {
     "training.ipynb": "61d6d807c86010c2c2a90a1644558df639db154ff434ea2cb46a991bd2fb4cde",
-    "training.md": "84b71efd1c99afcf49c122bec37b6ae958b88808d46f36a531c01b3402e7ddee",
+    "training.md": "e006c818e4a919640f9d5250474f27d6ba635e152d5e63025df1594a210f49ab",
     "training.py": "3e8799add4cb21592f69fdbb0c820fdb98941360540af7a806381b387557a788",
     "training.tex": "d58be6ae9f21b3d0d0cefd9aae44873055f639c93ccb1a2b51bb34d2b45017c1"
    }
@@ -15027,7 +15027,7 @@
    "notebook": "https://dictionaryofml.org/terms/trainset.ipynb",
    "sha256": {
     "trainset.ipynb": "1eb05f6d0445582c68d27b7c1bd78190e96120852b981e610f279cb986736d1c",
-    "trainset.md": "1ad599536b0b87d40d172e2f4938920db9fa792f76d75d691ed7c5b85c6a44f6",
+    "trainset.md": "6e7b80a4bd33c71bc9f044f771402d45036cf908dd97972ad482e807922e1943",
     "trainset.py": "3eece5a0091d21d9a20f5a6a98d60891adc1ccb7d457f0123fc21b34fd535399",
     "trainset.tex": "52a3a3e26ca62e16a66064db68abf42d844d17ff7c84e3c73ec79f3df0865108"
    }
@@ -15106,7 +15106,7 @@
    "notebook": "https://dictionaryofml.org/terms/transferlearning.ipynb",
    "sha256": {
     "transferlearning.ipynb": "99eebb91fac6356b2ca615553376c58ffb4d59c86e80905369272eca4fa9ecca",
-    "transferlearning.md": "1b97f0fd2766d9b1edecc2a950e5f04a770676867b44fb6d5b34fc57c1c2840f",
+    "transferlearning.md": "663ab4ae259758621d22d044de4b32a9261ff9b5a4fa3902a555d0bfcd1e8a78",
     "transferlearning.py": "8d46015a2ddf28e4d309cbc4062ac8548934501305fc850973c2dd9bfa238fd7",
     "transferlearning.tex": "a9cdd9e2f2781c6d3a1bd8dbe5fc7fb2b36e745c4a984199aefd19401b0762cf"
    }
@@ -15352,7 +15352,7 @@
    "notebook": "https://dictionaryofml.org/terms/transformer.ipynb",
    "sha256": {
     "transformer.ipynb": "91ceee9b16c178b6e0f2d5e28c8d5cf13d43005ece4bf3e702a99001306cf8a2",
-    "transformer.md": "fbc2cff9843f1c6db023353b9bdc3a0465ef9ff85915e21d4ef70de61095e486",
+    "transformer.md": "27cf3ee3259a532d4a1d48bfe41a8c033379363c15de20bb44bb286205460f63",
     "transformer.py": "62e02831aaa3c55d949f5c6036e8ac7980388f3543b6d2a42989187482573f5d",
     "transformer.tex": "f87c24189b8b28c9f246f60d64bf37e1ef06a547b8c3941463a23c673823a929"
    }
@@ -15503,7 +15503,7 @@
    "notebook": "https://dictionaryofml.org/terms/transparency.ipynb",
    "sha256": {
     "transparency.ipynb": "58df22b60c0092dc7856450c6a929cd09c2c23ccf242e2e88811a4d8dd4fd11a",
-    "transparency.md": "32b2ada7625ff33d0254cdf34085616d41f5a220b3863a98bbd300b34bcfcc11",
+    "transparency.md": "7d61ee61ff4792efffda8c2ff696f4d93356395b2223df680147608a25667aec",
     "transparency.py": "83320b33c12ab3493b883125bbeb98a557fde819f043be1f255cdd0e2b558b68",
     "transparency.tex": "d7c4ea164fdf87400eac92a7b94176b0e2ee4d6859f242ce2aec59eb6f394093"
    }
@@ -15648,7 +15648,7 @@
    "notebook": "https://dictionaryofml.org/terms/trustAI.ipynb",
    "sha256": {
     "trustAI.ipynb": "7c03e8645fda72eab4bc718f66d71062ae64118945f15d8a81c67739f33aa8ae",
-    "trustAI.md": "6ad8f7115da4f59d877869fac7885cee3db445d62597bba31708037b27f551ab",
+    "trustAI.md": "4674553119391ae9ab565acf1c452da311fa5c5e35c6f6b9ea2e022e253d50a3",
     "trustAI.py": "22b6826b7ebc3e872bc564c22fd7ca560d322e615810e74422f58d132408d295",
     "trustAI.tex": "46e070f812b5ab169d248aafe2adb52ded80198f54ba3fcf4ddc88b50838df49"
    }
@@ -15699,7 +15699,7 @@
    "notebook": "https://dictionaryofml.org/terms/unsupervisedlearning.ipynb",
    "sha256": {
     "unsupervisedlearning.ipynb": "ca0b017b950fa580bca3f4b13cefac21ec88bfa6c27bdcb2e9a77ca1c61b8793",
-    "unsupervisedlearning.md": "7d36248cfc7abb835403fdd780fee55cff77aa5c85d69aea4e4b982ba32a937f",
+    "unsupervisedlearning.md": "6af8b19f9da406e2e62e944eda003fb56d161d57d19e039edef9189902d5afb2",
     "unsupervisedlearning.py": "a1f26a1cf294bf4540463cc9939cacfd81fe1508e53dd613729b9c5396123e5e",
     "unsupervisedlearning.tex": "9147a5439b90440c6277d7ae333f4631f43a9f58f451801efa4736a5c6daebc3"
    }
@@ -15792,7 +15792,7 @@
    "notebook": "https://dictionaryofml.org/terms/valerr.ipynb",
    "sha256": {
     "valerr.ipynb": "98592a68c7aa7f3f993e68db0d5b141d01eb344cf1f9c4a3527762e8461ee566",
-    "valerr.md": "d145253374cdb46d6b0224655b61be9fd7ac946f070cdcbec9f18374226fd9e5",
+    "valerr.md": "949998e7402dcff949d87bb3c76e4c803fa5307ce294cd7525e9ff60cbcabda1",
     "valerr.py": "0c1eabf048e3ebcbb3bbb472f310623110a7938fe301fc208086b561b6c0a72c",
     "valerr.tex": "c2a1056f77facccda1e42130548189261f7a8efe6de2c9213bf9c94351a441c9"
    }
@@ -15871,7 +15871,7 @@
    "notebook": "https://dictionaryofml.org/terms/valset.ipynb",
    "sha256": {
     "valset.ipynb": "a40f11021d038dabd67e9943f4814369554682e25fe8987dcf653f533bef40fe",
-    "valset.md": "c84c0a9da5556611b179ffd2db6dd6de9208aa843fd0db70173ac547ee9c03ab",
+    "valset.md": "d272ee9562dd081ca69b4075716706f6cada93daa7ce350cf0fa6558b82a5e71",
     "valset.py": "ab0278725097e7640617353156e9456cd80137b23151e34c1985c955723019d5",
     "valset.tex": "7c26212df9f208a03dde284d43787526bb6ade0dbc5c335d79f6db3a46bde37d"
    }
@@ -15957,7 +15957,7 @@
    "notebook": "https://dictionaryofml.org/terms/variance.ipynb",
    "sha256": {
     "variance.ipynb": "0d0ddfff9a40eeefb6b0ed5f66d2eab0c5c6207f2317f1013151e2d4af774a56",
-    "variance.md": "3cedde1229c848d150c90cfa6dcdf0b53851995247653281485b776155505d12",
+    "variance.md": "68e8da8b30c62ef06772fe3a643eef0cf6fd89d31216a1a5239abf9a150cd335",
     "variance.py": "a809ef7ad6de5492e905a8348eb19ce2eb97101eecd35a01cddff19831bdc713",
     "variance.tex": "cfbae56e1347089fae4a487a918f3e048be9df5563fb10265a1651bf7ba540f6"
    }
@@ -16084,7 +16084,7 @@
    "notebook": "https://dictionaryofml.org/terms/weightedgraph.ipynb",
    "sha256": {
     "weightedgraph.ipynb": "66118677ae3d137909368cf812f7ec4593781571ff82ac31e52b1d92085b1f3d",
-    "weightedgraph.md": "4bc13ca0342690324857466e1a999afd1f40a412a95e21e5f3e2a6f668884cf5",
+    "weightedgraph.md": "55a92ba85990d46c23086aa5f5e2cec846ea7e20113348e5d137caa11e7dc2d5",
     "weightedgraph.py": "8a99fa5f2d5fd5d5f590b35e1af7467676e74ea80be24a835c196d1900aa4f09",
     "weightedgraph.tex": "c63ae30f5261bdfbcb50bb9cef2b1e6729c379703b4673e9180658b3fd5b1c07"
    }
@@ -16317,7 +16317,7 @@
    "notebook": "https://dictionaryofml.org/terms/xaiterm.ipynb",
    "sha256": {
     "xaiterm.ipynb": "1393f8bc18c3e297f9f9daba83c12dea7109502a1a4e8c768330bc8a62b3f8c2",
-    "xaiterm.md": "338a39dcd90cb08a3c82328c8b5b55d9d47d056e8b165379ac5eb83d3c398d88",
+    "xaiterm.md": "6a49ad2cd43498366c836fc07be9854d1a8eb9e2293ec5f5fb78fc28055772d8",
     "xaiterm.py": "2c2593882e39cdaaeeab4245443f82550b49a961676eec287b3b58432cdedbcb",
     "xaiterm.tex": "9c10f76e46fdba3e1bc3ce9aa63d98880b7bf5c16ea7891c3cd9cfbc96276cb5"
    }
@@ -16429,7 +16429,7 @@
    "notebook": "https://dictionaryofml.org/terms/zerooneloss.ipynb",
    "sha256": {
     "zerooneloss.ipynb": "97e553c3266197a8cae3c9c65da6460d3992acda6fec2c49e7a8f14f7657d0b6",
-    "zerooneloss.md": "b4e70b057ff7c3b75d904b7b65d1b76dcda3a21570dfdf16eeadded9eba735bc",
+    "zerooneloss.md": "c7d6a1a108f85bb4ecdbb74133dad9adbf4fdb5a105ec61ec3fe13e8f706a497",
     "zerooneloss.py": "e6de0a7ada9ca8d2f3058892f7afb384abb5fb86f67b2d8a31bb2e8afb863554",
     "zerooneloss.tex": "d777e554b76a68dc948ee0ee463a7b97505f6d133b0978d8e0b1c448a8f5c54c"
    }

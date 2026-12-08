@@ -2731,13 +2731,23 @@ def term_page_html(key, entry, conv, entries, preview=None):
     # (GoAccess, Sept-Oct 2026: 984 home-page visitors against 4925 on term
     # pages), so the first line says what the site is and where the rest of
     # it is.
+    # The German twin is reachable from here by a visible link, not only by
+    # the hreflang pair: hreflang tells a search engine which page serves
+    # which language once both are known, and passes no crawl signal, so
+    # before this the German edition had no inbound link from the English
+    # one at all (the German page has linked back since it was built).
+    # Named in its own language, which is what a German reader scans for.
+    de_link = (f' · <a href="{DE_SITE}/terms/{key}.html" hreflang="de" '
+               f'title="this entry in German, a machine translation of the '
+               f'English one">Deutsch</a>' if key in GERMAN_KEYS else "")
     parts = [f'<p class="sub"><a href="{SITE_URL}/">Dictionary of Applied '
              f"Machine Learning</a>: {len(conv.published)} machine-learning "
              f"terms, each with a definition, a figure, citations and a "
              f"Python demo · "
              f'<a href="{SITE_URL}/#terms">All terms</a> · '
              f'<a href="{SITE_URL}/demos.html">Demos</a> · '
-             f'<a href="{SITE_URL}/start-here.html">Start here</a></p>',
+             f'<a href="{SITE_URL}/start-here.html">Start here</a>'
+             f'{de_link}</p>',
              search_html("../"),
              f"<h1>{html.escape(name)}</h1>"]
     stamp = last_updated(key)
@@ -3646,6 +3656,11 @@ def index_page(published, demo_keys=()):
         for n, k in sorted(
             published,
             key=lambda p: re.sub(r"[^a-z0-9]", "", detex_meta(p[0]).lower())))
+    # the German edition, where it exists, is linked like any other page:
+    # see the note in term_page_html on why the hreflang pair is not a link
+    de_nav = (f' · <a href="{GERMAN_DIR}/" hreflang="de" title="die '
+              f'deutsche Ausgabe, {len(GERMAN_KEYS)} übersetzte '
+              f'Einträge">Deutsch</a>' if GERMAN_KEYS else "")
     body = f"""  <h1>Dictionary of Applied Machine Learning</h1>
   <div class="fundrow">
 {funding_html()}
@@ -3663,7 +3678,7 @@ def index_page(published, demo_keys=()):
   <a href="for-instructors.html">For instructors</a> ·
   <a href="mcp.html">MCP server</a> ·
   <a href="linters.html">The linters</a> ·
-  <a href="people.html">People</a></p>
+  <a href="people.html">People</a>{de_nav}</p>
   <ul class="index" id="terms">
 {items}
   </ul>"""
