@@ -1135,7 +1135,12 @@ def _inflect_cases(translated, table, lang):
         # Only when the preposition's object is a math span: "die aus denselben
         # zehn \glspl{datapoint} gelernt wurden" is a relative clause whose
         # dative is right, and a first version of this rule undid it
-        if (a in _DAT_PREPS or a in _ACC_PREPS) and between and between[0].startswith("$"):
+        # ... and only when an adjective or participle stands between the
+        # math and the noun: "ein Durchschnitt von $K - 1$ \glspl{halfspace}"
+        # has the noun as the preposition's own object (dative), while "die
+        # mit $2/m$ skalierten \glspl{singularvalue}" wraps the phrase in
+        # the article's noun (linclass, issue #48, finding 8)
+        if (a in _DAT_PREPS or a in _ACC_PREPS) and len(between) >= 2 and between[0].startswith("$"):
             words = [m.group(1)] + _between_tokens(m.group(2))
             idx = max(k for k, w in enumerate(words) if w == art)
             prev_word = (words[idx - 1] if idx > 0
