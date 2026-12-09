@@ -2230,6 +2230,12 @@ PLACEHOLDER = "\\TRBLOCK{%d}"
 CHUNK = 4000       # characters of prose per segment
 CALL = 4500        # characters of source per request
 GLS_PER_CALL = 40  # \gls calls per request
+# the models of the first and the second attempt, read by the German
+# method page so that it names the model that runs rather than one typed
+# into the page (gemini-4-argon as the first attempt: author, "use
+# stronger models", 2026-11-26)
+DEFAULT_MODEL = "gemini-4-argon"
+RETRY_MODEL = "gemini-4-argon"
 
 
 def _protect(text):
@@ -3155,8 +3161,8 @@ def main():
     # the full translation, where gemini-2.5-pro and gemini-3.8-flash spent
     # the small budget on thinking tokens; the retry keeps gemini-2.5-pro,
     # which cleared six rejections with the 16000-token budget
-    ap.add_argument("--model", default=os.environ.get("TRANSLATE_MODEL", "gemini-4-argon"))
-    ap.add_argument("--retry-model", default=os.environ.get("TRANSLATE_RETRY_MODEL", "gemini-4-argon"),
+    ap.add_argument("--model", default=os.environ.get("TRANSLATE_MODEL", DEFAULT_MODEL))
+    ap.add_argument("--retry-model", default=os.environ.get("TRANSLATE_RETRY_MODEL", RETRY_MODEL),
                     help="model for the second attempt after a rejection "
                          "(the first attempt's slips are named in the request; "
                          "a stronger model clears the ones the first repeats, "

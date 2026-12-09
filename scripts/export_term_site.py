@@ -3997,6 +3997,11 @@ def method_page(conv, build_dir):
 # which names were fixed by whom, and what the English source still decides.
 GERMAN_DIR = "de"
 GERMAN_METHOD_PAGE = "wie-sie-entsteht.html"
+# a copy of the term table beside the method page, which links it (author's
+# request, 2026-12-09); the two coinage columns stay internal by the
+# author's decision of 2026-11-29 (companion issue #31)
+GERMAN_TABLE_PUBLIC = "terms_de.csv"
+GERMAN_TABLE_INTERNAL = ("coinage", "coinage_reason")
 GERMAN_HOLDING_SRC = os.path.join(ROOT, "deploy", "site-de", "index.html")
 
 
@@ -4037,8 +4042,9 @@ def german_translation_facts(n_published=None):
     the translation cache and the models recorded in its headers."""
     import csv as _csv
     facts = {"n_terms": 0, "n_din": 0, "n_wiki": 0, "n_aiact": 0,
-             "n_fraunhofer": 0, "n_cached": 0, "models": [],
+             "n_fraunhofer": 0, "n_textbook": 0, "n_cached": 0, "models": [],
              "n_published": n_published or 0}
+    notes = []
     table = os.path.join(ROOT, "assets", "terms_de.csv")
     if os.path.isfile(table):
         with open(table, encoding="utf-8") as fh:
@@ -4050,15 +4056,20 @@ def german_translation_facts(n_published=None):
         facts["n_aiact"] = sum(bool(re.search(r"AI Act|KI-Verordnung", n))
                                for n in notes)
         facts["n_fraunhofer"] = sum("Fraunhofer" in n for n in notes)
+        facts["n_textbook"] = sum("Lehrbuch:" in n for n in notes)
     # the request limits are the translator's constants, not a number typed
     # into the page: it still said "neuntausend Zeichen" after they changed
     # (2026-12-03)
-    facts["chunk"], facts["gls_per_call"] = 0, 0
+    facts["chunk"], facts["call"], facts["gls_per_call"] = 0, 0, 0
+    facts["model_now"], facts["retry_model"] = "", ""
     try:
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import translate_entries as _tr
         facts["chunk"] = getattr(_tr, "CHUNK", 0)
+        facts["call"] = getattr(_tr, "CALL", 0)
         facts["gls_per_call"] = getattr(_tr, "GLS_PER_CALL", 0)
+        facts["model_now"] = getattr(_tr, "DEFAULT_MODEL", "")
+        facts["retry_model"] = getattr(_tr, "RETRY_MODEL", "")
     except Exception:
         pass
     cache = glob.glob(os.path.join(ROOT, "translations", "de", "*.tex"))
@@ -4083,6 +4094,26 @@ def german_translation_facts(n_published=None):
                 if not line.startswith("%%"):
                     break
     facts["models"] = sorted(models)
+    facts["models_old"] = [m for m in facts["models"] if m != facts["model_now"]]
+    # the inflected links the case step wrote, the German PDFs compiled, and
+    # the translations older than their English source -- counted over the
+    # PUBLISHED caches, as n_cached is (the page said "rund zweitausend"
+    # gebeugte Verweise while the caches held 4800, 2026-12-09)
+    pub_cache = [fn for fn in cache
+                 if published is None or os.path.basename(fn)[:-4] in published]
+    n_links = 0
+    for fn in pub_cache:
+        with open(fn, encoding="utf-8") as fh:
+            n_links += sum(1 for t in re.findall(r"\\glslink\{[^}]*\}\{([^}]*)\}",
+                                                 fh.read()) if t.strip())
+    facts["n_links"] = n_links
+    facts["n_pdf"] = sum(os.path.isfile(os.path.join(
+        GERMAN_PDF_BUILD, os.path.basename(fn)[:-4] + ".pdf")) for fn in pub_cache)
+    try:
+        facts["n_stale"] = sum(1 for k, e in german_entries().items()
+                               if e.get("stale") and (published is None or k in published))
+    except Exception:
+        facts["n_stale"] = 0
     if not facts["n_published"]:
         tj = os.path.join(ROOT, "termsite", "terms.json")
         if os.path.isfile(tj):
@@ -4100,7 +4131,20 @@ def german_method_page(n_published=None):
     explains the translation, since that is what stands between a German
     reader and the checked English source."""
     f = german_translation_facts(n_published)
-    models = ", ".join(f["models"]) if f["models"] else "ein großes Sprachmodell"
+    if f["model_now"]:
+        models = f'derzeit <code>{f["model_now"]}</code>' + (
+            "; ältere Übersetzungen stammen von "
+            + ", ".join(f"<code>{m}</code>" for m in f["models_old"])
+            if f["models_old"] else "")
+    else:
+        models = ", ".join(f"<code>{m}</code>" for m in f["models"]) or "ein großes Sprachmodell"
+    retry_note = (", derzeit dasselbe Modell" if f["retry_model"] == f["model_now"]
+                  else f', derzeit <code>{f["retry_model"]}</code>') if f["retry_model"] else ""
+    n_links_text = (f'rund {round(f["n_links"] / 100) * 100}' if f["n_links"] >= 1000
+                    else str(f["n_links"]))
+    stale_note = f' (derzeit {f["n_stale"]})' if f["n_stale"] else " (derzeit keiner)"
+    pdf_text = (f'Zu allen {f["n_cached"]}' if f["n_pdf"] == f["n_cached"]
+                else f'Zu {f["n_pdf"]} der {f["n_cached"]}')
     # the pipeline's own description; a step the manifest misses stops the build
     tr = _translate_entries_module()
     gaps = tr.pipeline_gaps()
@@ -4111,11 +4155,14 @@ def german_method_page(n_published=None):
         + (" <code>" + "</code>, <code>".join(html.escape(c) for c in covers) + "</code>" if covers else "")
         + "</li>"
         for _, covers, text in tr.pipeline_manifest())
+    stale_stand = (f', {f["n_stale"]} davon aus einer Übersetzung, die älter ist '
+                   f'als ihre heutige englische Quelle.' if f["n_stale"] else ".")
     stand = (f'Von den {f["n_published"]} veröffentlichten Einträgen sind '
-             f'{f["n_cached"]} übersetzt und durch die Strukturprüfung gekommen.'
+             f'{f["n_cached"]} übersetzt und durch die Strukturprüfung gekommen'
+             + stale_stand
              if f["n_published"] else
              f'{f["n_cached"]} Einträge sind übersetzt und durch die '
-             f'Strukturprüfung gekommen.')
+             f'Strukturprüfung gekommen' + stale_stand)
     stamp = german_method_last_updated()
     updated = (f'\n  <p class="updated">Zuletzt geändert am {stamp}</p>'
                if stamp else "")
@@ -4135,8 +4182,10 @@ def german_method_page(n_published=None):
   einzelnen Eintrags, die englische Seite, das Python-Notebook und die
   Exporte für Suchmaschinen und Sprachmodelle. Die deutsche Ausgabe ist
   eine weitere Ableitung aus derselben Quelle und wird nie von Hand
-  bearbeitet. Eine Korrektur geht entweder in den englischen Eintrag oder
-  in die Begriffstabelle, und der Eintrag wird danach neu übersetzt.</p>
+  bearbeitet. Eine Korrektur geht in den englischen Eintrag, in die
+  Begriffstabelle oder in die Regeln des Übersetzungsprogramms; danach
+  wird der Eintrag neu übersetzt oder, nach einer Änderung an Tabelle oder
+  Regeln, ohne Modell aus der gespeicherten Übersetzung neu gesetzt.</p>
   <p>Übersetzt wird der Quelltext, nicht die exportierte HTML- oder
   Markdown-Fassung. Nur so bleiben Abbildungen, Bildunterschriften,
   Formeln, Literaturverweise, Registereinträge und das typografisch gesetzte
@@ -4145,18 +4194,23 @@ def german_method_page(n_published=None):
 
   <h2>Die Fachbegriffe</h2>
   <p>Welcher deutsche Name für welchen Begriff steht, entscheidet nicht das
-  Sprachmodell, sondern eine Tabelle, <code>assets/terms_de.csv</code>,
-  mit derzeit {f["n_terms"]} Begriffen. Jede Zeile nennt den deutschen
-  Namen, die Abkürzung, das Genus, den Plural, den Genitiv Singular und
+  Sprachmodell, sondern eine Tabelle,
+  <a href="{GERMAN_TABLE_PUBLIC}"><code>assets/terms_de.csv</code></a>,
+  mit derzeit {f["n_terms"]} Begriffen (die verlinkte Kopie ist die
+  Tabelle ohne ihre zwei internen Spalten zur Wortprägung). Jede Zeile
+  nennt den deutschen Namen, die Abkürzung, das Genus, den Plural und,
+  soweit das Deutsche dort eine eigene Form hat, den Genitiv Singular und
   den Dativ Plural (die beiden Formen, die ein deutscher Satz über den
   Nominativ hinaus verlangt), und den Beleg, auf den sich
   die Wahl stützt: die Norm DIN EN ISO/IEC 22989:2024-09 (Abschnitt 3,
   <em>Begriffe</em>) für {f["n_din"]} Begriffe, die deutsche Fassung der
   KI-Verordnung für {f["n_aiact"]}, der Leitfaden des Fraunhofer IAIS zum
   maschinellen Lernen für {f["n_fraunhofer"]}, die deutschsprachige
-  Wikipedia für {f["n_wiki"]}, und für die mathematischen Begriffe
-  deutsche Vorlesungsskripte zur linearen Algebra, Statistik und
-  Optimierung. Wo die Quellen auseinandergehen, hält die Notiz der Zeile
+  Wikipedia für {f["n_wiki"]}, deutsche Lehrbücher, über Crossref mit
+  Kapitel, Verlag und DOI belegt, für {f["n_textbook"]}, und für die
+  mathematischen Begriffe deutsche Vorlesungsskripte zur linearen Algebra,
+  Statistik und Optimierung; viele Zeilen nennen mehrere Belege. Wo die
+  Quellen auseinandergehen, hält die Notiz der Zeile
   fest, warum ein Name den anderen vorgezogen wurde: <em>Trainingsdatensatz</em>
   statt <em>Trainingsmenge</em>, weil die Norm, die KI-Verordnung und die
   Wikipedia so sprechen und keine der Quellen <em>Trainingsmenge</em>
@@ -4179,8 +4233,9 @@ def german_method_page(n_published=None):
   Bildunterschriften zur Übersetzung gegeben. Die Prosa wird an
   Absatzgrenzen in Abschnitte von höchstens {f["chunk"]} Zeichen
   geteilt, und ein Auftrag an das Modell fasst so viele Abschnitte
-  zusammen, wie zusammen unter {f["gls_per_call"]} Querverweisen
-  bleiben; ein langer Eintrag wird also in mehreren Aufträgen übersetzt.
+  zusammen, wie zusammen unter {f["call"]} Zeichen und
+  {f["gls_per_call"]} Querverweisen bleiben; ein langer Eintrag wird also
+  in mehreren Aufträgen übersetzt.
   Geteilt wird nur an einer Absatzgrenze, nie innerhalb eines Satzes,
   und jeder Auftrag nennt dieselben verwiesenen Begriffe, so dass
   Benennung und Genus über die Teile hinweg gleich bleiben. Die Grenzen
@@ -4206,7 +4261,10 @@ def german_method_page(n_published=None):
   Netz</em> (schwache Adjektivendung nach dem Artikel), <em>eines
   künstlichen neuronalen Netzes</em>. Die Begriffstabelle führt dafür zu
   jedem Substantiv neben Nominativ und Plural den Genitiv Singular und
-  den Dativ Plural, beide aus dem deutschen Wiktionary übernommen; die
+  den Dativ Plural, aus dem deutschen Wiktionary übernommen oder, wo die
+  Form regelmäßig ist, nach dessen Mustern gebildet (ein einwortiger
+  Plural auf <em>-e</em>, <em>-er</em> oder <em>-el</em> erhält im Dativ
+  ein <em>-n</em>); die
   übrigen Formen fallen im Deutschen mit dem Nominativ zusammen, bis auf
   die schwachen Maskulina (<em>den Gradienten</em>), deren Form aus dem
   Genitiv folgt, und die Adjektivendungen innerhalb eines mehrteiligen
@@ -4222,21 +4280,25 @@ def german_method_page(n_published=None):
   <code>das \gls{{deepnet}}</code> wird
   <code>das \glslink{{deepnet}}{{tiefe Netz}}</code>. Das geschieht
   deterministisch aus der Tabelle, nicht durch das Modell, das diese
-  Form auch auf Aufforderung nicht schreibt. Die Übersetzungen enthalten
-  derzeit rund zweitausend solcher gebeugten Verweise.</p>
+  Form auch auf Aufforderung nicht schreibt. Die Übersetzungen der
+  veröffentlichten Einträge enthalten derzeit {n_links_text} solcher
+  gebeugten Verweise.</p>
 
   <h2>Grammatikprüfung</h2>
-  <p>Danach liest LanguageTool, ein freies Grammatikprüfprogramm, die
-  deutsche Prosa so, wie der Leser sie sieht: mit den Namen der Tabelle
-  an jedem Verweis, ohne Formeln und Zitate. Es prüft die Übereinstimmung
-  von Artikel, Adjektiv und Substantiv in Genus, Zahl und Fall und
-  erkennt genau die Fehler, die ein Sprachmodell mit geratenem Genus
-  macht: <em>zum Ausgabe</em>, <em>einem tiefes Netz</em>, <em>eines
+  <p>Wahlweise (<code>--grammar</code>) liest LanguageTool, ein freies
+  Grammatikprüfprogramm, die deutsche Prosa so, wie der Leser sie sieht:
+  mit den Namen der Tabelle an jedem Verweis, ohne Formeln und Zitate. Es
+  prüft die Übereinstimmung von Artikel, Adjektiv und Substantiv in Genus,
+  Zahl und Fall und erkennt die Fehler, die ein Sprachmodell mit geratenem
+  Genus macht: <em>zum Ausgabe</em>, <em>einem tiefes Netz</em>, <em>eines
   Zufallsvektor</em>. Wo sein Vorschlag nur den Artikel oder die Endung
   vor einem verlinkten Begriff betrifft, wird er übernommen (<em>der
   Gradient</em> statt <em>das Gradient</em>); jeder übrige Befund geht
-  als Auflage in den zweiten Übersetzungsauftrag und lässt den Eintrag
-  scheitern, wenn er bleibt. Rechtschreib- und Typografieregeln sind
+  als Auflage in den zweiten Übersetzungsauftrag. Was danach bleibt, wird
+  im Kopf der gespeicherten Übersetzung gezählt und gemeldet, lässt den
+  Eintrag aber nicht scheitern: bis zum 27. November 2026 tat es das, und
+  ein Lauf hielt so 33 Befunde zu sonst angenommenem Text zurück.
+  Rechtschreib- und Typografieregeln sind
   ausgenommen, weil sie bei Fachwörtern und TeX-Befehlen fast nur
   Fehlmeldungen geben. Die meisten Fehler, die ein Leser findet, sieht
   LanguageTool nicht: ein Dativ Plural ohne Artikel (<em>auf
@@ -4250,18 +4312,24 @@ def german_method_page(n_published=None):
   <p>Die Strukturprüfung belegt, dass die Übersetzung jeden Verweis, jede
   Formel und jedes Zitat behalten hat; Deutsch lesen kann sie nicht. Eine
   tägliche Durchsicht der veröffentlichten Seiten neben ihren englischen
-  Vorlagen fand am ersten Tag achtzehn Fehler in Artikel, Fall oder
-  Endung auf sechs Seiten (zum Beispiel <em>einen Wahrscheinlichkeit</em>),
-  die Strukturprüfung und LanguageTool nicht gemeldet hatten. Dieselbe
-  Durchsicht läuft seither vor jedem Aufbau der Seite: ein Sprachmodell
-  liest die deutsche Prosa neben der englischen, mit der Namensliste der
+  Vorlagen, seit dem 2. Dezember 2026, fand an ihrem ersten Tag
+  einundzwanzig Befunde auf sechs Seiten, achtzehn davon zu Artikel, Fall
+  oder Endung oder zu stehengebliebenem Englisch (zum Beispiel <em>auf
+  ungelabelten Datenpunkte</em>, <em>beide lineare Abbildungen</em>), die
+  Strukturprüfung und LanguageTool nicht gemeldet hatten. Ein Befund wird
+  als Regel beantwortet, nicht als Einzelkorrektur: die Regel geht in das
+  Übersetzungsprogramm oder in die Tabelle und wird auf alle gespeicherten
+  Übersetzungen angewendet. Dieselbe Lesung ist seither ein Schritt der
+  Übersetzung selbst (<code>--reader</code>): ein Sprachmodell liest die
+  deutsche Prosa neben der englischen, mit der Namensliste der
   verlinkten Begriffe, und meldet jeden Befund als genaue Textstelle mit
   Korrektur. Übernommen wird eine Korrektur nur, wenn ihre Textstelle
   genau einmal vorkommt, wenn sie nichts als Artikel und Endungen
   ändert – gleiche Wortzahl, jedes geänderte Wort ein Artikel oder mit
   denselben Anfangsbuchstaben wie zuvor, ein Verweis darf gebeugt, aber
-  nicht umbenannt werden – und wenn die strukturelle Signatur danach
-  unverändert ist. Ein Befund zu einer Zahl oder einem fehlenden Satz wird
+  nicht umbenannt werden –, wenn die strukturelle Signatur danach
+  unverändert ist und wenn die festen Regeln aus der Tabelle sie nicht
+  sogleich rückgängig machen würden. Ein Befund zu einer Zahl oder einem fehlenden Satz wird
   nie übernommen, sondern gemeldet: er betrifft die englische Quelle oder
   verlangt eine neue Übersetzung.</p>
 
@@ -4305,36 +4373,51 @@ def german_method_page(n_published=None):
   einen <code>\\index{{...}}</code> für das Buchregister; das Modell fügt
   einen zweiten für den deutschen Namen hinzu. Er wird entfernt.</li>
   </ul>
-  <p>Dazu kommt ein siebter, der nicht das Modell, sondern LaTeX
-  betrifft: in einem Dateipfad wie
-  <code>pythondemos/linreg_fit.csv</code> schreibt das Modell den
-  Unterstrich als <code>\\_</code>, wie es in Fließtext richtig wäre; im
-  Pfad wird die Datei dann nicht gefunden. Der Unterstrich wird
-  zurückgesetzt.</p>
+  <p>Dazu kommen zwei, die nicht die Sprache, sondern LaTeX betreffen. In
+  einem Dateipfad wie <code>pythondemos/linreg_fit.csv</code> schreibt
+  das Modell den Unterstrich als <code>\\_</code>, wie es in Fließtext
+  richtig wäre; im Pfad wird die Datei dann nicht gefunden, und der
+  Unterstrich wird zurückgesetzt. Und es zieht zwei bekannte Befehle zu
+  einem zusammen, den es nicht gibt,
+  <code>\\glspllink{{outcome}}{{Ergebnissen}}</code> aus
+  <code>\\glspl</code> und <code>\\glslink</code>. Der Befehl wird zu
+  <code>\\glslink</code>, und jeden <code>\\gls</code>-Befehl, den das
+  Paket <code>glossaries</code> nicht kennt, meldet die Strukturprüfung
+  seit dem 4. Dezember 2026 mit Namen, nachdem der erste durch sie
+  hindurch bis in den Aufbau der Seite gelangt war.</p>
   <p>Scheitert die Prüfung trotzdem, wird die Übersetzung ein zweites Mal
-  angefordert, von einem stärkeren Modell und mit den gefundenen
-  Abweichungen im Auftrag. Scheitert sie wieder, bleibt der Eintrag
-  unübersetzt und wird gemeldet.</p>
-  <p>Jede angenommene Übersetzung wird anschließend wie ein englischer
-  Eintrag als eigenständiges PDF gesetzt, mit deutschen Überschriften und
-  deutscher Silbentrennung, und mit den deutschen Namen aus der Tabelle an
-  jedem Querverweis. Ein Eintrag, der nicht fehlerfrei durch LuaLaTeX
-  kommt, wird ebenfalls nicht angenommen.</p>
+  angefordert, mit den gefundenen Abweichungen im Auftrag und wahlweise
+  von einem stärkeren Modell (<code>--retry-model</code>{retry_note}).
+  Scheitert sie wieder, bleibt der Eintrag unübersetzt, die abgewiesene
+  Fassung wird unter <code>translations/de/rejected/</code> abgelegt, und
+  der Eintrag wird gemeldet.</p>
+  <p>Mit <code>--compile</code> wird eine angenommene Übersetzung
+  anschließend wie ein englischer Eintrag als eigenständiges PDF gesetzt,
+  mit deutschen Überschriften und deutscher Silbentrennung, und mit den
+  deutschen Namen aus der Tabelle an jedem Querverweis; ein Eintrag, der
+  nicht fehlerfrei durch LuaLaTeX kommt, wird dann ebenfalls nicht
+  angenommen. {pdf_text} übersetzten veröffentlichten Einträgen liegt
+  ein solches PDF neben der Seite.</p>
 
   <h2>Nachführung</h2>
   <p>Zu jedem übersetzten Eintrag liegt eine Datei
   <code>translations/de/&lt;key&gt;.tex</code> mit dem vollständigen
   deutschen Eintrag und, in ihrem Kopf, dem SHA-256-Hash des englischen
   Quelltexts. Ein Eintrag, dessen englische Quelle sich nicht geändert
-  hat, wird nie neu übersetzt; ein geänderter Eintrag gilt als veraltet
-  und wird beim nächsten Lauf neu übersetzt. Die Dateien werden
+  hat, wird nie neu übersetzt; ein geänderter Eintrag gilt als veraltet,
+  seine Seite wird weiter aus der alten Übersetzung gebaut, und der
+  Aufbau sagt, wie viele Einträge so warten{stale_note}. Die Übersetzung
+  läuft nie von selbst: kein Aufbau der Seite und kein Zeitplan ruft sie
+  auf; der Autor stößt sie nach einer Änderung des englischen Eintrags
+  von Hand an, mit der Leseprüfung, und übernimmt das Ergebnis in die
+  Versionsverwaltung, so dass jeder Lauf gesehen wird. Die Dateien werden
   wie die Daten der Abbildungen in die Versionsverwaltung übernommen, so
   dass jede Änderung an der Übersetzung als Unterschied lesbar ist und
   ein Aufbau der Seite kein Sprachmodell braucht. Die Strukturprüfung
   kann jederzeit ohne Modell über alle gespeicherten Übersetzungen
   wiederholt werden, und ebenso die festen Reparaturregeln: eine Regel,
   die nach einer Übersetzung hinzukommt, wird in einem Lauf auf alle
-  Dateien angewendet, statt 150 Einträge neu zu übersetzen.</p>
+  Dateien angewendet, statt {f["n_cached"]} Einträge neu zu übersetzen.</p>
   <p>Drei Programme tun die Arbeit, und ihr Quelltext liegt offen im
   <a href="{COMPANION_URL}" rel="noopener">Begleit-Repositorium</a>:
   {script_link("translate_entries.py")} übersetzt einen Eintrag,
@@ -4409,6 +4492,29 @@ def write_german_pages(build_dir, n_published=None, de_keys=()):
     with open(os.path.join(de, GERMAN_METHOD_PAGE), "w",
               encoding="utf-8") as fh:
         fh.write(german_method_page(n_published))
+    publish_german_table(de)
+
+
+def publish_german_table(de_dir):
+    """/de/terms_de.csv: the term table the method page links (author's
+    request, 2026-12-09), without the two coinage columns -- the flag and
+    its reason are internal by the author's decision of 2026-11-29
+    (companion issue #31); the page shows only the evidence for the
+    alternatives, and so does this copy."""
+    import csv as _csv
+    src = os.path.join(ROOT, "assets", "terms_de.csv")
+    if not os.path.isfile(src):
+        print("WARNING: no assets/terms_de.csv, the German term table is "
+              "not published", file=sys.stderr)
+        return
+    with open(src, encoding="utf-8", newline="") as fh:
+        rows = list(_csv.reader(fh))
+    keep = [i for i, c in enumerate(rows[0]) if c not in GERMAN_TABLE_INTERNAL]
+    with open(os.path.join(de_dir, GERMAN_TABLE_PUBLIC), "w",
+              encoding="utf-8", newline="") as fh:
+        w = _csv.writer(fh)
+        for r in rows:
+            w.writerow([r[i] for i in keep if i < len(r)])
 
 
 # ------------------------------------------------------- German term pages

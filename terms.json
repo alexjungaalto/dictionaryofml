@@ -14463,7 +14463,7 @@
    ],
    "references": [
     {
-     "key": "FMIopendata2024",
+     "key": "FMIopendata2026",
      "authors": [
       "Finnish Meteorological Institute"
      ],
@@ -14544,9 +14544,9 @@
    "notebook": "https://dictionaryofml.org/terms/tabulardata.ipynb",
    "sha256": {
     "tabulardata.ipynb": "5d6e21dd1c51504f8bcb7ff1287f1b92a0ac03f8cff4362da80790abce200a68",
-    "tabulardata.md": "a49a27b426cf2a966c953475fba2f0a1f6837a4d1a55a19fbea6c6d82383319c",
+    "tabulardata.md": "a3e15fefa405225a5991b71a59041b7edc61ef67dd40ace55180145e157c3c43",
     "tabulardata.py": "8c6497bc4b358b733e47da6ba2ad6738b6930a885f91f1798773d90246010e98",
-    "tabulardata.tex": "4ced7bb56cfad2a9c8be5ef9871affea8204b572337aa8624be87e28ba969e35"
+    "tabulardata.tex": "2a48a62489ab064bdec24af7e9771b4169ec1fdd709e39178e1d1d69bb69ea40"
    }
   },
   {
