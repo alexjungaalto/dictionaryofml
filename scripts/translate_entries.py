@@ -964,8 +964,14 @@ def _fix_calques(translated):
         return f"{head}für {_FUER[det]} {dp}"
     out = _CALQUE_PAT.sub(fix, translated)
     # the participle form: "der auf diesem Datenpunkt entstandene Verlust"
-    return re.sub(r"\bauf (einem|dem|diesem|jedem) (" + _DP_FORMS + r") (entstandene|anfallende|gemessene|erzielte|erreichte)",
-                  lambda m: f"für {_FUER[m.group(1)]} {m.group(2)} {m.group(3)}", out)
+    out = re.sub(r"\bauf (einem|dem|diesem|jedem) (" + _DP_FORMS + r") (entstandene|anfallende|gemessene|erzielte|erreichte)",
+                 lambda m: f"für {_FUER[m.group(1)]} {m.group(2)} {m.group(3)}", out)
+    # "linear least squares", plain text since the key was merged into
+    # leastsquares (2026-12-09), comes back as "lineare Methode der kleinsten
+    # Quadrate", a compound no German textbook uses; the attested name is
+    # "lineare Ausgleichsrechnung" (author's choice, 2026-12-09; the
+    # numerics chapters title it so). The adjective keeps its ending.
+    return re.sub(r"\b([Ll]ineare[nr]?) Methode der kleinsten Quadrate", r"\1 Ausgleichsrechnung", out)
 
 
 _GLUED_CALL_PAT = re.compile(r"\\([Gg]ls(pl)?)\{([\w-]+)\}([a-zäöüß]{1,2})(?![\w])")
@@ -3120,7 +3126,9 @@ PIPELINE = [
      "Tabellenzeile geht zurück in den einfachen Verweis, der den aktuellen Namen setzt; "
      "„ML-System“ und „Lasso“ werden weiter gebeugt."),
     ("repair:calques", ["_fix_calques"],
-     "Die Lehnübersetzung „Verlust auf einem Datenpunkt“ wird zu „für einen Datenpunkt“."),
+     "Die Lehnübersetzung „Verlust auf einem Datenpunkt“ wird zu „für einen Datenpunkt“, und "
+     "„lineare Methode der kleinsten Quadrate“, die das Modell für das englische „linear least "
+     "squares“ bildet, zu „lineare Ausgleichsrechnung“, dem Namen der deutschen Numerik-Lehrbücher."),
     ("repair:ordinals", ["_fix_ordinals"],
      "Der Ordnungspunkt, den das Modell fallen lässt, kommt aus dem Englischen zurück: „every "
      "$18$th day“ und „$20$ January“ werden „jeden $18$. Tag“ und „$20$. Januar“, und nur Zahlen, "
