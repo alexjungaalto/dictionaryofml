@@ -755,6 +755,14 @@ _NOM_BY_GENDER = {
     "diese": {"m": "dieser", "n": "dieses"}, "dieser": {"f": "diese", "n": "dieses"}, "dieses": {"m": "dieser", "f": "diese"},
 }
 _ACC_PREPS = {"durch", "für", "gegen", "ohne", "um", "wider"}
+# the two-way prepositions: dative for a place, accusative for a direction
+# or, as this book uses them, for "via"/"about" ("über den Margin")
+_TWOWAY_PREPS = {"in", "an", "auf", "über", "unter", "vor", "hinter", "neben", "zwischen"}
+# plural determiners that are nominative, accusative or genitive and never
+# dative, so a dative plural after them (with or without a number word) is
+# wrong: "alle drei Datenpunkten", "Die drei Datenpunkten" (trainset,
+# logloss, issue #48, findings 17 and 20)
+_PL_NOM_LEADS = {"alle", "beide", "diese", "jene", "die", "der", "sämtliche", "welche", "keine"}
 
 _ARTICLE_FIX = {
     # form  -> {target gender: corrected form}
@@ -766,6 +774,13 @@ _ARTICLE_FIX = {
     "dem":   {"f": "der"},                   # dat sg m/n
     "des":   {"f": "der"},                   # gen sg m/n
     "das":   {"f": "die"},                   # nom-acc sg n
+    # lowercase "der" and "die" before a NEUTER singular: no case of a neuter
+    # noun takes either ("und der \gls{sgd} die nichtglatte Zielfunktion",
+    # Subgradientenverfahren is neuter; linclass, issue #48, finding 7). The
+    # same forms before a masculine noun stay: "der" is its nominative, "die"
+    # could be "der" or "den" and the sentence decides
+    "der":   {"n": "das"},
+    "die":   {"n": "das"},
     "jedes": {"f": "jede"},
     "jeden": {"f": "jede"},
     "jedem": {"f": "jeder"},
@@ -802,8 +817,48 @@ def _fix_article_gender(translated, table, lang):
             return m.group(0)
         lower = art.lower()
         ok = _FIX_OK_GENDER.get(lower) or _ARTICLE_GENDER.get(lower) or _NOM_OK.get(lower)
-        if not ok or gender in ok:
+        before0 = translated[max(0, m.start() - 40):m.start()]
+        prev0 = re.search(r"([A-Za-zÄÖÜäöüß]+)\s*$", before0)
+        prev0 = prev0.group(1).lower() if prev0 else ""
+        # "über der \gls{margin}" with a masculine Margin: "der" before a
+        # masculine noun is its nominative, which no preposition governs, so
+        # here the preposition decides -- dative "dem" after a dative one,
+        # accusative "den" after an accusative one and after "über", which
+        # the entries use for "via" (logloss, issue #48, finding 15); the
+        # other two-way prepositions take the dative, their usual reading in
+        # a mathematical text ("in dem Merkmalsraum", "auf dem Datenpunkt")
+        prep_der = (lower == "der" and gender == "m"
+                    and (prev0 in _DAT_PREPS or prev0 in _ACC_PREPS or prev0 in _TWOWAY_PREPS)
+                    and not re.search(r",\s*$", before0))
+        if (not ok or gender in ok) and not prep_der:
             return m.group(0)
+        # the hyphen check below must run before the preposition decides:
+        # "mit der \gls{batch}-Größe" agrees with Größe, not with Batch
+        after0 = translated[m.end():m.end() + 1]
+        if prep_der and after0 and (after0 == "-" or after0.isalpha()):
+            return m.group(0)
+        if prep_der:
+            if prev0 in _DAT_PREPS or (prev0 in _TWOWAY_PREPS and prev0 != "über"):
+                return m.group(0).replace(art, "dem", 1)
+            return m.group(0).replace(art, "den", 1)
+        # "der"/"die" before a neuter noun is corrected only where the word
+        # before cannot be a head the article belongs to or a clause the
+        # pronoun continues: not after a noun or a \gls call ("die Summe der
+        # \gls{weight}" is a plural meant and a singular call, which
+        # _restore_plural owns), not after a preposition, and after
+        # "und"/"oder" only when a comma stands before the conjunction
+        # ("Regression, und der \gls{sgd}" opens a clause; "liefert und die
+        # \gls{lime} anpasst" continues a relative clause, sobolevspace)
+        if lower in ("der", "die") and gender == "n":
+            raw_prev0 = re.search(r"([A-Za-zÄÖÜäöüß]+)\s*$", before0)
+            if not raw_prev0 or re.search(r"\}\s*$", before0):
+                return m.group(0)
+            pw = raw_prev0.group(1)
+            if pw[:1].isupper() or pw.lower() in _DAT_PREPS or pw.lower() in _ACC_PREPS \
+                    or pw.lower() in _TWOWAY_PREPS or pw.lower() in _GEN_DET:
+                return m.group(0)
+            if pw.lower() in ("und", "oder") and not re.search(r",\s*(?:und|oder)\s*$", before0):
+                return m.group(0)
         # "den \gls{label}-Wert", "des \gls{datasetsize}s": a hyphen or a
         # glued letter after the call makes the term a modifier, and the
         # article agrees with the head noun ("Wert", m), not with the term
@@ -989,11 +1044,21 @@ def _strip_glued(translated):
     return _GLUED_PAT.sub(fix, translated)
 
 
+def _between_tokens(between):
+    """The words between a determiner and the call, a math span counting as
+    one token whatever it contains."""
+    return re.findall(r"\$[^$]+\$|\S+", between)
+
+
 def _split_det(m):
     """(determiner, text between it and the call, prefix, cmd, key) from a
     _LINK_PAT match, the determiner being the last known one among the
     words before the call; None when there is none."""
-    words = [m.group(1)] + m.group(2).split()
+    # a math span is one token however many spaces it holds: "von
+    # $\nrcategories - 1$ \glspl{halfspace}" split into three words that
+    # matched nothing and the dative was never written ("von $K - 1$
+    # Halbräume", linclass, issue #48, finding 8)
+    words = [m.group(1)] + _between_tokens(m.group(2))
     idx = max((i for i, w in enumerate(words)
                if w.lower() in _ALL_DETS and w.lower() not in _NUMBER_WORDS), default=None)
     if idx is None:
@@ -1071,13 +1136,32 @@ def _inflect_cases(translated, table, lang):
         # zehn \glspl{datapoint} gelernt wurden" is a relative clause whose
         # dative is right, and a first version of this rule undid it
         if (a in _DAT_PREPS or a in _ACC_PREPS) and between and between[0].startswith("$"):
-            words = [m.group(1)] + m.group(2).split()
+            words = [m.group(1)] + _between_tokens(m.group(2))
             idx = max(k for k, w in enumerate(words) if w == art)
             prev_word = (words[idx - 1] if idx > 0
                          else (re.search(r"([A-Za-zÄÖÜäöüß]+)\s*$",
                                          translated[max(0, m.start() - 30):m.start()]) or [None, ""])[1])
             if (prev_word or "").lower() in _ATTR_ARTICLES:
                 return m.group(0)
+            # the article may stand further back in the same phrase: "Die
+            # zwei durch spektrales Clustering mit $k = 2$ gefundenen
+            # \glspl{cluster} sind" is nominative (specclustering). Walk back
+            # over adjectives, nouns, number words and prepositions; a verb
+            # or punctuation ends the phrase
+            if True:
+                back = re.findall(r"\\[A-Za-z]+(?:\{[^{}]*\})*|[A-Za-zÄÖÜäöüß]+|[.,;:()]",
+                                  translated[max(0, m.start() - 120):m.start()]) + words[:idx]
+                for w in reversed(back[-8:]):
+                    lw = w.lower()
+                    if lw in _ATTR_ARTICLES:
+                        return m.group(0)
+                    if w in ".,;:()" or w.startswith("\\"):
+                        break
+                    if (lw in _DAT_PREPS or lw in _ACC_PREPS or lw in _TWOWAY_PREPS
+                            or lw in _NUMBER_WORDS or w[:1].isupper()
+                            or re.fullmatch(r"[a-zäöüß]+(?:e|en|er|es|em)", lw)):
+                        continue
+                    break
         name = row.get(f"name_{lang}", ""); gen = row.get("genitive_de", ""); datpl = row.get("datpl_de", "")
         # "dieses Minimums", "jedes Merkmals": for a NEUTER noun these forms
         # are also nominative and accusative ("dieses Minimum beträgt"), so
@@ -1405,8 +1489,15 @@ def _glue_compounds(translated, table, lang):
             return m.group(0)
         if text not in {row.get("genitive_de", ""), row.get("datpl_de", "")}:
             return m.group(0)
+        # "Trainings-Datenpunkt": a genitive that is also the linking form of
+        # the compound (the prefix list knows these stems) is kept
+        if text in _GLUE_PREFIXES:
+            return m.group(0)
         return f"\\glslink{{{key}}}{{{name}}}-{head}"
-    out = re.sub(r"\\glslink\{([\w-]+)\}\{([^{}]+)\}-([A-ZÄÖÜ][A-Za-zÄÖÜäöüß]*)",
+    # the head may itself be a link: "\glslink{label}{Labels}-\glslink
+    # {vector}{Vektors}" rendered "Labels-Vektors" (linreg, issue #48,
+    # finding 12)
+    out = re.sub(r"\\glslink\{([\w-]+)\}\{([^{}]+)\}-([A-ZÄÖÜ][A-Za-zÄÖÜäöüß]*|\\[Gg]ls(?:pl)?\{[\w-]+\}|\\glslink\{[\w-]+\}\{[^{}]*\})",
                  first_element, out)
 
     # (5) The model also glues the stem onto the call itself, with no
@@ -1431,10 +1522,58 @@ def _glue_compounds(translated, table, lang):
         if not head or " " in head or "-" in head or not head[:1].isupper():
             return m.group(0)
         return f"\\glslink{{{key}}}{{{stem}{head[:1].lower()}{head[1:]}}}"
-    return re.sub(r"(?<![\w\\-])([A-ZÄÖÜ][A-Za-zÄÖÜäöüß]*(?:-[A-ZÄÖÜ][A-Za-zÄÖÜäöüß]*)*)"
-                  r"(?:\\([Gg]ls(pl)?)\{([\w-]+)\}"
-                  r"|\\glslink\{([\w-]+)\}\{([^{}]*)\})(?![\w-])",
-                  glued_stem, out)
+    out = re.sub(r"(?<![\w\\-])([A-ZÄÖÜ][A-Za-zÄÖÜäöüß]*(?:-[A-ZÄÖÜ][A-Za-zÄÖÜäöüß]*)*)"
+                 r"(?:\\([Gg]ls(pl)?)\{([\w-]+)\}"
+                 r"|\\glslink\{([\w-]+)\}\{([^{}]*)\})(?![\w-])",
+                 glued_stem, out)
+
+    # (6) The stem may be a link of its own: "\glslink{weight}{Gewichts}
+    # \gls{vector}" rendered "GewichtsVektor", "\glslink{regularization}
+    # {Regularisierungs}\gls{parameter}" "RegularisierungsParameter"
+    # (linclass, issue #48, finding 6). The two links stay, the head loses
+    # its capital, as the genitive on the same page already had it
+    # ("{Gewichts}\glslink{vector}{vektors}").
+    def linked_stem(m):
+        k1, stem, cmd, pl, key, lkey, ltext = m.groups()
+        key = key or lkey
+        row = table.get(key)
+        if not row or not single(row) or not stem or not stem[-1:].isalpha():
+            return m.group(0)
+        if ltext is not None:
+            head = ltext
+        else:
+            head = (row.get(f"plural_{lang}") or row.get(f"name_{lang}")) if pl \
+                else row.get(f"name_{lang}")
+        if not head or " " in head or "-" in head or not head[:1].isupper():
+            return m.group(0)
+        return f"\\glslink{{{k1}}}{{{stem}}}\\glslink{{{key}}}{{{head[:1].lower()}{head[1:]}}}"
+    out = re.sub(r"\\glslink\{([\w-]+)\}\{([A-ZÄÖÜ][A-Za-zÄÖÜäöüß]*)\}"
+                 r"(?:\\([Gg]ls(pl)?)\{([\w-]+)\}|\\glslink\{([\w-]+)\}\{([^{}]*)\})(?![\w-])",
+                 linked_stem, out)
+
+    # (7) A feminine term in -e whose plural adds -n takes that -n as the
+    # linking element: "\gls{hypothesis}-Abbildung" is "Hypothesenabbildung",
+    # as the edition writes it elsewhere, not "Hypothese-Abbildung" (llm,
+    # issue #48, finding 14). The plural is the table's, so "Vektor-Raum"
+    # (plural Vektoren) is not touched.
+    def linking_n(m):
+        cmd, key, lkey, ltext, word = m.groups()
+        key = key or lkey
+        row = table.get(key)
+        name = (row or {}).get(f"name_{lang}", "")
+        if not row or not single(row) or row.get("gender") != "f":
+            return m.group(0)
+        plural = row.get(f"plural_{lang}", "")
+        # -ie, -yse and -ee take no linking -n in a compound
+        # ("Kreuzentropiefehlerfunktion", "Analysemethode", "Ideengeber" aside)
+        if name not in _LINKING_N or plural != name + "n":
+            return m.group(0)
+        head = plural
+        if cmd and cmd[0] == "G":
+            head = head[:1].upper() + head[1:]
+        return f"\\glslink{{{key}}}{{{head}{word[:1].lower()}{word[1:]}}}"
+    return re.sub(r"(?:\\([Gg]ls)\{([\w-]+)\}|\\glslink\{([\w-]+)\}\{([^{}]*)\})-([A-ZÄÖÜ][a-zäöüß]+)(?![\w-])",
+                  linking_n, out)
 
 
 _ACC_LEADS = {"für", "durch", "gegen", "ohne", "um", "in", "auf", "an", "über", "unter",
@@ -1632,14 +1771,18 @@ def _repair_all(text, table, lang, english=""):
     `english` is the same field of the source, for the repairs that read
     it (the ordinal dot); the English is never changed."""
     text = _fix_bogus_gls(text)
+    text = _restore_plural(text, english, table, lang)
     text = _reset_renamed_links(text, table, lang)
     text = _fix_article_gender(text, table, lang)
+    text = _fix_relative_pronoun(text, table, lang)
     text = _fix_compounds(text, table, lang)
     text = _fold_echo(text, table, lang)
     text = _undo_initial_genitive(text, table, lang)
     text = _inflect_adjective_keys(text, table, lang)
     text = _inflect_cases(text, table, lang)
+    text = _inflect_nested_phrase(text, table, lang)
     text = _inflect_bare_plural(text, table, lang)
+    text = _fix_genitive_article(text, table, lang)
     text = _inflect_adjectives(text, table, lang)
     text = _fold_glued_call(text, table, lang)
     text = _strip_glued(text)
@@ -1649,6 +1792,187 @@ def _repair_all(text, table, lang, english=""):
     text = _fix_calques(text)
     text = _fix_ordinals(text, english)
     return text
+
+
+def _restore_plural(translated, english, table=None, lang="de"):
+    """A \\glspl of the English that came back as \\gls: "The \\glspl
+    {modelparam} $\\weights$ are learned" became "Der \\gls{modelparam}
+    $\\weights$ werden" (linreg, issue #48, finding 9; the ridgeregression
+    abstract too). The guard counts keys, not number, so the lost plural
+    passed. Per key: when the German has more bare singular calls than the
+    English and fewer plural ones, the surplus singulars are made plural --
+    all of them where the English has no singular call at all, else those a
+    plural verb follows or a plural quantifier precedes; a sentence-initial
+    "Der"/"Das" before such a call becomes "Die". Nothing is changed where
+    the choice would be a guess."""
+    if not english:
+        return translated
+    out = translated
+    for key in sorted(set(re.findall(r"\\[Gg]lspl\{([\w-]+)\}", english))):
+        k = re.escape(key)
+        en_pl = len(re.findall(r"\\[Gg]lspl\{" + k + r"\}", english))
+        en_sg = len(re.findall(r"\\[Gg]ls\{" + k + r"\}", english))
+        de_pl = len(re.findall(r"\\[Gg]lspl\{" + k + r"\}", out))
+        de_sg = len(re.findall(r"\\[Gg]ls\{" + k + r"\}", out))
+        de_link = len(re.findall(r"\\glslink\{" + k + r"\}", out))
+        surplus, lost = de_sg - en_sg, en_pl - de_pl - de_link
+        n = min(surplus, lost)
+        if n <= 0:
+            continue
+        calls = list(re.finditer(r"\\([Gg])ls\{" + k + r"\}(?![\w])", out))
+        if en_sg == 0:
+            chosen = calls
+        else:
+            chosen = []
+            for c in calls:
+                after = out[c.end():c.end() + 60]
+                after = re.sub(r"^\s*\$[^$]*\$", "", after)
+                before = out[max(0, c.start() - 30):c.start()]
+                verb = re.match(r"\s+(?:[a-zäöüß]+\s+){0,2}(werden|sind|wurden|waren|bleiben|haben|hängen|lauten|liegen|ergeben|bilden)\b", after)
+                quant = re.search(r"\b(alle|beide|viele|mehrere|einige|wenige|sämtliche|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|\d+)\s+(?:[a-zäöüß]+\s+)?$", before)
+                # "die \gls{modelparam}" with a masculine or neuter term: "die"
+                # fits no singular case of it, so the call is the plural
+                # ("lernt sie die \gls{modelparam} $\weights$", linreg)
+                g = (table or {}).get(key, {}).get("gender", "")
+                art_pl = g in ("m", "n") and re.search(r"\b[Dd]ie\s+(?:[a-zäöüß]+\s+)?$", before)
+                if verb or quant or art_pl:
+                    chosen.append(c)
+            if len(chosen) > n:
+                chosen = []
+        for c in reversed(chosen):
+            new = "\\" + c.group(1) + "lspl{" + key + "}"
+            start = c.start()
+            head = out[:start]
+            art = re.search(r"\b(Der|Das|der|das)(\s+)$", head)
+            if art and (art.group(1)[0].isupper() or re.match(r"\s+(?:[a-zäöüß]+\s+){0,2}(werden|sind|wurden|waren|bleiben|haben)\b",
+                                                             re.sub(r"^\s*\$[^$]*\$", "", out[c.end():c.end() + 60]))):
+                head = head[:art.start(1)] + ("Die" if art.group(1)[0].isupper() else "die") + art.group(2)
+            out = head + new + out[c.end():]
+    return out
+
+
+_REL_FIX = {"f": {"das": "die", "den": "die"}, "m": {"das": "der"},
+            "n": {"die": "das", "der": "das", "den": "das"}}
+# feminine names in -e whose compounds take the plural -n as the linking
+# element: "Hypothesenabbildung", "Klassenanzahl", "Stichprobenvarianz".
+# A list and not a rule, because "Ausgabe", "Eingabe", "Frage", "Sprache" and
+# "Grenze" drop it or the -e ("Ausgabetext", "Sprachmodell", "Grenzwert")
+_LINKING_N = {"Hypothese", "Klasse", "Methode", "Kurve", "Ebene", "Stichprobe", "Größe",
+              "Summe", "Variable", "Konstante", "Gerade", "Menge", "Reihe", "Folge",
+              "Spalte", "Zeile", "Kante", "Schranke", "Matrize", "Komponente", "Gruppe"}
+_REL_DETS = r"(?:die|der|das|eine|ein|einen|einem|einer|eines|diese|dieser|dieses|jede|jeder|jedes|Die|Der|Das|Eine|Ein|Diese|Dieser|Dieses|Jede|Jeder|Jedes)"
+
+
+def _fix_relative_pronoun(translated, table, lang):
+    """A relative pronoun against the gender of the term right before the
+    comma: "die \\gls{finetuning}, das einen kleinen Datensatz verwendet"
+    (Feinabstimmung is feminine; llm, issue #48, finding 13). Only where the
+    term stands directly after its own determiner, so no other noun can be
+    the antecedent, and only the pronoun forms no case of that gender takes
+    ("das" after a feminine or masculine noun, "die"/"der" after a neuter
+    one); "der" after a feminine noun may be its dative and stays."""
+    def fix(m):
+        det, call, key, lkey, math, pron = m.group(1), m.group(2), m.group(3), m.group(4), m.group(5), m.group(6)
+        row = table.get(key or lkey)
+        g = (row or {}).get("gender", "")
+        new = _REL_FIX.get(g, {}).get(pron)
+        if not new:
+            return m.group(0)
+        # the term must be the head of its own phrase: after a noun or a
+        # call ("Methode eines Ensembles, die", "Attribut eines Datenpunkts,
+        # das") the pronoun belongs to that noun, and after a preposition
+        # ("Technik für ein Ensemble, die") to the noun the phrase modifies
+        before = translated[max(0, m.start() - 40):m.start()]
+        pw = re.search(r"([A-Za-zÄÖÜäöüß]+)\s*$", before)
+        # after a call or a comma the term is one item of a list or an
+        # attribute chain, and the pronoun belongs to the whole
+        if re.search(r"[},]\s*$", before):
+            return m.group(0)
+        if pw:
+            w = pw.group(1).lower()
+            if (pw.group(1)[:1].isupper() or w in _DAT_PREPS or w in _ACC_PREPS
+                    or w in _TWOWAY_PREPS or w in _GEN_DET):
+                return m.group(0)
+            # "Merkmale und das \gls{label}, die gemeinsam gezogen werden":
+            # after a conjunction the antecedent may be the whole pair
+            if w in ("und", "oder", "sowie", "bzw."):
+                return m.group(0)
+        # not "das heißt", and not an apposition ("das Label, die optimale
+        # Lenkrichtung", "das empirische Risiko, der mittlere \gls{loss}"):
+        # an adjective followed by a capitalized noun or a call
+        after = translated[m.end():m.end() + 60]
+        if re.match(r"heißt\b", after) or re.match(r"[a-zäöüß]+(?:e|en|er|es|em)\s+(?:[A-ZÄÖÜ]|\\)", after):
+            return m.group(0)
+        return f"{det}{call}{math}, {new} "
+    return re.sub(r"\b(" + _REL_DETS + r"\s+)(\\gls\{([\w-]+)\}|\\glslink\{([\w-]+)\}\{[^{}]*\})((?:\s+\$[^$]+\$)?),\s+(der|die|das|den)\s+(?=[a-zäöüß])",
+                  fix, translated)
+
+
+def _fix_genitive_article(translated, table, lang):
+    """An accusative article before a link that already carries the table's
+    genitive: "von der Größe den \\glslink{margin}{Margins}" (logloss, issue
+    #48, finding 16) is "des Margins". After an accusative preposition the
+    link is what is wrong, and it goes back to the bare call ("für den
+    \\glslink{x}{Xs}" -> "für den \\gls{x}")."""
+    def fix(m):
+        art, key, text = m.group(1), m.group(2), m.group(3)
+        row = table.get(key)
+        if not row or row.get("gender") not in ("m", "n"):
+            return m.group(0)
+        # "den \glslink{weight}{Gewichts}\gls{vector}": the text is a
+        # compound stem, not a case form, when a call, a letter or a hyphen
+        # follows the link
+        nxt = translated[m.end():m.end() + 1]
+        if nxt and (nxt == "\\" or nxt == "-" or nxt.isalpha()):
+            return m.group(0)
+        gen = row.get("genitive_de", "")
+        if not gen or text != gen or gen in (row.get(f"name_{lang}", ""), row.get("datpl_de", "")):
+            return m.group(0)
+        weak = gen.endswith(("en", "n")) and re.sub(r"e?n$", "", gen) == row.get(f"name_{lang}", "").rstrip("e")
+        if weak:
+            return m.group(0)      # "den Gradienten" is the accusative itself
+        before = translated[max(0, m.start() - 30):m.start()]
+        prev_raw = re.search(r"([A-Za-zÄÖÜäöüß]+)\s*$", before)
+        prev = prev_raw.group(1).lower() if prev_raw else ""
+        # a loanword's genitive can equal its plural ("Margins"): then "den
+        # Margins" is read as the genitive only after a capitalized noun,
+        # the attribute position ("Größe den Margins"), else it may be a
+        # dative plural and stays
+        if gen == row.get(f"plural_{lang}", "") and not (prev_raw and prev_raw.group(1)[:1].isupper()):
+            return m.group(0)
+        if prev in _ACC_PREPS:
+            return f"{art} \\gls{{{key}}}"
+        return f"{'des' if art.lower() == 'den' else 'eines'} \\glslink{{{key}}}{{{text}}}"
+    return re.sub(r"\b(den|einen)\s+\\glslink\{([\w-]+)\}\{([^{}]+)\}", fix, translated)
+
+
+_PP_NOUN = r"(?:\\[Gg]ls(?:pl)?\{[\w-]+\}|\\glslink\{[\w-]+\}\{[^{}]*\}|[A-ZÄÖÜ][A-Za-zÄÖÜäöüß]+)"
+
+
+def _inflect_nested_phrase(translated, table, lang):
+    """A dative plural whose determiner is separated from the noun by a
+    participial phrase with its own object: "auf den für das Training
+    verwendeten \\glspl{datapoint}" (trainset, issue #48, finding 19), "bei
+    mehreren an einer Wetterstation aufgezeichneten \\glspl{datapoint}"
+    (kfoldcv, issue #46, finding 6). The determiner-based pass stops at the
+    capitalized object; here the lead must be a dative-plural determiner or
+    a dative preposition (with an optional quantifier), so the case is not in
+    doubt, and the word before the noun must be a participle in -en."""
+    def fix(m):
+        lead, quant, pp, part, cmd, key = m.groups()
+        row = table.get(key)
+        datpl = (row or {}).get("datpl_de", "")
+        if not datpl or datpl == (row.get(f"plural_{lang}") or ""):
+            return m.group(0)
+        if lead.lower() not in _DAT_PL_DET and lead.lower() not in _DAT_PREPS:
+            return m.group(0)
+        form = datpl[:1].upper() + datpl[1:] if cmd[0] == "G" else datpl
+        return f"{lead} {quant}{pp}{part} \\glslink{{{key}}}{{{form}}}"
+    preps = "|".join(sorted(_DAT_PREPS | _ACC_PREPS | _TWOWAY_PREPS))
+    return re.sub(r"\b([A-Za-zÄÖÜäöüß]+)\s+((?:(?:beiden|allen|vielen|wenigen|einigen|mehreren)\s+)?)"
+                  r"((?:" + preps + r")\s+(?:[a-zäöüß]+\s+)?" + _PP_NOUN + r"\s+)"
+                  r"([a-zäöüß]+(?:ten|nen|enen|ierten|essen|enden))\s+\\([Gg]lspl)\{([\w-]+)\}(?![\w])",
+                  fix, translated)
 
 
 def _inflect_bare_plural(translated, table, lang):
@@ -1698,7 +2022,11 @@ def _inflect_bare_plural(translated, table, lang):
     # one preposition with a MATH object only -- "die aus denselben zehn
     # Datenpunkten gelernt wurden" is a relative clause and keeps its dative
     preps = "|".join(sorted(_DAT_PREPS | _ACC_PREPS))
-    out = re.sub(r"\b(die|der|diese|jene)\s+((?:(?:" + preps + r")\s+\$[^$]+\$\s+)?"
+    # the determiner in either case: "Die drei Datenpunkten des Beispiels"
+    # opens a caption (logloss, issue #48, finding 17); "alle"/"beide"/
+    # "sämtliche" are nominative or accusative plural themselves, so "durch
+    # alle drei Datenpunkten" goes back to the plural (trainset, finding 20)
+    out = re.sub(r"\b([Dd]ie|[Dd]er|[Dd]iese|[Jj]ene|[Aa]lle|[Bb]eide|[Ss]ämtliche)\s+((?:(?:" + preps + r")\s+\$[^$]+\$\s+)?"
                  r"(?:(?:beiden|allen|vielen|wenigen|einigen|mehreren|"
                  + "|".join(sorted(_NUMBER_WORDS)) + r"|[a-zäöüß]+en|\d+)\s+)+)\\glslink\{([\w-]+)\}\{([^{}]+)\}",
                  back, out)
@@ -1713,9 +2041,15 @@ def _inflect_bare_plural(translated, table, lang):
         row = table.get(key)
         if not row or text != (row.get("datpl_de") or "") or text == (row.get(f"plural_{lang}") or ""):
             return m.group(0)
-        if not num[0].isupper() and (lead.lower() in _BARE_LEADS or lead.lower() in _DAT_PL_DET
-                                     or lead.lower() in _ALL_DETS or lead.lower() in _PRONOUNS_EN
-                                     or lead.lower() in _DAT_PL_LEADS):
+        l = lead.lower()
+        # a nominative/accusative plural determiner or an accusative
+        # preposition before the number word rules the dative out ("alle
+        # drei", "durch drei"); a dative one or a two-way preposition keeps it
+        dative_lead = (l in _BARE_LEADS or l in _DAT_PL_DET or l in _ALL_DETS
+                       or l in _PRONOUNS_EN or l in _DAT_PL_LEADS)
+        if l in _PL_NOM_LEADS or l in _ACC_PREPS:
+            dative_lead = False
+        if not num[0].isupper() and dative_lead:
             return m.group(0)
         return f"{lead}{ws}{num} \\glspl{{{key}}}"
     # ")" belongs in the lead class for the panel markers of a caption:
@@ -2059,6 +2393,20 @@ def guard(english, translated):
         findings.append("an unpaired $: the translation has an odd number of "
                         "dollar signs where the source has an even one (or "
                         "the reverse); every $ of the source must come back")
+    # a plural call that came back singular: the key count is unchanged, the
+    # number is not ("Der Modellparameter werden", linreg, issue #48). The
+    # German may hold an English plural as an inflected link, so a link
+    # counts as a plural kept
+    for key in sorted(set(re.findall(r"\\[Gg]lspl\{([\w-]+)\}", english))):
+        k = re.escape(key)
+        en_pl = len(re.findall(r"\\[Gg]lspl\{" + k + r"\}", english))
+        en_sg = len(re.findall(r"\\[Gg]ls\{" + k + r"\}", english))
+        de_pl = len(re.findall(r"\\[Gg]lspl\{" + k + r"\}", translated))
+        de_sg = len(re.findall(r"\\[Gg]ls\{" + k + r"\}", translated))
+        de_link = len(re.findall(r"\\glslink\{" + k + r"\}", translated))
+        if de_sg > en_sg and en_pl > de_pl + de_link:
+            findings.append(f"gls keys: \\glspl{{{key}}} came back as \\gls{{{key}}} "
+                            f"({de_sg - en_sg}x, plural lost)")
     for kind in sig_en:
         a, b = sig_en[kind], sig_tr[kind]
         if a == b:
@@ -2658,11 +3006,26 @@ PIPELINE = [
      "hat), eine Zahl ohne Dollarzeichen (2024 für $2024$), ein zweiter \\index-Eintrag, ein "
      "als \\_ geschriebener Unterstrich in einem Dateipfad, ein aus zwei bekannten Befehlen "
      "zusammengezogener Befehl (\\glspllink für \\glslink)."),
+    ("repair:plural", ["_restore_plural"],
+     "Ein Plural des Englischen, den das Modell als Singular zurückgibt („Der Modellparameter "
+     "werden gelernt“ für „The \\glspl{modelparam} are learned“), wird wieder \\glspl, und ein "
+     "„Der“ oder „Das“ davor „Die“: alle überzähligen Singulare, wenn das Englische gar keinen "
+     "Singular des Begriffs hat, sonst nur die, denen ein Pluralverb folgt oder ein "
+     "Mengenwort vorangeht; wo die Wahl ein Raten wäre, bleibt der Text, und die "
+     "Strukturprüfung meldet den verlorenen Plural."),
     ("repair:article", ["_fix_article_gender"],
      "Ein Artikel gegen das Genus der Tabelle wird berichtigt, wo seine Form den Fall festlegt "
-     "(„einen“ ist Akkusativ Maskulinum und sonst nichts); eine regierende Präposition "
-     "entscheidet stattdessen, ein Komma davor zeigt ein Relativpronomen, ein Bindestrich oder "
+     "(„einen“ ist Akkusativ Maskulinum und sonst nichts; „der“ und „die“ vor einem Neutrum "
+     "sind keine Form des Neutrums, „und der Subgradientenverfahren“ wird „das“, außer nach "
+     "einem Substantiv, wo „der“ ein Genitiv Plural sein kann); eine regierende Präposition "
+     "entscheidet stattdessen („über der Margin“ mit maskulinem Margin wird „über den“, nach "
+     "einer Dativpräposition „dem“), ein Komma davor zeigt ein Relativpronomen, ein Bindestrich oder "
      "angeklebter Buchstabe danach ein Kompositum, ein großgeschriebener Satzanfang den Nominativ."),
+    ("repair:relpron", ["_fix_relative_pronoun"],
+     "Ein Relativpronomen gegen das Genus des Begriffs unmittelbar vor dem Komma („die "
+     "Feinabstimmung, das einen kleinen Datensatz verwendet“) wird berichtigt, wenn der Begriff "
+     "direkt nach seinem eigenen Artikel steht und die Form in keinem Fall zu dem Genus passt; "
+     "„der“ nach einem Femininum kann Dativ sein und bleibt."),
     ("repair:compound", ["_fix_compounds"],
      "Ein Bindestrich-Kompositum auf einem mehrwortigen Begriff („\\gls{ml}-Methode“) wird zu "
      "Kopfnomen plus Genitiv des Begriffs („Methode des maschinellen Lernens“)."),
@@ -2677,21 +3040,32 @@ PIPELINE = [
      "verlinktem Substantiv seine Endung und das Substantiv seinen Fall: „eines "
      "zusammenhängenden Graphen“ für „eines \\gls{connected} \\gls{graph}“, das „eines "
      "zusammenhängend Graph“ setzte."),
-    ("repair:cases", ["_inflect_cases"],
+    ("repair:cases", ["_inflect_cases", "_inflect_nested_phrase"],
      "Genitiv und Dativ Plural, die ein \\gls nicht setzen kann, werden aus der Tabelle als "
      "\\glslink geschrieben; ein Zahlwort trägt keinen Fall, ein Quantor nach die/der ist "
      "nicht Dativ, dieses/jedes ist Genitiv nur vor einem Maskulinum, ein Adverb zwischen "
      "Präposition und Adjektiv („aus bereits vorhandenen“) unterbricht die Phrase nicht, und "
      "ein Artikel vor der Präposition („die mit $2/m$ skalierten“) macht sie zum Attribut, "
-     "dessen Fall der Artikel bestimmt."),
+     "dessen Fall der Artikel bestimmt; eine Formel zwischen Präposition und Begriff zählt als "
+     "ein Wort, wie viele Leerzeichen sie auch enthält („von $K - 1$ Halbräumen“). Steht "
+     "zwischen einem Dativartikel oder einer Dativpräposition und dem Plural ein Partizip mit "
+     "eigenem Objekt („auf den für das Training verwendeten Datenpunkten“, „bei mehreren an "
+     "einer Wetterstation aufgezeichneten Datenpunkten“), setzt ein eigener Schritt den Dativ "
+     "über die Phrase hinweg."),
     ("repair:bareplural", ["_inflect_bare_plural"],
      "Ein Adjektiv in der starken Endung -en vor einem Plural ohne Artikel ist Dativ "
      "(„auf ungelabelten Datenpunkten“); nach die/der plus Quantor oder Zahlwort („die vier“) "
      "geht ein Dativ Plural zurück in den Plural, ebenso nach einem bloßen Zahlwort ohne "
      "Präposition davor („bilden drei Cluster“, „Zwei Datenpunkte“ am Satzanfang, „(a) Vier "
-     "Datenpunkte“ nach der Panel-Marke einer Bildunterschrift); vor einem "
+     "Datenpunkte“ nach der Panel-Marke einer Bildunterschrift, „Die drei Datenpunkte“ mit "
+     "großem Artikel, „durch alle drei Datenpunkte“ nach einer Akkusativpräposition oder "
+     "nach alle/beide/sämtliche); vor einem "
      "Partizip, das den Dativ regiert, wird ein Plural ohne Artikel Dativ („verschiedenen "
      "Clustern zugeordnet“)."),
+    ("repair:genart", ["_fix_genitive_article"],
+     "Ein Akkusativartikel vor einem Verweis, der schon den Genitiv der Tabelle trägt („von der "
+     "Größe den Margins“), wird Genitiv („des Margins“); nach einer Akkusativpräposition geht "
+     "stattdessen der Verweis in den Nominativ zurück („für den Margin“)."),
     ("repair:adjectives", ["_inflect_adjectives"],
      "Ein Name, der mit Adjektiven beginnt, erhält nach dem Artikel die schwache oder gemischte "
      "Endung („das tiefe Netz“, „beide linearen Abbildungen“, „die beiden linearen Abbildungen“), auch wenn das Adjektiv "
@@ -2714,15 +3088,22 @@ PIPELINE = [
      "jedes Arrays enthält“; nur nach einem großgeschriebenen Kopfnomen („die Skalierung jedes "
      "Merkmals“) oder einer Genitivpräposition bleibt der Genitiv."),
     ("repair:glue", ["_glue_compounds"],
-     "Fünf Komposita auf einem einwortigen Begriff werden ein deutsches Wort: ein deutscher "
+     "Sieben Komposita auf einem einwortigen Begriff werden ein deutsches Wort: ein deutscher "
      "Vorsatz aus einer festen Liste („Einheits-\\gls{matrix}“ zu „Einheitsmatrix“; „Gram-Matrix“ "
      "behält den Bindestrich), ein Kopfnomen nach -ung, -heit, -keit, -schaft, -ion oder -tät "
      "mit Fugen-s („Bildsegmentierungsmethode“), eine als Attribut gebrauchte Eigenschaft "
      "(„\\gls{Lipschitz}-stetig“ zu „Lipschitz-stetig“ statt „Lipschitz-Stetigkeit-stetig“), "
      "ein Bindestrich-Kompositum, dessen erstes Glied gebeugt ist („Labels-Werts“ zu "
-     "„Label-Werts“, „Clusters-Index“ zu „Cluster-Index“, denn nur der Kopf wird gebeugt), und "
+     "„Label-Werts“, „Clusters-Index“ zu „Cluster-Index“, „Labels-Vektors“ zu „Label-Vektors“, "
+     "denn nur der Kopf wird gebeugt), "
      "ein Vorsatz, den das Modell ohne Bindestrich an den Verweis geklebt hat "
-     "(„Normalen\\gls{vector}“ gesetzt „NormalenVektor“, jetzt „Normalenvektor“)."),
+     "(„Normalen\\gls{vector}“ gesetzt „NormalenVektor“, jetzt „Normalenvektor“), derselbe "
+     "Vorsatz als eigener Verweis („\\glslink{weight}{Gewichts}\\gls{vector}“ gesetzt "
+     "„GewichtsVektor“, jetzt „Gewichtsvektor“ mit beiden Verweisen), und ein Femininum auf -e, "
+     "dessen Plural ein -n anhängt, mit diesem -n als Fugenelement („\\gls{hypothesis}-Abbildung“ "
+     "zu „Hypothesenabbildung“), nach einer festen Liste solcher Namen, denn „Ausgabe-Text“ ist "
+     "„Ausgabetext“ und „Vektor-Raum“ bleibt; ein gebeugtes erstes Glied, das zugleich die "
+     "Fugenform ist („Trainings-Datenpunkt“), bleibt ebenfalls."),
     ("repair:renamed", ["_reset_renamed_links"],
      "Ein \\glslink, der noch einen von der Tabelle zurückgezogenen Namen trägt („hochdimensionalen "
      "Regime“ nach der Umbenennung in „hochdimensionaler Fall“), geht zurück in den einfachen "
@@ -2744,7 +3125,9 @@ PIPELINE = [
      "Die Strukturprüfung vergleicht die Signatur mit der englischen: dieselben "
      "Querverweis-, Zitier- und Label-Schlüssel in derselben Zahl, dieselben Formeln, Makros, "
      "Umgebungen und Datendateien, ebenso viele Registereinträge; ein \\gls-Befehl, den das "
-     "Paket glossaries nicht kennt, ist ein Befund."),
+     "Paket glossaries nicht kennt, ist ein Befund, und ebenso ein Plural des Englischen "
+     "(\\glspl), der als Singular (\\gls) zurückkam und den die Pluralreparatur nicht "
+     "zuordnen konnte."),
     ("articles", [],
      "Ein Artikel, der dem Genus der Tabelle widerspricht und nicht berichtigt werden konnte, "
      "ist ein Befund."),
@@ -2764,7 +3147,7 @@ PIPELINE = [
     ("rerepair", ["--rerepair"],
      "Eine Reparaturregel, die nach einer Übersetzung hinzukommt, erreicht den Bestand durch "
      "einen Lauf über alle Dateien ohne Modell; verändert wird nur, was die Strukturprüfung "
-     "danach besteht. Derselbe Lauf erneuert die Namensfelder jedes Eintrags aus der Tabelle, "
+     "danach besteht oder was danach keinen Befund trägt, den es nicht schon vorher trug. Derselbe Lauf erneuert die Namensfelder jedes Eintrags aus der Tabelle, "
      "sodass ein geänderter Name ohne Übersetzung die Seite erreicht."),
 ]
 
@@ -3224,7 +3607,13 @@ def main():
             if all(new.get(f) == fields.get(f) for f in PROSE_FIELDS + TABLE_FIELDS):
                 continue
             findings = guard(entries[key].get("description", ""), new.get("description", ""))
-            if findings:
+            # a cache that fails the guard today is still improved by a
+            # repair that removes findings and adds none: compare the
+            # kinds, not the counts ("2x" may become "1x")
+            kind = lambda f: re.sub(r"\(\d+x, ", "(", f)
+            old_kinds = {kind(f) for f in guard(entries[key].get("description", ""),
+                                                fields.get("description", ""))}
+            if findings and not {kind(f) for f in findings} <= old_kinds:
                 print(f"{key}: repaired text fails the guard, cache left alone")
                 for f in findings:
                     print(f"    ! {f}")
