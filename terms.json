@@ -11264,8 +11264,8 @@
    "name": "online learning",
    "url": "https://dictionaryofml.org/terms/onlinelearning.html",
    "pdf": "https://dictionaryofml.org/terms/onlinelearning.pdf",
-   "abstract": "Online learning refers to machine learning methods that continuously update the model parameters as new data points arrive over time. This contrasts with offline methods such as linear regression, which solve empirical risk minimization once over a fixed training set. The updates are based on some form of feedback: examples are an entire loss function determined by the new data point, or a reward signal. Online gradient descent uses an entire loss function as feedback; with bandit feedback, only the loss value of the committed model parameters is revealed. Under either kind of feedback, the objective function is the regret: the accumulated loss minus that of the best model parameters chosen in hindsight. A method is successful if its regret per round vanishes as the number of rounds grows.",
-   "description": "Some machine learning applications involve data points that arrive sequentially over time. For example, each hourly temperature reading of the GeoSphere weather station at Krems an der Donau (Austria) generates a new data point for that hour. Its label is the temperature reading at that hour, and its features are the temperature readings during the previous three hours. Methods based on empirical risk minimization learn a hypothesis by minimizing the average loss over a training set D(train) that is obtained by collecting data points over time. This is an offline approach that first collects data points into a training set, then learns a hypothesis, which is then used to deliver predictions. An offline method is a map A that reads the entire training set and returns model parameters ŵ = A(D(train)). An offline method consists of two operational phases: (i) training of the model and (ii) inference in the form of the predictions obtained for new data points. Online methods do not have such a distinction of operational phases. They hold model parameters w(t) at each time t = 1, 2, … and update them whenever a new data point arrives. Fig. 1 contrasts the two approaches on 36 hours of readings at Krems: (a) a linear regression forecaster trained once, (b) the same forecaster updated online, with the smaller mean squared error over the forecast hours. Online learning methods access data in a sequential fashion. The time instants where a new data point arrives can be indexed as t = 1, 2, …. At each time t, an online learning method delivers a prediction, evaluates its loss, and updates the model parameters (Cesa-Bianchi and Lugosi, 2006; Hazan, 2022, Sect. 1.1; Shalev-Shwartz, 2012). Any new temperature reading makes it possible to compute the squared error loss for any possible choice of the model parameters. Here, the online method can inspect the entire loss function f(t): w ↦ L(z(t),w ) of time t, a setting referred to as full information (Hazan, 2022, Sect. 1.1). Online gradient descent requires the loss function only locally around the current model parameters, as it updates them by a gradient step (Zinkevich, 2003). The information provided about the loss incurred by the current model parameters is referred to as the feedback signal r(t). Some online learning applications do not allow access to the entire loss function but only to a single loss or reward value, called bandit feedback (Hazan, 2022, Sect. 6.1) (Fig. 2). For example, a clinic that gives one of several treatments observes the outcome of that treatment alone, but not of the possible alternative treatments (Lattimore and Szepesvári, 2020, Ch. 1). Algorithm 1 states the protocol. The model parameters w are taken from a convex closed set W ⊆ Rd, the parameter space. An online learning method is not specified by a map A from a dataset to model parameters. It is specified by the update operator F(t) in the last step of Algorithm 1, which computes the next model parameters from the current ones w(t) and from the feedback signal r(t) received about the prediction on the new data point. With full information, the feedback signal is the new data point itself, r(t) = z(t). It determines the loss function f(t)(w) = L(z(t),w ) for every w ∈ W, and with it the gradient ∇ f(t)(w(t)) that online gradient descent uses. On the temperature stream, the data point z(t) = (x(t), y(t)) has the feature vector x(t) containing the readings of the previous hours, and as label the reading of hour t. With bandit feedback, the feedback signal is the single number r(t) = f(t)(w(t)), the loss of the committed model parameters and of no other choice (Hazan, 2022, Sect. 6.1). A gradient is then not available, and a method such as Exp3 must estimate the losses of the choices it did not commit to. The last step of Algorithm 1 updates the model parameters using the feedback, \\begin{equation}\n\t\t\t\n\t\t\t{\\mathbf w}^{(t+1)} :=\n\t\t\t\\mathcal{F}^{(t)}\\big({\\mathbf w}^{(t)}, r^{(t)}\\big)\n\t\t\t\\text{,}\n\t\t\\end{equation} with an update operator F(t) specific to the method, the counterpart of the operator F of a fixed-point iteration (Fig. 3). The update Eq. (1) at time t applies an operator that depends on the feedback signal r(t). By contrast, gradient descent applies a fixed gradient step operator in every time step. An online learning method is therefore not a fixed-point iteration of one fixed operator. Instead, it concatenates operators that vary with newly arriving data points. Unlike stochastic gradient descent, which uses one data point per step to approximate the gradient of one fixed objective function, an online learning method faces a different loss function at every time instant. The objective function of an online learning method is the regret. The regret is the excessive accumulated loss compared to that of a fixed choice w ∈ W of the model parameters. This fixed choice w is kept for all time instants t = 1, …, T and can be chosen in hindsight, i.e., after all feedback signals have been observed. After T time instants, the regret relative to w ∈ W is \\[\n\t\t\t\\mathrm{Regret}_{T}({\\mathbf w}) :=\n\t\t\t\\sum_{t=1}^{T} f^{(t)}({\\mathbf w}^{(t)})\n\t\t\t- \\sum_{t=1}^{T} f^{(t)}({\\mathbf w}) \\text{.}\n\t\t\\] No assumption is made on how the losses are generated: the regret is defined for every sequence f(1), f(2), …, even one chosen by an opponent who has seen w(t). An online learning method is successful if its regret per round, RegretT(w)/T, vanishes as T grows for every w ∈ W (Shalev-Shwartz, 2012, Sect. 1.1). The rate at which the regret per round vanishes depends on the feedback. With full information and convex losses whose gradients have norm at most G on a parameter space of diameter D, online gradient descent with the learning rate η(t) = D/(G√(t)) has RegretT(w) ≤ (3)/(2) DG√(T) (Hazan, 2022, Thm. 3.1). When the number of rounds T is known in advance, the constant learning rate η = D/(G√(T)) has RegretT(w) ≤ DG√(T) by the same argument. No online algorithm can guarantee a regret below a constant times DG√(T) for every sequence of loss functions: for each algorithm, there is a sequence of losses on which its regret is at least that (Hazan, 2022, Thm. 3.2).",
+   "abstract": "Online learning refers to machine learning methods that continuously update the model parameters as new data points arrive over time. This contrasts with offline methods such as linear regression, which solve empirical risk minimization once over a fixed training set. Online methods update the model parameters based on some form of feedback about the quality of their predictions. One example of such feedback is the entire loss function determined by the current data point; some applications provide only partial feedback in the form of a single loss or reward value. Under either kind of feedback, the objective function of an online learning method is a regret: the accumulated loss minus that of the best model parameters chosen in hindsight.",
+   "description": "Some machine learning applications involve temporal data: data points that arrive sequentially over time. For example, each hourly temperature reading of a weather station at Krems an der Donau (Austria) generates a new data point for that hour. Its label is the temperature reading of that hour, and its features are the readings of the previous hours. A useful mathematical model for such data is a sequence z(1), z(2), …, where z(t) denotes the data point received at time instant t = 1, 2, … (Hazan, 2022, Sect. 1.1). The model generalizes to continuous time and to a time axis without a definite starting instant, which is how a time series is defined (Brockwell and Davis, 1991, Sect. 1.1). Basic supervised learning methods apply to such data as follows. They use the first m time instants to collect data points for a training set D(train) = { z(1), …, z(m) }. The method then uses this training set to learn a hypothesis ĥ = A(D(train)); one widely used construction for the learning algorithm A is empirical risk minimization. The learned hypothesis is then used to compute the prediction ĥ(x) for any data point arriving at a later time instant t > m. The time period t = 1, …, m is referred to as the training period and the time instants t = m + 1, … as the inference period (Huyen, 2022). Online learning refers to methods that deliver a prediction ŷ(t) = h(t)(x(t)) and learn a new hypothesis h(t+1) at each time instant t = 1, 2, …. In online learning there is thus no distinction between a training and an inference period. For a parametric model, learning h(t+1) amounts to an update of the model parameters w(t). This update uses some feedback r(t) about the loss incurred by the prediction ŷ(t) (Cesa-Bianchi and Lugosi, 2006; Hazan, 2022, Sect. 1.1; Shalev-Shwartz, 2012). Different online learning methods use different types of feedback. Some require access to the current data point z(t), the full information setting. Others require only partial information, such as the loss value L(z(t),h(t) ) incurred by h(t). Fig. 1 illustrates an offline method and an online method for training a linear regression forecaster on 36 hours of temperature measurements, and compares their mean squared error over the last 24 of them. The temperature forecasting application allows the online learning method to access the complete data point z(t) at time t: the label y(t) becomes available as the observed temperature. The method can then compute the squared error loss (y(t) - h(w)(x(t)) )2 for any possible choice of the model parameters w. In other words, the online method can inspect the entire loss function f(t): w ↦ L(z(t),w ) of time t, a setting referred to as full information (Hazan, 2022, Sect. 1.1). Online gradient descent requires the loss function only locally around the current model parameters, to compute the gradient ∇ f(t)(w(t)) for its update (Zinkevich, 2003). Some online learning applications do not allow access to the entire loss function f(t) but only to its value f(t)(w(t)). This type of feedback is referred to as bandit feedback (Hazan, 2022, Sect. 6.1) (Fig. 2). For example, a clinic that gives one of several treatments observes the outcome of that treatment alone, but not of the possible alternative treatments (Lattimore and Szepesvári, 2020, Ch. 1). Algorithm 1 states the basic structure of an online learning method for a parametric model with a parameter space W ⊆ Rd. In contrast to an offline method, an online learning method is not specified by a map A from a dataset to model parameters. It is specified by the update operator F(t) in the last step of Algorithm 1. That operator computes the next model parameters from the current ones w(t) and from the feedback signal r(t) about the prediction ŷ(t) on the new data point z(t) = ( x(t),y(t) ). In applications that allow access to the data point z(t) itself, the feedback is the entire loss function f(t): w ↦ L(z(t),w ). For a differentiable loss function, this allows computing the gradient ∇ f(t)(w(t)) that online gradient descent uses. On the temperature data above, the data point z(t) = ( x(t),y(t) ) has the feature vector x(t) holding the readings of the previous hours and the temperature of hour t as its label. With bandit feedback, the feedback signal is the single number r(t) = f(t)(w(t)), the loss of the committed model parameters and of no other choice (Hazan, 2022, Sect. 6.1). A gradient is then not available, and a method such as Exp3 must estimate the losses of the choices it did not commit to. The last step of Algorithm 1 updates the model parameters using the feedback, \\begin{equation}\n\t\t\t\n\t\t\t{\\mathbf w}^{(t+1)} :=\n\t\t\t\\mathcal{F}^{(t)}\\big({\\mathbf w}^{(t)}, r^{(t)}\\big)\n\t\t\t\\text{,}\n\t\t\\end{equation} with an update operator F(t) specific to the method (Fig. 3). Writing the update as an operator makes the difference to gradient descent visible. Gradient descent applies one fixed gradient step operator in every step, so it is a fixed-point iteration, and its fixed points are the solutions of one fixed optimization problem. The update Eq. (1) applies at time t an operator that depends on the feedback signal r(t). An online learning method therefore concatenates operators that vary with the arriving data points, and there is no single fixed point to converge to. Bauschke and Combettes (2011, Sect. 5.3) study iterations of fixed compositions of operators. The operators of online learning are not fixed. Unlike stochastic gradient descent, which uses one data point per step to approximate the gradient of one fixed objective function, an online learning method faces a different loss function at every time instant (Hazan, 2022, Sect. 1.1). The objective function of an online learning method is the regret (Hazan, 2022, Sect. 1.1). The regret is the accumulated loss in excess of that of a fixed choice w ∈ W of the model parameters. This fixed choice w holds for all time instants t = 1, …, T. It may be chosen in hindsight, after all feedback signals are known. After T time instants, the regret relative to w ∈ W is \\begin{equation}\n\t\t\t\n\t\t\t\\mathrm{Regret}_{T}({\\mathbf w}) :=\n\t\t\t\\sum_{t=1}^{T} f^{(t)}({\\mathbf w}^{(t)})\n\t\t\t- \\sum_{t=1}^{T} f^{(t)}({\\mathbf w}) \\text{.}\n\t\t\\end{equation} The regret Eq. (2) is defined for every sequence f(1), f(2), …, even one chosen by an adversarial opponent who has seen w(t). An online learning method is successful if its regret per round, RegretT(w)/T, vanishes as T grows, for every w ∈ W (Shalev-Shwartz, 2012, Sect. 1.1). The rate at which the regret per round vanishes depends on the type of feedback. Consider full information and convex losses whose gradients have norm at most G on W. Let W be a convex closed set of diameter D, onto which online gradient descent projects its updates. Online gradient descent with the learning rate η(t) = D/(G√(t)) then has \\begin{equation}\n\t\t\t\n\t\t\t\\mathrm{Regret}_{T}({\\mathbf w}) \\le \\tfrac{3}{2} D G \\sqrt{T}\n\t\t\t\\text{ for every } {\\mathbf w} \\in \\mathcal{W}\n\t\t\\end{equation} (Hazan, 2022, Thm. 3.1). When the number of rounds T is known in advance, the constant learning rate η = D/(G√(T)) sharpens the bound Eq. (3) to RegretT(w) ≤ DG√(T) by the proof of the same theorem. No online algorithm can guarantee a regret below a constant times DG√(T) for every sequence of feedback signals: for each algorithm, there is a sequence of feedback signals on which its regret is at least that (Hazan, 2022, Thm. 3.2).",
    "synonyms": [],
    "see_also": [
     "onlineGD",
@@ -11288,19 +11288,10 @@
     "qlearning",
     "batchlearning",
     "fixedpointiter",
-    "linreg"
+    "linreg",
+    "temporaldata"
    ],
    "references": [
-    {
-     "key": "PredictionLearningGames",
-     "authors": [
-      "Cesa-Bianchi",
-      "Lugosi"
-     ],
-     "year": "2006",
-     "title": "Prediction, Learning, and Games",
-     "venue": "Cambridge Univ. Press"
-    },
     {
      "key": "HazanOCO",
      "authors": [
@@ -11310,6 +11301,35 @@
      "title": "Introduction to Online Convex Optimization",
      "venue": "MIT Press",
      "url": "https://sites.google.com/view/intro-oco/"
+    },
+    {
+     "key": "Brockwell91",
+     "authors": [
+      "Brockwell",
+      "Davis"
+     ],
+     "year": "1991",
+     "title": "Time Series: Theory and Methods",
+     "venue": "Springer-Verlag"
+    },
+    {
+     "key": "Huyen2022",
+     "authors": [
+      "Huyen"
+     ],
+     "year": "2022",
+     "title": "Designing Machine Learning Systems",
+     "venue": "O'Reilly Media"
+    },
+    {
+     "key": "PredictionLearningGames",
+     "authors": [
+      "Cesa-Bianchi",
+      "Lugosi"
+     ],
+     "year": "2006",
+     "title": "Prediction, Learning, and Games",
+     "venue": "Cambridge Univ. Press"
     },
     {
      "key": "ShalevShwartz2012",
@@ -11340,6 +11360,17 @@
      "year": "2020",
      "title": "Bandit Algorithms",
      "venue": "Cambridge University Press"
+    },
+    {
+     "key": "Bauschke2011",
+     "authors": [
+      "Bauschke",
+      "Combettes"
+     ],
+     "year": "2011",
+     "title": "Convex Analysis and Monotone Operator Theory in Hilbert Spaces",
+     "venue": "Springer Science+Business Media",
+     "url": "https://doi.org/10.1007/978-1-4419-9467-7"
     }
    ],
    "readiness": 100,
@@ -11349,9 +11380,9 @@
    "notebook": "https://dictionaryofml.org/terms/onlinelearning.ipynb",
    "sha256": {
     "onlinelearning.ipynb": "3e070815788a06f06306440db28627b4edd3a9a4d1dd6965b5cf2f1ee9625f51",
-    "onlinelearning.md": "740e9bb6d1d537dcb769a80acba028847e707057efa471779f7b96abd8c5356b",
+    "onlinelearning.md": "68ea13dd2c7efe0d68742d20f7fcca21a7c97b62e01dfbc4aa2615ea6a9748ee",
     "onlinelearning.py": "0aa2049c84fcdf6d3681e6fe634fdf66fd559a794c5b3c7bb68dd6c0bb2d9975",
-    "onlinelearning.tex": "90b92449372093800166f9e7d478737ab82637da4e29c6a572095ef88de5ed77"
+    "onlinelearning.tex": "07de78d7430001ddbfac5706db9cf706f2636c5122cfaae82d21f478092418c9"
    }
   },
   {
