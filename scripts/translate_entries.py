@@ -977,6 +977,20 @@ def _fix_calques(translated):
 _GLUED_CALL_PAT = re.compile(r"\\([Gg]ls(pl)?)\{([\w-]+)\}([a-zäöüß]{1,2})(?![\w])")
 
 
+def _fix_spellings(translated):
+    """Two slips of the German routine's sixth report (companion issue #50,
+    2026-12-10). The model hyphenates the adjective made from a name,
+    "der Gauß-sche Kernel" (kernelmethod, three times): Duden writes
+    "Gaußsche", with any ending. And after a comma, "anhand der" followed
+    by an article is a relative construction and takes the genitive
+    pronoun, "die Metrik, anhand derer die Bildsegmentierung bewertet
+    wird" (iou); "anhand der Kurve", with a noun after the article, is a
+    plain prepositional phrase and stays."""
+    out = re.sub(r"\bGauß-sch(e|en|em|er|es)\b", r"Gaußsch\1", translated)
+    return re.sub(r",(\s+)anhand der (?=(?:die|der|das|ein|eine|einen|einem|einer|eines|jede|jeder|jedes|alle|\\gls)\b)",
+                  r",\1anhand derer ", out)
+
+
 def _fold_glued_call(translated, table, lang):
     """A case ending the model glued to a bare call, "\\glspl{vector}n" for a
     dative plural, is folded into the table's form. The call renders the
@@ -1801,6 +1815,7 @@ def _repair_all(text, table, lang, english=""):
     text = _glue_compounds(text, table, lang)
     text = _reset_acronym_links(text, table, lang)
     text = _fix_calques(text)
+    text = _fix_spellings(text)
     text = _fix_ordinals(text, english)
     return text
 
@@ -3129,6 +3144,11 @@ PIPELINE = [
      "Die Lehnübersetzung „Verlust auf einem Datenpunkt“ wird zu „für einen Datenpunkt“, und "
      "„lineare Methode der kleinsten Quadrate“, die das Modell für das englische „linear least "
      "squares“ bildet, zu „lineare Ausgleichsrechnung“, dem Namen der deutschen Numerik-Lehrbücher."),
+    ("repair:spelling", ["_fix_spellings"],
+     "Das Adjektiv zu einem Namen schreibt das Modell mit Bindestrich („der Gauß-sche Kernel“), "
+     "der Duden ohne („Gaußsche“, mit jeder Endung); und „anhand der“ nach einem Komma vor einem "
+     "Artikel ist ein Relativanschluss im Genitiv („die Metrik, anhand derer die Segmentierung "
+     "bewertet wird“), während „anhand der Kurve“ eine Präpositionalphrase ist und bleibt."),
     ("repair:ordinals", ["_fix_ordinals"],
      "Der Ordnungspunkt, den das Modell fallen lässt, kommt aus dem Englischen zurück: „every "
      "$18$th day“ und „$20$ January“ werden „jeden $18$. Tag“ und „$20$. Januar“, und nur Zahlen, "
