@@ -1284,8 +1284,10 @@ def _adjective_ending(a, g, plural):
         return "en"
     if a in ("ein", "kein") and not plural:
         return {"m": "er", "n": "es", "f": "e"}.get(g)
-    if a in ("beide", "alle", "viele", "einige", "mehrere", "wenige") and plural:
+    if a in ("beide", "alle", "sämtliche") and plural:
         return "en"
+    if a in ("viele", "einige", "mehrere", "wenige", "andere", "manche") and plural:
+        return "e"                        # the strong ending after an indefinite quantifier
     if plural and a in _ADJ_KEY_PREPS:
         return "en"                       # dative plural without an article
     return None
@@ -2036,9 +2038,18 @@ def _inflect_bare_plural(translated, table, lang):
     def back(m):
         key, text = m.group(3), m.group(4)
         row = table.get(key)
-        if not row or text != (row.get("datpl_de") or "") or text == (row.get(f"plural_{lang}") or ""):
+        datpl, plural = row.get("datpl_de") or "", row.get(f"plural_{lang}") or ""
+        if not row or not datpl or datpl == plural:
             return m.group(0)
-        return f"{m.group(1)} {m.group(2)}\\glspl{{{key}}}"
+        if text == datpl:
+            return f"{m.group(1)} {m.group(2)}\\glspl{{{key}}}"
+        # the dative plural behind a hyphenated prefix inside the link text:
+        # "für die beiden \glslink{feature}{Temperatur-Merkmalen}" (lda,
+        # issue #46, finding 10) keeps its prefix and goes back to the plural
+        pm = re.match(r"([A-ZÄÖÜ][A-Za-zÄÖÜäöüß]*-)" + re.escape(datpl) + r"$", text)
+        if pm:
+            return f"{m.group(1)} {m.group(2)}\\glslink{{{key}}}{{{pm.group(1)}{plural}}}"
+        return m.group(0)
     # "die vier \glslink{datapoint}{Datenpunkten} allein" is nominative
     # (finetuning, issue #38): a number word counts like a quantifier
     # ... and so is "die mit $2/m$ skalierten quadrierten \glslink{singularvalue}
@@ -2056,6 +2067,27 @@ def _inflect_bare_plural(translated, table, lang):
                  r"(?:(?:beiden|allen|vielen|wenigen|einigen|mehreren|"
                  + "|".join(sorted(_NUMBER_WORDS)) + r"|[a-zäöüß]+en|\d+)\s+)+)\\glslink\{([\w-]+)\}\{([^{}]+)\}",
                  back, out)
+
+    # (2b) "viele gelabelten \\glspl{datapoint}" (label, issue #46, finding
+    # 7): after the bare quantifiers viele/einige/mehrere/wenige/andere/manche,
+    # nominative or accusative plural, an adjective takes the strong ending
+    # -e; "-en" after them would be the dative, which the quantifier itself
+    # would then carry ("vielen gelabelten")
+    out = re.sub(r"\b(viele|einige|mehrere|wenige|andere|manche|Viele|Einige|Mehrere|Wenige)\s+([a-zäöüß]+)en(\s+\\glspl\{[\w-]+\})",
+                 lambda m: f"{m.group(1)} {m.group(2)}e{m.group(3)}", out)
+    # the same after a quantifier when the adjective sits inside the link:
+    # "viele \glslink{labeleddatapoint}{gelabelten Datenpunkte}" differs
+    # from the table's plural "gelabelte Datenpunkte" only in the adjective
+    # ending, so the bare \glspl, which renders the plural, replaces it
+    def quant_link(m):
+        key, text = m.group(2), m.group(3)
+        row = table.get(key)
+        plural = (row or {}).get(f"plural_{lang}") or ""
+        if plural and text != plural and re.sub(r"en\b", "e", text) == plural:
+            return f"{m.group(1)} \\glspl{{{key}}}"
+        return m.group(0)
+    out = re.sub(r"\b(viele|einige|mehrere|wenige|andere|manche|Viele|Einige|Mehrere|Wenige)\s+\\glslink\{([\w-]+)\}\{([^{}]+)\}",
+                 quant_link, out)
 
     # (3) a bare number word before a dative plural: "Zwei Datenpunkten"
     # (caption), "bilden drei Clustern", "besitzt zwei Modellparametern"
@@ -2181,10 +2213,16 @@ def _inflect_adjectives(translated, table, lang):
             end = "e" if (g == "m" and not plural) else "en"
         elif a in ("die", "diese", "jede", "eine", "keine"):
             end = "en" if plural else "e"
-        elif a in ("beide", "alle", "viele", "einige", "mehrere", "wenige") and plural:
+        elif a in ("beide", "alle", "sämtliche") and plural:
             # "beide lineare Abbildungen" -> "beide linearen Abbildungen"
-            # (issue #36, finding 13)
+            # (issue #36, finding 13): beide and alle decline like the
+            # definite article
             end = "en"
+        elif a in ("viele", "einige", "mehrere", "wenige", "andere", "manche") and plural:
+            # the indefinite quantifiers take the strong ending: "viele
+            # gelabelte Datenpunkte", not "gelabelten" (label, issue #46,
+            # finding 7; until 2026-12-10 this branch sat with beide/alle)
+            end = "e"
         elif a in ("beiden", "allen", "vielen", "einigen", "mehreren", "wenigen") and plural:
             # "die beiden lineare Abbildungen" -> "die beiden linearen
             # Abbildungen": the quantifier after die/der is the determiner
@@ -3085,7 +3123,8 @@ PIPELINE = [
      "Präposition davor („bilden drei Cluster“, „Zwei Datenpunkte“ am Satzanfang, „(a) Vier "
      "Datenpunkte“ nach der Panel-Marke einer Bildunterschrift, „Die drei Datenpunkte“ mit "
      "großem Artikel, „durch alle drei Datenpunkte“ nach einer Akkusativpräposition oder "
-     "nach alle/beide/sämtliche); vor einem "
+     "nach alle/beide/sämtliche, auch wenn der Verweis einen Bindestrich-Vorsatz trägt, „für die "
+     "beiden Temperatur-Merkmale“); vor einem "
      "Partizip, das den Dativ regiert, wird ein Plural ohne Artikel Dativ („verschiedenen "
      "Clustern zugeordnet“)."),
     ("repair:genart", ["_fix_genitive_article"],
@@ -3097,7 +3136,9 @@ PIPELINE = [
      "Endung („das tiefe Netz“, „beide linearen Abbildungen“, „die beiden linearen Abbildungen“), auch wenn das Adjektiv "
      "großgeschrieben ist und auf -sch, -isch, -lich oder -al endet („das Gaußsche "
      "Mischmodell“, „der Künstlichen Intelligenz“); nach einem Possessivartikel gilt die "
-     "gemischte Deklination („seine euklidischen Abstände“, „seine empirische Verteilung“)."),
+     "gemischte Deklination („seine euklidischen Abstände“, „seine empirische Verteilung“); nach "
+     "alle/beide die schwache („alle linearen Abbildungen“), nach den unbestimmten Quantoren "
+     "viele/einige/mehrere/wenige die starke („viele gelabelte Datenpunkte“)."),
     ("repair:glued", ["_fold_glued_call", "_strip_glued"],
      "Eine Endung, die das Modell an einen Verweis geklebt hat, wird in die Form der Tabelle "
      "überführt: „\\glspl{vector}n“ (gesetzt „Vektorenn“) wird zum Dativ Plural, ein "
