@@ -494,7 +494,11 @@ CSS = """
   a.btn { display: inline-block; padding: .35rem .8rem; border-radius: .4rem;
     border: 1px solid rgba(128,128,128,.45); font-size: .9rem;
     text-decoration: none; }
-  a.btn:hover { border-color: currentColor; text-decoration: none; }
+  a.btn:hover, button.btn:hover { border-color: currentColor; text-decoration: none; }
+  button.btn { font: inherit; color: inherit; background: none; cursor: pointer;
+    display: inline-block; padding: .35rem .8rem; border-radius: .4rem;
+    border: 1px solid rgba(0,0,0,.18); }
+  button.btn[aria-pressed="true"] { border-color: currentColor; font-weight: 600; }
   a.btn.demo { background: rgba(20,140,90,.14); font-weight: 600; }
   .toolrow .minor { color: #888; font-size: .85rem; }
   .chips { margin: .3rem 0 1rem; font-size: .9rem; line-height: 2; }
@@ -1454,6 +1458,62 @@ def mathjax_config_version():
     return _MATHJAX_CONFIG_VERSION
 
 
+LISTEN_URL = "/assets/listen.js"
+_LISTEN_VERSION = None
+
+
+def listen_js():
+    """The listen button: the browser's own voice, no audio file, no server.
+
+    The text it speaks is built at export time by scripts/speech_forms.py
+    and sits in the button's data-spoken attribute, so the page needs no
+    math reader of its own: "$\\featurevec^{(\\sampleidx)}$" reaches the
+    voice as "the r-th feature vector", where a generic engine would say
+    "bold x superscript open paren r close paren".
+    """
+    return """/* Read the entry's summary aloud. The spoken text, with the
+   mathematics in words, is written into data-spoken at export time by
+   scripts/speech_forms.py. */
+(function () {
+  var btn = document.querySelector("button.listen");
+  if (!btn) { return; }
+  if (!("speechSynthesis" in window)) { btn.hidden = true; return; }
+  var idle = btn.textContent;
+  function reset() {
+    btn.textContent = idle;
+    btn.setAttribute("aria-pressed", "false");
+  }
+  btn.addEventListener("click", function () {
+    var s = window.speechSynthesis;
+    if (s.speaking || s.pending) { s.cancel(); reset(); return; }
+    var u = new SpeechSynthesisUtterance(btn.getAttribute("data-spoken") || "");
+    u.lang = document.documentElement.lang || "en";
+    u.onend = reset;
+    u.onerror = reset;
+    btn.textContent = "Stop";
+    btn.setAttribute("aria-pressed", "true");
+    s.speak(u);
+  });
+  window.addEventListener("pagehide", function () {
+    window.speechSynthesis.cancel();
+  });
+})();
+"""
+
+
+def listen_version():
+    global _LISTEN_VERSION
+    if _LISTEN_VERSION is None:
+        _LISTEN_VERSION = hashlib.sha1(
+            listen_js().encode("utf-8")).hexdigest()[:10]
+    return _LISTEN_VERSION
+
+
+def listen_head():
+    return (f'<script defer src="{LISTEN_URL}?v={listen_version()}">'
+            f"</script>\n")
+
+
 def mathjax_head():
     """The two script tags every page with math needs. The config must be
     loaded before MathJax itself, so it is not deferred."""
@@ -1700,10 +1760,21 @@ class Converter:
             # crawler or an LLM that runs no JavaScript reads the formula
             # instead of "\\learnthypothesis \\in \\hypospace", and MathJax,
             # which is handed the same table, renders it unchanged.
-            t = expand_macros(mathjax_fix(self.mstore[int(m.group(1))]))
+            raw = self.mstore[int(m.group(1))]
+            t = expand_macros(mathjax_fix(raw))
             if t.startswith("$$"):
                 t = "\\[" + t[2:-2] + "\\]"
-            return html.escape(t, quote=False)
+            out = html.escape(t, quote=False)
+            # A screen reader is handed the words, not the glyphs: an
+            # aria-label on a role="math" element replaces what it would
+            # otherwise read out of the typeset formula. English pages
+            # only, since the spoken table has no German column yet.
+            if self.locale == "en":
+                spoken = _speech_forms().speak_span(raw)
+                if spoken:
+                    return (f'<span class="m" role="math" aria-label='
+                            f'"{html.escape(spoken)}">{out}</span>')
+            return out
         body_html = re.sub("\u0000M(\\d+)\u0000", unmath, body_html)
 
         # 6. restore figures as <figure> + compiled SVG
@@ -2941,6 +3012,17 @@ def term_page_html(key, entry, conv, entries, preview=None):
     tools.append(f'<a class="btn" href="{key}.md" title="this entry as '
                  f'Markdown: the prose with its math as LaTeX, macros '
                  f'expanded">Markdown</a>')
+    spoken_abstract = (spoken_tex(entry.get("abstract") or "", entries)
+                       if (entry.get("abstract") or "").strip() else "")
+    if spoken_abstract:
+        # the visible entry point the feature needs: the two machine-reader
+        # surfaces added on 2026-10-27 drew almost no traffic in 48 days
+        # because nothing a reader follows pointed at them
+        tools.append(f'<button class="btn listen" type="button" '
+                     f'aria-pressed="false" title="Read the summary aloud, '
+                     f'mathematics included" '
+                     f'data-spoken="{html.escape(spoken_abstract)}">'
+                     f'Listen</button>')
     tools.append('<a class="btn" href="#cite">Cite this entry</a>')
     tools.append(clips_html(key, lecture_clips().get(key, [])))
     parts.append('<div class="toolrow">' + "\n".join(t for t in tools if t) + "</div>")
@@ -3011,6 +3093,7 @@ def term_page_html(key, entry, conv, entries, preview=None):
             + f'<link rel="alternate" type="text/markdown" '
               f'href="{key}.md" title="this entry as Markdown">\n'
             + hreflang_links(key)
+            + (listen_head() if spoken_abstract else "")
             + mathjax_head())
     return page(term_title(detex_meta(name), term_has_demo(key)),
                 "\n".join(parts), head)
@@ -7421,6 +7504,8 @@ def main():
     os.makedirs(mj_dir, exist_ok=True)
     open(os.path.join(mj_dir, "mathjax-config.js"), "w",
          encoding="utf-8").write(mathjax_config_js())
+    open(os.path.join(mj_dir, "listen.js"), "w",
+         encoding="utf-8").write(listen_js())
 
     # robots.txt is PER AGENT as of 2026-11-08: the search engines are kept
     # off the per-term source surfaces, every other crawler may read them.
