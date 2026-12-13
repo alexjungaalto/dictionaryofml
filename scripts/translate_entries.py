@@ -1833,6 +1833,17 @@ def _fix_display_period(translated):
                   r"(\s*)(?=[a-zäöüß])", r"\\text{}\1\2", translated)
 
 
+def _fix_figure_abbrev(translated):
+    """A cross-reference word the model left in English inside a German
+    caption or sentence: "Wie der Angriff aus Fig.~\\ref{...} besser wird"
+    (membershipinferenceattack, issue #56, finding 4). The \\ref itself is
+    untouched, so the signature is unchanged."""
+    text = re.sub(r"\bFigs?\.(~|\s+)(?=\\ref\{)", r"Abb.\1", translated)
+    text = re.sub(r"\bTables?(~|\s+)(?=\\ref\{)", lambda m: ("Tabelle" if m.group(0)[5] != "s" else "Tabellen") + m.group(1), text)
+    text = re.sub(r"\bAlgorithms?(~|\s+)(?=\\ref\{)", lambda m: ("Algorithmus" if not m.group(0).startswith("Algorithms") else "Algorithmen") + m.group(1), text)
+    return re.sub(r"\bEqs?\.(~|\s+)(?=\\(?:eq)?ref\{)", r"Gl.\1", text)
+
+
 def _fix_ellipsis_compound(translated):
     """The English ellipsis "X and Y of Z" that the model renders as a German
     hyphen ellipsis across a genitive: "Anwendungen des maschinellen Lernens
@@ -1890,6 +1901,7 @@ def _repair_all(text, table, lang, english=""):
     text = _fix_calques(text)
     text = _fix_spellings(text)
     text = _fix_ellipsis_compound(text)
+    text = _fix_figure_abbrev(text)
     text = _fix_minimum_adjective(text, table, lang)
     text = _fix_display_period(text)
     text = _fix_ordinals(text, english)
@@ -2545,6 +2557,18 @@ def guard(english, translated):
         if de_sg > en_sg and en_pl > de_pl + de_link:
             findings.append(f"gls keys: \\glspl{{{key}}} came back as \\gls{{{key}}} "
                             f"({de_sg - en_sg}x, plural lost)")
+    # the Synonyms line is translated item by item; a synonym the English
+    # does not list is the model's addition ("Erwartungswert, arithmetisches
+    # Mittel" for "expectation, expected value", mean, issue #56). Two
+    # English synonyms may share one German word, so fewer items pass
+    def _syn_items(text, label):
+        m = re.search(label + r":\s*(.*?)\.?\s*(?:\\\\|See also:|Siehe auch:|$)", text, re.S)
+        return [x for x in re.split(r",\s*", m.group(1).strip()) if x] if m else []
+    n_en = len(_syn_items(english, "Synonyms"))
+    n_de = len(_syn_items(translated, "Synonyme") or _syn_items(translated, "Synonyms"))
+    if n_de > n_en:
+        findings.append(f"synonyms: {n_de} listed where the source lists {n_en}; "
+                        "translate the Synonyms line item by item and add none")
     for kind in sig_en:
         a, b = sig_en[kind], sig_tr[kind]
         if a == b:
@@ -2670,7 +2694,10 @@ declared gender decide every article and case you write around a \\gls call.
 * A \\gls call renders the target-language term, so the article before it \
 follows that term's gender, not the English one.
 * Keep the house blocks: "Synonyms:" and "See also:" become their \
-target-language headings, with the \\gls calls untouched.
+target-language headings, with the \\gls calls untouched. Translate the \
+Synonyms line item by item and never add a synonym the English does not \
+list; where two English synonyms share one target-language word, write it \
+once.
 * A loss, an error or a prediction "on a data point" is "für einen \
 Datenpunkt" (für + accusative), never "auf einem Datenpunkt", which is \
 an English calque (author, 2026-11-28).
@@ -3316,6 +3343,10 @@ PIPELINE = [
      "den Satz danach mit seinem Verb fort („... + b \\text{.} schreiben.“), wird der Punkt in der "
      "Formel getilgt; die Strukturprüfung blendet das Argument von \\text{} aus, die Signatur "
      "bleibt gleich."),
+    ("repair:figure-abbrev", ["_fix_figure_abbrev"],
+     "Ein englisches Verweiswort vor einem \\ref, das das Modell stehen ließ („aus Fig.~1“ in "
+     "einer deutschen Bildunterschrift), wird zu „Abb.“, „Tabelle“, „Algorithmus“ bzw. „Gl.“; "
+     "der \\ref-Befehl selbst bleibt unverändert."),
     ("repair:ellipsis", ["_fix_ellipsis_compound"],
      "Die englische Ellipse „X and Y of Z“, die das Modell als Bindestrich-Ellipse über einen "
      "Genitiv setzt („Anwendungen des maschinellen Lernens und -Methoden“), wird aufgelöst zu "
@@ -3335,7 +3366,9 @@ PIPELINE = [
      "Umgebungen und Datendateien, ebenso viele Registereinträge; ein \\gls-Befehl, den das "
      "Paket glossaries nicht kennt, ist ein Befund, und ebenso ein Plural des Englischen "
      "(\\glspl), der als Singular (\\gls) zurückkam und den die Pluralreparatur nicht "
-     "zuordnen konnte."),
+     "zuordnen konnte; auch eine Synonymzeile mit mehr Einträgen als die englische ist ein "
+     "Befund, denn ein Synonym, das der englische Eintrag nicht nennt, hat das Modell "
+     "hinzugefügt."),
     ("articles", [],
      "Ein Artikel, der dem Genus der Tabelle widerspricht und nicht berichtigt werden konnte, "
      "ist ein Befund."),
@@ -3585,7 +3618,10 @@ def benennung_lines(row):
         m = re.match(r"(?:ref: )?(Lehrbuch|Zeitschrift|Buch): (.+)", seg)
         if m:
             for part in m.group(2).split(" | "):
-                add(f"{m.group(1)}: {part.strip()}")
+                # a Crossref record without an author was imported as
+                # "(None), 'Title'" (model, issue #56, finding 10)
+                part = re.sub(r"^\(None\),\s*", "", part.strip())
+                add(f"{m.group(1)}: {part}")
             continue
         m = re.match(r"alternatives?: (.+)", seg)
         if m:

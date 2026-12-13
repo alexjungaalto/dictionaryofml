@@ -1422,6 +1422,41 @@ def compile_figure(inner, out_svg):
                 raise RuntimeError("figure compilation failed")
             subprocess.run(["pdftocairo", "-svg", pdf, cached], check=True)
     shutil.copy2(cached, out_svg)
+    return sha
+
+
+# A static file is served with "public, max-age=86400" (the nginx block of
+# impact/nginx-static-cache.conf) and keeps its path across deploys, so a
+# browser that holds yesterday's copy shows it for up to a day while the
+# HTML around it, served no-cache, is already the new one. That is how the
+# revised `mean` entry came to show its old figures under its new captions
+# (author, 2026-12-13). The cure is the one mathjax_config_version already
+# uses for the macro table: put the content hash in the URL, so a changed
+# file is a changed URL and an unchanged one still hits the cache.
+_FILE_VERSIONS = {}
+
+
+def file_version(path):
+    """Short content hash of a static file, or "" when it cannot be read."""
+    try:
+        with open(path, "rb") as fh:
+            return hashlib.sha1(fh.read()).hexdigest()[:12]
+    except OSError:
+        return ""
+
+
+def remember_version(name, path):
+    """Record the version of a static file under its base name, for vsrc."""
+    v = file_version(path)
+    if v:
+        _FILE_VERSIONS[os.path.basename(name)] = v
+    return name
+
+
+def vsrc(name):
+    """`name` with its content version appended, when one is known."""
+    v = _FILE_VERSIONS.get(os.path.basename(name))
+    return f"{name}?v={v}" if v else name
 
 
 # --------------------------------------------------------- LaTeX -> HTML core
@@ -1832,7 +1867,7 @@ class Converter:
         out_svg = os.path.join(self.out_terms_dir, svg_rel)
         os.makedirs(os.path.dirname(out_svg), exist_ok=True)
         try:
-            compile_figure(inner, out_svg)
+            fig_sha = compile_figure(inner, out_svg)
         except Exception as err:
             alt = (self.fig_fallback(self.key, kind, num)
                    if self.fig_fallback else None)
@@ -1842,7 +1877,7 @@ class Converter:
                   f"this translation ({err}); using the English figure",
                   file=sys.stderr)
             alt_inner, _alt_cap = self.float_inner(alt)
-            compile_figure(alt_inner, out_svg)
+            fig_sha = compile_figure(alt_inner, out_svg)
 
         # caption through the same prose pipeline (math re-protected);
         # this runs after the page-level math restore, so restore locally
@@ -1854,7 +1889,7 @@ class Converter:
                           lambda m: html.escape(self.mstore[int(m.group(1))],
                                                 quote=False), cap_html)
         return (f'<figure id="{FLOAT_ANCHOR[kind]}-{num}">'
-                f'<img src="{svg_rel}" '
+                f'<img src="{svg_rel}?v={fig_sha}" '
                 f'alt="{env} {num} {self.alt_of} {self.key}" loading="lazy">'
                 f"<figcaption>{env} {num}: {cap_html}</figcaption></figure>")
 
@@ -2161,7 +2196,16 @@ def detex_meta(s):
             # published as "w ≤ 1" -- the same loss of the mathematics.
             "lVert": "‖", "rVert": "‖", "Vert": "‖", "vert": "|", "mapsto": "↦", "leftarrow": "←",
             "Rightarrow": "⇒", "Leftrightarrow": "⇔", "ast": "*",
-            "star": "⋆", "oplus": "⊕", "otimes": "⊗", "perp": "⊥"})
+            "star": "⋆", "oplus": "⊕", "otimes": "⊗", "perp": "⊥",
+            # The colon of a map's signature and the big operators: without
+            # them "$h\\colon\\mathcal{X}\\rightarrow\\mathcal{Y}$" published as
+            # "h→Y" and "$\\bigcup_{\\hat{y}} \\partial R$" as "ŷ ∂ R" (decisionboundary,
+            # decisionregion; companion issue #55). The colon was lost twice
+            # over: unknown, and then glued to the unwrapped "X" so the
+            # leftover sweep took both -- see the guard before the unwrap.
+            "colon": ":", "bigcup": "⋃", "bigcap": "⋂", "bigoplus": "⨁",
+            "bigotimes": "⨂", "bigvee": "⋁", "bigwedge": "⋀", "coprod": "∐",
+            "iint": "∬", "oint": "∮", "bigsqcup": "⨆"})
 
     def plain_math(tex):
         # An escaped brace is a LITERAL brace of the mathematics, not a
@@ -2230,6 +2274,12 @@ def detex_meta(s):
             if t2 == t:
                 break
             t = t2
+        # An unknown command directly before a wrapper would be glued to the
+        # wrapper's unwrapped argument ("\\colon\\mathcal{X}" -> "\\colonX") and
+        # the leftover sweep would then drop the argument with it (issue #55)
+        t = re.sub(r"(\\[a-zA-Z]+)(?=\\(?:mathbf|mathcal|mathbb|mathrm|mathsf|mathit|"
+                   r"mathfrak|boldsymbol|bm|text|textrm|operatorname|underline)\s*\{)",
+                   r"\1 ", t)
         for _ in range(4):                    # unwrap formatting commands
             t = re.sub(r"\\(?:mathbf|mathcal|mathbb|mathrm|mathsf|mathit|"
                        r"mathfrak|boldsymbol|bm|text|textrm|operatorname|"
@@ -2807,7 +2857,7 @@ def term_page_html(key, entry, conv, entries, preview=None):
         # is the one thing a competing glossary cannot show
         parts.append(
             f'<figure class="demopreview"><a href="{key}-demo.html">'
-            f'<img src="{preview}" loading="lazy" alt="Figure produced by '
+            f'<img src="{vsrc(preview)}" loading="lazy" alt="Figure produced by '
             f'the Python demo of the entry {html.escape(detex_meta(name))}">'
             f'</a><figcaption>Figure written by the entry\'s Python demo '
             f'<code>{key}.py</code>, which recomputes what the entry states: '
@@ -3563,7 +3613,7 @@ def demo_page_html(key, name, info, preview=None):
     def figure_html(tag=None):
         where = (f"the block <code>{html.escape(tag)}</code> writes when the "
                  f"script runs" if tag else "the script writes when it runs")
-        return (f'<figure><img src="{preview}" alt="Preview figure '
+        return (f'<figure><img src="{vsrc(preview)}" alt="Preview figure '
                 f'produced by {key}.py"><figcaption>The preview figure '
                 f"{where}</figcaption></figure>")
 
@@ -4765,7 +4815,7 @@ def term_page_html_de(key, entry, conv, entries, preview, n_en, n_de):
     if preview:
         parts.append(
             f'<figure class="demopreview"><a href="{SITE_URL}/terms/{key}-demo.html">'
-            f'<img src="{SITE_URL}/terms/{preview}" loading="lazy" alt="Abbildung '
+            f'<img src="{SITE_URL}/terms/{vsrc(preview)}" loading="lazy" alt="Abbildung '
             f'der Python-Demo zum Eintrag {html.escape(detex_meta(name))}">'
             f'</a><figcaption>Abbildung aus der Python-Demo des Eintrags, '
             f'<code>{key}.py</code>, die nachrechnet, was der Eintrag '
@@ -4786,6 +4836,10 @@ def term_page_html_de(key, entry, conv, entries, preview, n_en, n_de):
             if m.group(1) in conv.published else
             html.escape(name_text(strip_abbr(
                 entries.get(m.group(1), {"name": m.group(1)})["name"])))), see)
+        # one line in the HTML: the paragraph keeps the cache's line breaks
+        # otherwise, and a line-based reader took the first line for the
+        # whole list ("cut short after 3 of 16", mse, issue #56)
+        conv2 = re.sub(r"[ \t]*\n[ \t]*", " ", conv2)
         parts.append(f'<p class="synsee"><strong>Siehe auch:</strong> '
                      f"{conv2}.</p>")
     if conv.cited:
@@ -5016,6 +5070,8 @@ def build_german_site(build_dir, entries_en, bib, buildable, demo_keys=()):
             shutil.copy2(pdf, os.path.join(terms_de, f"{key}.pdf"))
         preview = (f"{key}-demo.png" if os.path.exists(
             os.path.join(build_dir, "terms", f"{key}-demo.png")) else None)
+        if preview:
+            remember_version(preview, os.path.join(build_dir, "terms", preview))
         try:
             out = term_page_html_de(key, entries_de[key], conv, link_entries,
                                     preview, len(buildable), len(de_keys))
@@ -6562,7 +6618,7 @@ def demos_page(published, entries, previews, purposes):
             r"[^a-z0-9]", "", detex_meta(p[0]).lower())):
         if k not in purposes:
             continue
-        img = (f'<a href="terms/{k}-demo.html"><img src="terms/{previews[k]}" '
+        img = (f'<a href="terms/{k}-demo.html"><img src="terms/{vsrc(previews[k])}" '
                f'loading="lazy" alt="Figure produced by {k}.py"></a>'
                if k in previews else "")
         purpose = purposes.get(k, "")
@@ -7111,7 +7167,8 @@ def main():
         purposes[key] = infos[key]["purpose"]
         cached_preview = os.path.join(terms_dir, f"{key}-demo.png")
         if os.path.exists(cached_preview):
-            previews[key] = os.path.basename(cached_preview)
+            previews[key] = remember_version(
+                os.path.basename(cached_preview), cached_preview)
             with_preview.append(key)
 
     for key in rebuild:
@@ -7121,6 +7178,8 @@ def main():
             no_source.append(key)
         info = infos[key]
         preview = demo_preview(key, terms_dir, force=True) if info else None
+        if preview:
+            remember_version(preview, os.path.join(terms_dir, preview))
         try:
             html_out = term_page_html(key, entries[key], conv, entries,
                                       preview)
