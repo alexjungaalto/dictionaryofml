@@ -711,6 +711,110 @@ def field(body, fname):
     return body[m.end():i - 1].strip()
 
 
+_SPOKEN_MARK = re.compile(r"@@SPK(\d+)@@")
+
+
+def spoken_tex(tex, entries):
+    """plain_tex, with the mathematics read as words instead of symbols.
+
+    The `description` of a terms.json record transliterates inline math
+    ("$\\featurevec^{(\\sampleidx)}$" -> "x(r)") and keeps a display as raw
+    TeX, which is the right trade for a human skimming the field and the
+    wrong one for the machine readers that are its actual audience: 116 of
+    the published records carry at least one collapsed span. This renders
+    the same prose with every span spoken through scripts/speech_forms.py,
+    whose table is built on the book's own macros, so the field reads "the
+    r-th feature vector" where the transliteration reads "x(r)".
+
+    Each span is held aside with its delimiters BEFORE plain_tex runs,
+    because plain_tex is what numbers the float references, renders the
+    citations and flattens the \\gls links, and it would transliterate the
+    math away before this function could see it. A span inside a figure is
+    held too and then vanishes with the figure, which is correct: a float's
+    TeX is drawn, not read.
+    """
+    held = []
+
+    def hold(m):
+        held.append(m.group(0))
+        return f" @@SPK{len(held) - 1}@@ "
+
+    def hold_math(chunk):
+        chunk = re.sub(r"\\begin\{(equation\*?|align\*?|gather\*?|multline\*?)\}"
+                       r".*?\\end\{\1\}", hold, chunk, flags=re.S)
+        chunk = re.sub(r"\\\[.*?\\\]", hold, chunk, flags=re.S)
+        chunk = re.sub(r"(?<!\\)\$\$.*?\$\$", hold, chunk, flags=re.S)
+        return re.sub(r"(?<!\\)(?<!\$)\$(?!\$)[^$]+\$", hold, chunk)
+
+    # A float is left exactly as it is, markers and all: plain_tex numbers
+    # the floats before dropping them, so "Fig.~\\ref{}" can become "Fig. 1",
+    # and a marker inside one stopped it from recognizing the float at all
+    # (deepnet, featlearn, onlinelearning, randomexperiment published a raw
+    # \\begin{figure} into the spoken field on the first run).
+    pieces, pos = [], 0
+    for m in re.finditer(r"\\begin\{(figure|table|algorithm)\*?\}.*?"
+                         r"\\end\{\1\*?\}", tex, re.S):
+        pieces.append(hold_math(tex[pos:m.start()]))
+        pieces.append(m.group(0))
+        pos = m.end()
+    pieces.append(hold_math(tex[pos:]))
+    t = "".join(pieces)
+    out = plain_tex(t, entries)
+    # The book names a symbol in apposition to its noun ("a learned
+    # \\gls{hypothesis} $\\learnthypothesis$"), and speaking the symbol as
+    # its own phrase then says the noun twice: "a learned hypothesis the
+    # learned hypothesis". Where the words just said already name the
+    # concept, the span is silent, which is what a lecturer does.
+    speech = _speech_forms()
+    parts, pos = [], 0
+    for m in _SPOKEN_MARK.finditer(out):
+        parts.append(out[pos:m.start()])
+        pos = m.end()
+        phrase = speech.speak_span(held[int(m.group(1))])
+        bare = re.sub(r"^(?:the|a|an)\s+", "", phrase).lower()
+        before = "".join(parts).rstrip().rstrip(",").lower()
+        head = bare.split()[-1] if bare else ""
+        # the whole phrase just said, or its head noun ("the hypothesis
+        # $\\learnthypothesis$" -> "the hypothesis the learned hypothesis")
+        if bare and (before.endswith(bare)
+                     or (len(head) > 3 and re.match(r"^(?:the|a|an)\s", phrase)
+                         and before.endswith(head))):
+            continue
+        # The span may carry more than the symbol ("the \\gls{trainset}
+        # $\\trainset = \\{\\ldots\\}$"): then only its leading noun phrase is
+        # the apposition, and the rest is new.
+        m2 = re.match(r"^(?:the|a|an)\s+(.+?)\s+(in|of|equals|from|to|at|over|"
+                      r"under|with|on|is)\b(.*)$", phrase, re.S)
+        if m2 and (before.endswith(m2.group(1).lower())
+                   or (len(m2.group(1).split()[-1]) > 3
+                       and before.endswith(m2.group(1).split()[-1].lower()))):
+            parts.append(", " + m2.group(2) + m2.group(3))
+            continue
+        # an apposition that does add something ("the model $\\hypospace$")
+        # is spoken as one, with the comma a reader would pause on
+        if parts and re.search(r"[A-Za-z]$", "".join(parts).rstrip()) and \
+                re.match(r"^(?:the|a|an)\s", phrase):
+            parts.append(", ")
+        parts.append(phrase)
+    parts.append(out[pos:])
+    text = "".join(parts)
+    text = re.sub(r"\s+([,.;:)])", r"\1", text)
+    text = re.sub(r"\(\s+", "(", text)
+    return re.sub(r"\s{2,}", " ", text).strip()
+
+
+_SPEECH = None
+
+
+def _speech_forms():
+    """scripts/speech_forms.py, imported on first use (stdlib only)."""
+    global _SPEECH
+    if _SPEECH is None:
+        import speech_forms
+        _SPEECH = speech_forms
+    return _SPEECH
+
+
 def glossary_entries():
     entries = {}
     for ch in CHAPTER_GLOB:
@@ -6533,6 +6637,11 @@ def terms_json_doc(published, entries, demo_keys, source_keys=(),
                "pdf": f"{SITE_URL}/terms/{k}.pdf",
                "abstract": plain_tex(abs_tex, entries),
                "description": plain_tex(body_tex, entries),
+               # the same two fields with the mathematics spoken, for a
+               # machine reader: the transliteration above loses structure
+               # ("x(r)"), and this is what the read-aloud layer says
+               "spoken": {"abstract": spoken_tex(abs_tex, entries),
+                          "description": spoken_tex(body_tex, entries)},
                "synonyms": [s.strip() for s in syn.split(",") if s.strip()],
                "see_also": re.findall(r"\\[Gg]ls(?:pl)?\{([\w-]+)\}", see)}
         refs = reference_records(abs_cited + body_cited)
