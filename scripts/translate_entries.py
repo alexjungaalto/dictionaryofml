@@ -1440,6 +1440,10 @@ _GLUE_PREFIXES = {
 # -ion only in its German shapes: "Attention" is the English word kept as the
 # term and "Attentionswerte" is not German; not -tum either ("Momentum")
 _FUGEN_S = re.compile(r"(?:ung|heit|keit|schaft|ation|ession|ision|ension|ktion|ption|ution|tät)$")
+# single-word names that take the linking -s without one of those suffixes:
+# "Gradientenabstieg-Schritt" and "Training-Verfahren" (matrix, issue #54,
+# finding 8) are "Gradientenabstiegsschritt" and "Trainingsverfahren"
+_FUGEN_S_WORDS = {"Gradientenabstieg", "Training", "Abstieg", "Aufstieg", "Betrieb", "Verlust"}
 
 
 def _glue_compounds(translated, table, lang):
@@ -1482,7 +1486,7 @@ def _glue_compounds(translated, table, lang):
         if not row or not single(row):
             return m.group(0)
         head = ltext if ltext is not None else row.get(f"name_{lang}")
-        if not head or not _FUGEN_S.search(head):
+        if not head or not (_FUGEN_S.search(head) or head in _FUGEN_S_WORDS):
             return m.group(0)
         if cmd and cmd[0] == "G":
             head = head[:1].upper() + head[1:]
@@ -1792,6 +1796,72 @@ def _reset_acronym_links(translated, table, lang):
     return re.sub(r"\\glslink\{([\w-]+)\}\{([^{}]*)\}", fix, translated)
 
 
+def _drop_echoed_adjective(translated, table, lang):
+    """An adjective the model writes once more before a term whose German
+    name already carries it: "die partiellen \\glspl{partialderivative}" for
+    "the \\glspl{partialderivative}" rendered "die partiellen partiellen
+    Ableitungen" (matrix, issue #54, finding 7). The same echo on a whole
+    term, "EM-Algorithmus (als Algorithmus)", is what _fold_echo folds; here
+    the outer adjective is dropped when its stem equals the stem of the
+    first word of the link's text or of the table's name. Stems of fewer
+    than four letters never match, so an article is never taken for an
+    echo."""
+    def stem(w):
+        return re.sub(r"(?:e|en|em|er|es|n|s)$", "", w.lower())
+    def fix(m):
+        adj, call = m.group(1), m.group(3)
+        key = re.search(r"\{([\w-]+)\}", call).group(1)
+        text = re.match(r"\\glslink\{[\w-]+\}\{([^{}]*)\}", call)
+        name = text.group(1) if text else (table.get(key) or {}).get(f"name_{lang}", "")
+        first = name.split()[0] if name else ""
+        if first and len(stem(adj)) >= 4 and stem(first) == stem(adj):
+            return call
+        return m.group(0)
+    return re.sub(r"(?<![\w\\{}-])([A-Za-zÄÖÜäöüß]+)(\s+)"
+                  r"((?:\\[Gg]ls(?:pl)?\{[\w-]+\}|\\glslink\{[\w-]+\}\{[^{}]*\}))",
+                  fix, translated)
+
+
+def _fix_display_period(translated):
+    """A display that the English closes with \\text{.} and that the German
+    sentence continues after, with its verb: "$$h(x) = w^T x + b \\text{.}$$
+    schreiben. Die Abbildung ..." (linclass, issue #52, finding 4). When the
+    prose after the display starts with a lowercase letter, the sentence is
+    not over and the period inside the display is dropped; the structural
+    guard blanks the argument of \\text{}, so the signature is unchanged."""
+    return re.sub(r"\\text\{\.\}(\s*(?:\\\]|\$\$|\\end\{(?:equation|align|gather|multline)\*?\}))"
+                  r"(\s*)(?=[a-zäöüß])", r"\\text{}\1\2", translated)
+
+
+def _fix_ellipsis_compound(translated):
+    """The English ellipsis "X and Y of Z" that the model renders as a German
+    hyphen ellipsis across a genitive: "Anwendungen des maschinellen Lernens
+    und -Methoden" (loss, issue #54, finding 2) is "Anwendungen und Methoden
+    des maschinellen Lernens"."""
+    return re.sub(r"\b(\w+) (des|der) (\\glslink\{[\w-]+\}\{[^{}]*\}|\\gls\{[\w-]+\}) und -([A-ZÄÖÜ]\w*)",
+                  r"\1 und \4 \2 \3", translated)
+
+
+def _fix_minimum_adjective(translated, table, lang):
+    """The noun "Minimum" where the adjective is meant: "Vorhersagen mit
+    Minimum Verlust" (loss, issue #54, finding 1) is "mit minimalem Verlust".
+    After a dative preposition the ending is -em, -er for a feminine term of
+    the table; after an accusative preposition -en, -e, -es by gender."""
+    dat = ("mit", "bei", "von", "zu", "aus", "nach")
+    def fix(m):
+        prep, noun = m.group(1), m.group(2)
+        key = re.search(r"\{([\w-]+)\}", noun) if noun.startswith("\\") else None
+        g = (table.get(key.group(1)) or {}).get("gender", "") if key else ""
+        if prep in dat:
+            end = "er" if g == "f" else "em"
+        else:
+            end = "e" if g == "f" else ("es" if g == "n" else "en")
+        return f"{prep} minimal{end} {noun}"
+    return re.sub(r"\b(mit|bei|von|zu|aus|nach|für|ohne|um) Minimum "
+                  r"(\\[Gg]ls(?:pl)?\{[\w-]+\}|\\glslink\{[\w-]+\}\{[^{}]*\}|[A-ZÄÖÜ][a-zäöüß]+)",
+                  fix, translated)
+
+
 def _repair_all(text, table, lang, english=""):
     """Every deterministic repair, in the order the translation path applies
     them. One definition, so --rerepair cannot drift from a fresh pass.
@@ -1800,6 +1870,7 @@ def _repair_all(text, table, lang, english=""):
     text = _fix_bogus_gls(text)
     text = _restore_plural(text, english, table, lang)
     text = _reset_renamed_links(text, table, lang)
+    text = _drop_echoed_adjective(text, table, lang)
     text = _fix_article_gender(text, table, lang)
     text = _fix_relative_pronoun(text, table, lang)
     text = _fix_compounds(text, table, lang)
@@ -1818,6 +1889,9 @@ def _repair_all(text, table, lang, english=""):
     text = _reset_acronym_links(text, table, lang)
     text = _fix_calques(text)
     text = _fix_spellings(text)
+    text = _fix_ellipsis_compound(text)
+    text = _fix_minimum_adjective(text, table, lang)
+    text = _fix_display_period(text)
     text = _fix_ordinals(text, english)
     return text
 
@@ -3023,7 +3097,46 @@ def reader_pass(key, english, german, table, lang, base_url, api_key, model):
                     continue
                 prose = trial
                 print(f"    reader/{kind}: '{q}' -> '{r}'")
+        # The captions are read too, each against its English caption: an
+        # addition inside a caption ("im Vergleich zu seinem Merkmalsvektor",
+        # logreg, issue #54, finding 10) is invisible to the structural guard
+        # and was invisible to the reader while the figures were placeholders.
+        en_blocks = _protect(english.get(f, ""))[1]
         for b, blk in enumerate(blocks):
+            span = _caption_span(blk)
+            en_span = _caption_span(en_blocks[b]) if b < len(en_blocks) else None
+            if span and en_span:
+                cap, en_cap = blk[span[0]:span[1]], en_blocks[b][en_span[0]:en_span[1]]
+                user = (f"Entry key: {key}. Field: {f}, figure caption {b + 1}.\n{glossary}\n"
+                        f"=== GERMAN (review this) ===\n{cap}\n\n"
+                        f"=== ENGLISH (the source) ===\n{en_cap}\n")
+                v = llm_call(base_url, api_key, model, READER_SYSTEM, user, "german_reader",
+                             READER_SCHEMA, tag=f"reader:{lang}:{key}:caption{b + 1}")
+                if v and isinstance(v.get("findings"), list):
+                    for fd in v["findings"]:
+                        q = fd.get("quote", "").replace("\\\\", "\\")
+                        r = fd.get("replacement", "").replace("\\\\", "\\")
+                        kind = fd.get("kind", "")
+                        if not q.strip() or q == r:
+                            continue
+                        pat = r"\s+".join(re.escape(w) for w in q.split())
+                        hits = list(re.finditer(pat, cap))
+                        if kind not in READER_APPLIES or len(hits) != 1 \
+                                or not _small_edit(q, r, table, lang) or _noop_link(q, r, table, lang):
+                            findings.append(f"reader/{kind} (caption {b + 1}): '{q}' -> '{r}' ({fd.get('note', '')})")
+                            continue
+                        m = hits[0]
+                        trial = cap[:m.start()] + r + cap[m.end():]
+                        if signature(trial) != signature(cap):
+                            findings.append(f"reader/{kind} not applied (structure, caption {b + 1}): '{q}' -> '{r}'")
+                            continue
+                        if (_repair_all(trial, table, lang) != trial
+                                and _repair_all(cap, table, lang) == cap):
+                            findings.append(f"reader/{kind} not applied (table contradicts it, caption {b + 1}): '{q}' -> '{r}'")
+                            continue
+                        cap = trial
+                        print(f"    reader/{kind} (caption {b + 1}): '{q}' -> '{r}'")
+                blk = blk[:span[0]] + cap + blk[span[1]:]
             prose = prose.replace(PLACEHOLDER % b, blk, 1)
         # the deterministic repairs have the last word: a reader edit that
         # contradicts the table ("aus diesen \\glspl{datapoint}", sobolevspace,
@@ -3049,7 +3162,9 @@ PIPELINE = [
      "Die Begriffstabelle assets/terms_<lang>.csv liefert jeden deutschen Namen mit Genus, "
      "Plural, Genitiv und Dativ Plural; aus ihr werden die Namensfelder des Eintrags gebaut, "
      "das Modell übersetzt nur die Zusammenfassung und die Definition. Ein Name, der seine "
-     "eigene Abkürzung ist (DBSCAN), wird beim ersten Vorkommen nicht in Klammern wiederholt."),
+     "eigene Abkürzung ist (DBSCAN), wird beim ersten Vorkommen nicht in Klammern wiederholt. "
+     "Ein Begriff, dessen englischer Name nach Entscheidung des Autors bleibt (Huber Loss, Soft "
+     "Label), trägt in der Tabelle den Status „english“, und der Kasten zur Benennung sagt es."),
     ("protect", [],
      "Abbildungen, Algorithmus-Boxen und Tabellen werden durch Platzhalter ersetzt; nur ihre "
      "Bildunterschriften gehen in den Auftrag, die Blöcke kommen unverändert zurück."),
@@ -3158,7 +3273,9 @@ PIPELINE = [
      "Sieben Komposita auf einem einwortigen Begriff werden ein deutsches Wort: ein deutscher "
      "Vorsatz aus einer festen Liste („Einheits-\\gls{matrix}“ zu „Einheitsmatrix“; „Gram-Matrix“ "
      "behält den Bindestrich), ein Kopfnomen nach -ung, -heit, -keit, -schaft, -ion oder -tät "
-     "mit Fugen-s („Bildsegmentierungsmethode“), eine als Attribut gebrauchte Eigenschaft "
+     "oder nach einem der Wörter Gradientenabstieg und Training mit Fugen-s "
+     "(„Bildsegmentierungsmethode“, „Gradientenabstiegsschritt“, „Trainingsverfahren“), "
+     "eine als Attribut gebrauchte Eigenschaft "
      "(„\\gls{Lipschitz}-stetig“ zu „Lipschitz-stetig“ statt „Lipschitz-Stetigkeit-stetig“), "
      "ein Bindestrich-Kompositum, dessen erstes Glied gebeugt ist („Labels-Werts“ zu "
      "„Label-Werts“, „Clusters-Index“ zu „Cluster-Index“, „Labels-Vektors“ zu „Label-Vektors“, "
@@ -3190,6 +3307,23 @@ PIPELINE = [
      "der Duden ohne („Gaußsche“, mit jeder Endung); und „anhand der“ nach einem Komma vor einem "
      "Artikel ist ein Relativanschluss im Genitiv („die Metrik, anhand derer die Segmentierung "
      "bewertet wird“), während „anhand der Kurve“ eine Präpositionalphrase ist und bleibt."),
+    ("repair:echo-adjective", ["_drop_echoed_adjective"],
+     "Ein Adjektiv, das der Name des Begriffs schon trägt und das das Modell davor noch einmal "
+     "schreibt („die partiellen partiellen Ableitungen“ für „the partial derivatives“), fällt "
+     "weg, sobald sein Stamm mit dem ersten Wort des Namens übereinstimmt."),
+    ("repair:display-period", ["_fix_display_period"],
+     "Schließt eine abgesetzte Formel im Englischen den Satz mit \\text{.} und setzt das Deutsche "
+     "den Satz danach mit seinem Verb fort („... + b \\text{.} schreiben.“), wird der Punkt in der "
+     "Formel getilgt; die Strukturprüfung blendet das Argument von \\text{} aus, die Signatur "
+     "bleibt gleich."),
+    ("repair:ellipsis", ["_fix_ellipsis_compound"],
+     "Die englische Ellipse „X and Y of Z“, die das Modell als Bindestrich-Ellipse über einen "
+     "Genitiv setzt („Anwendungen des maschinellen Lernens und -Methoden“), wird aufgelöst zu "
+     "„Anwendungen und Methoden des maschinellen Lernens“."),
+    ("repair:minimum", ["_fix_minimum_adjective"],
+     "Das Substantiv „Minimum“ vor einem Nomen, wo das Adjektiv gemeint ist („Vorhersagen mit "
+     "Minimum Verlust“), wird „mit minimalem Verlust“, mit der Endung nach Präposition und dem "
+     "Genus der Tabelle."),
     ("repair:ordinals", ["_fix_ordinals"],
      "Der Ordnungspunkt, den das Modell fallen lässt, kommt aus dem Englischen zurück: „every "
      "$18$th day“ und „$20$ January“ werden „jeden $18$. Tag“ und „$20$. Januar“, und nur Zahlen, "
@@ -3212,7 +3346,14 @@ PIPELINE = [
      "Die Leseprüfung: ein Modell liest die deutsche Prosa neben der englischen und meldet "
      "genaue Textstellen mit Korrektur; übernommen wird nur, was einmal vorkommt, allein Artikel "
      "und Endungen ändert, die Struktur unverändert lässt und was die Reparaturen aus der "
-     "Tabelle nicht sofort rückgängig machen würden."),
+     "Tabelle nicht sofort rückgängig machen würden. Jede Bildunterschrift wird gesondert "
+     "neben ihrer englischen gelesen, da ein Zusatz in einer Bildunterschrift („im Vergleich zu "
+     "seinem Merkmalsvektor“, wo das Englische nur „as a function of the hypothesis value“ sagt) "
+     "weder der Strukturprüfung noch der Prosalesung auffällt."),
+    ("rebuild", ["--rebuild-model"],
+     "Ein Lauf über alle Einträge, deren Datei im Kopf ein anderes Modell nennt als das "
+     "aktuelle, übersetzt sie neu: die mit den abgelösten Modellen gebauten Seiten trugen die "
+     "meisten Grammatikbefunde der täglichen Durchsicht."),
     ("cache", ["--key", "--all", "--everything", "--stale", "--force", "--recheck", "--compile",
                "--recompile"],
      "Die angenommene Übersetzung liegt als translations/<lang>/<key>.tex mit dem Hash der "
@@ -3495,7 +3636,7 @@ def benennung_tex(row):
     name, status, lines = benennung_lines(row)
     if not name:
         return ""
-    head = f"Deutsche Benennung: „{_tex_escape(name)}“" + (" — Vorschlag, vom Autor noch nicht bestätigt" if status == "draft" else "") + "."
+    head = f"Deutsche Benennung: „{_tex_escape(name)}“" + (" — englischer Name beibehalten, Entscheidung des Autors" if status == "english" else "") + (" — Vorschlag, vom Autor noch nicht bestätigt" if status == "draft" else "") + "."
     if lines:
         body = " Quellen der Wahl:\n\\begin{itemize}\n" + "\n".join(f"  \\item {_tex_escape(x)}" for x in lines) + "\n\\end{itemize}"
     else:
@@ -3597,6 +3738,10 @@ def main():
                          "to endings, articles, compounds and left-over English; a number "
                          "or omission finding is reported, not applied")
     ap.add_argument("--reader-model", default=os.environ.get("TRANSLATE_READER_MODEL", "gemini-2.5-flash"))
+    ap.add_argument("--rebuild-model", action="store_true",
+                    help="retranslate every cached entry whose header names another "
+                         "model than --model (the pages built with the superseded "
+                         "models carried most of the grammar findings, issue #54)")
     ap.add_argument("--rerepair", action="store_true",
                     help="re-apply the deterministic repairs (article gender, "
                          "compounds, cases, adjective endings) to every cached "
@@ -3634,7 +3779,8 @@ def main():
 
     pub = published_keys()
     scope = sorted(table) if (args.everything or not pub) else sorted(k for k in table if k in pub)
-    keys = args.key or (scope if (args.all or args.check or args.stale or args.rerepair)
+    keys = args.key or (scope if (args.all or args.check or args.stale or args.rerepair
+                                  or args.rebuild_model)
                         else [])
     if not keys:
         ap.error("name --key <k>, or --all / --check / --stale")
@@ -3644,6 +3790,23 @@ def main():
         print(f"{k}: in the term table, but no such glossary entry "
               f"(renamed?)", file=sys.stderr)
     keys = [k for k in keys if k in entries]
+
+    if args.rebuild_model:
+        sel = []
+        for key in keys:
+            p = cache_path(lang, key)
+            if not os.path.exists(p):
+                continue
+            m = re.search(r"^%% model:\s*(.+)$", open(p, encoding="utf-8").read(), re.M)
+            if m and m.group(1).strip() != args.model:
+                sel.append((key, m.group(1).strip()))
+        for key, mdl in sel:
+            print(f"{key}: built with {mdl}")
+        print(f"\n{len(sel)} cached translation(s) built with another model than {args.model}")
+        keys = [k for k, _ in sel]
+        args.force = True
+        if not keys:
+            return 0
 
     if args.stale:
         n = 0

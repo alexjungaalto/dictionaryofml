@@ -4696,6 +4696,7 @@ def benennung_html(key, table_row):
     if not name:
         return ""
     head = (f'<p class="benennung"><strong>Benennung:</strong> „{html.escape(name)}“'
+            + (' — englischer Name beibehalten, Entscheidung des Autors' if status == "english" else "")
             + (' — Vorschlag, vom Autor noch nicht bestätigt' if status == "draft" else "") + ".")
     if lines:
         items = "".join(f"<li>{html.escape(x)}</li>" for x in lines)
