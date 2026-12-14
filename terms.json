@@ -1015,7 +1015,7 @@
    "notebook": "https://dictionaryofml.org/terms/LapMat.ipynb",
    "sha256": {
     "LapMat.ipynb": "072ab3234113b4416d0cdf301fe9af7aa03a926eaad7dfaa04e13b1331874abb",
-    "LapMat.md": "80782f4795da1af665ed21356c3d7215c4337f92789b72df7e1711b834765c13",
+    "LapMat.md": "98c7e25bac488f61d90a7bff352a0864d140277c69034c0162a93b4f2e5e6b4c",
     "LapMat.py": "9b3c438c3896f9c9a2f3a36ed5175e67e1947fde90c4c90b8b1430e059c0436d",
     "LapMat.tex": "c7d294864e361d917e98aa0d5106d526ab79c1c61ab3f9ea9b6ab298a8febf36"
    }
@@ -1083,7 +1083,7 @@
    "notebook": "https://dictionaryofml.org/terms/accuracy.ipynb",
    "sha256": {
     "accuracy.ipynb": "29abf70894804b69355fe2ce15e05db71755e48a34fef1d3f9d841f73c66c36c",
-    "accuracy.md": "f369c3e848c7568f72778a04dd5570a1e14d87b485b59124f5ca66098f78e00e",
+    "accuracy.md": "067898daee8966d316eee870e053646410c418c4ab6cb4037e0048cb4262916d",
     "accuracy.py": "eaafb209196c1a42a434bc36642c7beba5332b38e5dd7ff0a05bd05c1d4e84e8",
     "accuracy.tex": "558dd199109485e419347b8a1d1c7432f8d18d0eb0479c8573d22ca3dd635c95"
    }
@@ -1196,7 +1196,7 @@
    "notebook": "https://dictionaryofml.org/terms/ann.ipynb",
    "sha256": {
     "ann.ipynb": "b0bd0e3835e203f1ab10eae1ff58389412e7d98db2336f1d1c055e08493d73c0",
-    "ann.md": "710206c8de70bcf45aee955a6a59b0b3db35b862b0ca28e2a80ac8f4140d1d04",
+    "ann.md": "3a7889a49667799a855d1c93f8e9745edc9adbaacef01a57e7a582c821a1b807",
     "ann.py": "3d56ea5dc1ab1bcaaa56ca96f90016e659886e3bb751c702fc4840146dec9f33",
     "ann.tex": "dc7232445bfa152c090b5f7e4d5e3b07b8809bcdb9dd873772f6b6d4c61bd0e3"
    }
@@ -1490,7 +1490,7 @@
    "notebook": "https://dictionaryofml.org/terms/autoencoder.ipynb",
    "sha256": {
     "autoencoder.ipynb": "7b4fe668ffb60da707c51ccb7a231ec12f0b4ede31a9b0dc4523abb911316f68",
-    "autoencoder.md": "c3618d91276cfec8a3a0509a5d11ff5cbb2095fc8045449c6d9c22ed004d51fe",
+    "autoencoder.md": "89fb09c4847d77c9a877f58404b37f62039baac0ad4274133267d9c3f47176f0",
     "autoencoder.py": "42fb4a103c3781c3852e2046b8607edd357434473e7534ab9e2561d61f18dd95",
     "autoencoder.tex": "f7fa5a98c807e06a929190e9b96521d7747abb6ccfaf6cb561020ed83d6aef5f"
    }
@@ -1567,7 +1567,7 @@
    "notebook": "https://dictionaryofml.org/terms/backpropagation.ipynb",
    "sha256": {
     "backpropagation.ipynb": "f606543b37279c5a043de17402a70574a9253f51d670c32c66dae06826add000",
-    "backpropagation.md": "b76e9ceac62af282d740675fe6425527aed04a2f95285ee2bf4dc0a33c44448f",
+    "backpropagation.md": "a32694392e71be038a1d8698c7a6318948f5a7250d3d44bdeeed86a6ff22ceed",
     "backpropagation.py": "bc084d49dfab63f3b4dfd9310ba716dc52348a56da1cbfe600f438f2eacaacd3",
     "backpropagation.tex": "6f2f538667fedbbec65d856e65d1eb8bc3310873b3f488c7e30c779b729dcc4d"
    }
@@ -1648,7 +1648,7 @@
    "notebook": "https://dictionaryofml.org/terms/bagging.ipynb",
    "sha256": {
     "bagging.ipynb": "3b2068c6bdf682898ee300c4a3b72401f9940e95fbd7b8cb9f1cbd2f6dedd76e",
-    "bagging.md": "1f39f64875bfd592ae561bf2884f8dcbb30464e1cd8d020f6b16e87fcc39ed50",
+    "bagging.md": "a8b34649122fdf30c065f43ae20ed1d425733b83a800a95310fc201aa96e63e0",
     "bagging.py": "11c49c6aab3bc99635b7102689443bbd1453caabcf20d132008873dd432cf369",
     "bagging.tex": "5dea89042205522e88c12099aed6603fbe980f58bbf38eb32392c3ed327853f6"
    }
@@ -1712,7 +1712,7 @@
    "notebook": "https://dictionaryofml.org/terms/baselearner.ipynb",
    "sha256": {
     "baselearner.ipynb": "a60cad72e0ec91e6d6d2cd04029f65038a0504a147f2505eb0d31dee92841199",
-    "baselearner.md": "e5a10cfaa7e2a6fc4be7ca845c130516dd33df3cf2f380deaf919c31774512a4",
+    "baselearner.md": "0acced8f4eb4dc551b679bcf68f7c2b07c6c33055d46233d9fa711e23a75f409",
     "baselearner.py": "7f497457bfc92be6035b5ec172140c565fb85e02edc887246a0a5f780d3c322c",
     "baselearner.tex": "f27ec6d79a25405874d8df08b09596e3eaa6e300e4ffef54792b8abe5888ad3f"
    }
@@ -1852,7 +1852,7 @@
    "notebook": "https://dictionaryofml.org/terms/baseline.ipynb",
    "sha256": {
     "baseline.ipynb": "69ed144d8e1b555c7f3b9694be13bd2ee393ed0a985d3e01b0b90779271108f0",
-    "baseline.md": "1a6ae9612757b9b8503a1fadcfb189cf0a9f65c19dd792498ead8788fe972cde",
+    "baseline.md": "0957bc4a46aa88eb88d001ba7c8210eb8dc9ceadbcd63e586cd7679197f182cd",
     "baseline.py": "2f35f77f62bec8a7def59454972f929b75e2900cf5f062d7341798a3f9f8e914",
     "baseline.tex": "6cd8b2c3184f541f55d96f82e5a45e4ffc0733911186ac980cee1f1fea7c6113"
    }
@@ -1936,7 +1936,7 @@
    "notebook": "https://dictionaryofml.org/terms/binclass.ipynb",
    "sha256": {
     "binclass.ipynb": "e28bd2d558961478d5da1026e91dccb4a73ae88b9d73565cc82be9fe0a5174e2",
-    "binclass.md": "1c8ad5044f196d6af88f8a59d0f6c5bcc5cbb6dd3815d93ee892ed90c079c06e",
+    "binclass.md": "e56d53fae80ad7e344713a3e0add7cd26deca87a8ec71e5738e2b57a8ef3f286",
     "binclass.py": "130b12f00bff758dcb684eab0811bc54a6e604884a0f4bcf1d079a8218f674d7",
     "binclass.tex": "aed0cf6437c349474ac507daecf0d618e1da27afe915e728287655d391c66644"
    }
@@ -2013,7 +2013,7 @@
    "notebook": "https://dictionaryofml.org/terms/boosting.ipynb",
    "sha256": {
     "boosting.ipynb": "d431e6fc96b787d5dbf72680a4307b23d9a9b2822be121d153caf6b7b8a18d79",
-    "boosting.md": "0677b8742a25cc0045fd033c79d14244b64975dd8ca29413255cbf7d5b97c27d",
+    "boosting.md": "510943fcf3c28d530b057adc994c53f9541160151295c2ace1bbcdcb152fc883",
     "boosting.py": "3aa523e07cc688423a1d250ac28df01495d41a997ad13c3889e88db63d671dba",
     "boosting.tex": "1e6f8e0758d59ae4e955cb2a1f813bb2c192935b5c529810e4f824ebc44aebb5"
    }
@@ -2102,7 +2102,7 @@
    "notebook": "https://dictionaryofml.org/terms/bootstrap.ipynb",
    "sha256": {
     "bootstrap.ipynb": "868ea63b8eee61e7d643a3628f133eb1090a9c66be88cfa0c550839759dc4574",
-    "bootstrap.md": "f35e100fd2c15c5bc0dccfecec1e48e80a40adf4064adf053eeaa4cc21afbbf4",
+    "bootstrap.md": "c5edb6870767d7999a4d0d04ce803184f482b61e2989d7060d80187ba971355b",
     "bootstrap.py": "9c6e75766e302159b3d0f06bca4b4e98edfc204c8316be105c5f4510e8f8c601",
     "bootstrap.tex": "b3e778381fed2a9deeb6d5fa9537d23d0ced4acd2a27082a03cb1fa37ad64ce4"
    }
@@ -2180,7 +2180,7 @@
    "notebook": "https://dictionaryofml.org/terms/cav.ipynb",
    "sha256": {
     "cav.ipynb": "88202d665c86ee1132ba86c6a54dda4d645454bc2b74c34a74cc60e580d6ef9d",
-    "cav.md": "f7040e3960035676440481435bd6a26f78319409e4bd7b07fd316da82b1edb92",
+    "cav.md": "5e5f49731aa14300cbd50bca7a2de7ff8e5c8bc39f8c56063e92ab6720ffb4e4",
     "cav.py": "af8a5d194573b9993d4bf77afed9fb65721aaf8dc026783c9904741211356cfa",
     "cav.tex": "c318c7efc8f80f9c8155780fda2bcdc13d544f854a8a3878a2dac5f4258ed6be"
    }
@@ -2292,7 +2292,7 @@
    "notebook": "https://dictionaryofml.org/terms/classification.ipynb",
    "sha256": {
     "classification.ipynb": "3121ba1b492960ef599cc8f370bc80979de9460c37d81c5e45aeb90e87983e9f",
-    "classification.md": "23e8f16222e7c922b7a127d1e58f375945195aec444762011b849c5ed0b9bc58",
+    "classification.md": "9f1ade62547c9d6f05f6938bb09876d96f30027361917bc8878cf01b994a1340",
     "classification.py": "6229ebcc5dae05d7b706d81ae1ac4360daf9ccdfea78046b85b4f12575ac7d78",
     "classification.tex": "d8a3c3d2dacb9645720466e138b54ea9a3f1977a086d777382c59dd4cfb2d214"
    }
@@ -2397,7 +2397,7 @@
    "notebook": "https://dictionaryofml.org/terms/cluster.ipynb",
    "sha256": {
     "cluster.ipynb": "039d628a34297c7d2472b1e71eee802e8bfe33dcb9cb825c1f220b2711868dc2",
-    "cluster.md": "3a620451756674ab833e77915bf67c8b72fbe3a2b516ac376c443310167f3c46",
+    "cluster.md": "45085b43f1b7e1f4418677a21dd653b7242e95560063181fcb9166c89232213c",
     "cluster.py": "623d17b44d6164242033dc188bcf4c0539a83795a23b7e61651e70fdc0413404",
     "cluster.tex": "d1d0ace2239c88bf5b354ac65a6522a3e924ab469cc6c20b6039ef1409c486a9"
    }
@@ -2547,7 +2547,7 @@
    "notebook": "https://dictionaryofml.org/terms/clustercentroid.ipynb",
    "sha256": {
     "clustercentroid.ipynb": "6680cb8757990d1e3ab65d616372ae8044b294473f07547851401844680dbe02",
-    "clustercentroid.md": "82f4b363ea9683ac6f325cc9d43419029152af77476803c0bf2f07fce5e0fadf",
+    "clustercentroid.md": "2fb40d7b467b42c8be2dc37f6a271e144bfee1a8635be9bf8ddaa7fa4515abfe",
     "clustercentroid.py": "3fb7788396d6d2965b0c99597664f91c796286c2844862f18969879ea14ca403",
     "clustercentroid.tex": "b6958cf7c5ce99dbe841430c2074f6b4817b115f2fec3913e2ab232a7eeb11fd"
    }
@@ -2802,7 +2802,7 @@
    "notebook": "https://dictionaryofml.org/terms/clustering.ipynb",
    "sha256": {
     "clustering.ipynb": "425b11a177c21db7a044108f862695592a819220d691a1f988a7d9b98b0bba8c",
-    "clustering.md": "6858f74a24b76637ba922061b1fc14eb8081298507647b2e32242956d9b6b64c",
+    "clustering.md": "b59e4ca8533f49de77b6bec0f5d0fd9656e1a56617e8b01f94c81beda2822d58",
     "clustering.py": "0aaaca56723b5964958fb24807c53ed6464005f5fcad32442da6e230930a83d0",
     "clustering.tex": "1d86531bc02f48b3422882a1c43bc51801c351117bbf5aefb2fd39eed2b40140"
    }
@@ -2917,7 +2917,7 @@
    "notebook": "https://dictionaryofml.org/terms/clusteringerror.ipynb",
    "sha256": {
     "clusteringerror.ipynb": "c5e31409352b98dd602620d5efb062ad0732fc584db5813dd6c8a61e4237bc13",
-    "clusteringerror.md": "a92279feb2ee07f4b459e3a3ec4ca05102852b9e055be177c3de0e49f26d3036",
+    "clusteringerror.md": "24eb4184101341934a89651276ce67663cb038e820e86a1700520945158f6fe3",
     "clusteringerror.py": "07e983b326e8751079e4d9c67dfaf40b70f985a516b7b03fb9a04132e809f096",
     "clusteringerror.tex": "d20cc566f3427c250e4e08eca88326252a754cfcaf45ee3a5ea27d245125faed"
    }
@@ -2969,7 +2969,7 @@
    "notebook": "https://dictionaryofml.org/terms/cm.ipynb",
    "sha256": {
     "cm.ipynb": "7cc740027c8077ad72cdfb5967bda7f837551fd097c60bafde40e79be63e06eb",
-    "cm.md": "9c0959536d314d7a3647371ec5c94c1bf4ed13ce483fc8c86e87845d86ab6c7b",
+    "cm.md": "71eaa2f8b1d6c47d1a64e6954abc27a5d86323d9d5ac49acc66320509068fd40",
     "cm.py": "c6e2abca26f4268bad7cc4c0d442461149f0959e6d8d18260e99c24f70948872",
     "cm.tex": "8899a4d67d32d0ba1a26749f24bd4f236087147b52ec41026d67293bc1054728"
    }
@@ -3135,7 +3135,7 @@
    "notebook": "https://dictionaryofml.org/terms/correlation.ipynb",
    "sha256": {
     "correlation.ipynb": "79e83b7ca00df929db0a69dcd63f02a90980f3af121da16938af3baba16a03de",
-    "correlation.md": "fbf02a09bd6024749a0b45809911ff48fadc974af4fc8fbfdccf7b0bf9341956",
+    "correlation.md": "e4151eec363dbcd8009fe1bd43da118b53eb6ad2a3d363124d3f1553739f6405",
     "correlation.py": "d93df14f173556a00ba26bfa3673c2af788f20632ff121d93d3c0e2e8f16825b",
     "correlation.tex": "84f324de226df6034f9e4b762cf89abd80204997af9287ef9f4edeadbefb262a"
    }
@@ -3247,7 +3247,7 @@
    "notebook": "https://dictionaryofml.org/terms/covmtx.ipynb",
    "sha256": {
     "covmtx.ipynb": "394034a6b576e76654d00d0f771d1d3e2a2fae0afe0e6675837cd479958e091b",
-    "covmtx.md": "0692b16d092afdf98a4a81a1f8540538fc5a7257cb3f1ba6522ceb0481ca4726",
+    "covmtx.md": "b802facc6a7fe7785387ac49af5c7036861286e6ee89a50a35801c46028a8896",
     "covmtx.py": "48cb7915f15d089222f784390a60b8d2ea5d0435041f67c8df69998d094f88ce",
     "covmtx.tex": "5a1efda1921825489758a83da67b773062520ec39bb54c01ff11e4be8a059968"
    }
@@ -3405,7 +3405,7 @@
    "notebook": "https://dictionaryofml.org/terms/dataaug.ipynb",
    "sha256": {
     "dataaug.ipynb": "13f5a48aa16105bf2a3f30f851d2e1460886b18e2869ac16457a3a099fe43b05",
-    "dataaug.md": "80668c7f16d712b5c12d08ab10cf62c3bed9c8bc69466470384dfa52029b6762",
+    "dataaug.md": "70eed7261dccb012ee1619a23c4418302b87a625c41c99fe1cc4478b641593ca",
     "dataaug.py": "5f26f397c9550d467587950a284368ad87c5eb71dc1b00264feaa96b6a3eafa2",
     "dataaug.tex": "b0f8c88b9659b85b578ae784699edddcbe70107d3c2e0ed892ffc7ec5e1c4eea"
    }
@@ -3503,7 +3503,7 @@
    "notebook": "https://dictionaryofml.org/terms/dataimputation.ipynb",
    "sha256": {
     "dataimputation.ipynb": "1711c5830a76a7676005fd54b23b58744ee9b11858fac7969ffbacca04592529",
-    "dataimputation.md": "012d5c53f31325fad5f393e843b116ac097f976183a9533d807da2c862c4b189",
+    "dataimputation.md": "bd1d104333f366622090bdcd1a630c1bb1aa6a502e477f7ec6037f100d39f419",
     "dataimputation.py": "47288fe10f00d8117cf18bfef2aee28c75c20eec130c58bef1785273dc195f56",
     "dataimputation.tex": "47b65627cf828c2a6c1ce6ccff4f3d9640dbd7a604a9c79d3d1f0ea3b499f23d"
    }
@@ -3561,7 +3561,7 @@
    "notebook": "https://dictionaryofml.org/terms/dataleakage.ipynb",
    "sha256": {
     "dataleakage.ipynb": "063937f0ae0e70d2d060523a569bb398fa87a928599ec05fbca6353d0f417ca2",
-    "dataleakage.md": "ce329d5421986ca2a6dac505c9efa70f9ac1095fbe7c3cc6609902bfe92fa38b",
+    "dataleakage.md": "44c109bb1a18ce144402bc7fcea5d84446c10d104e66ecba1407159c333d8989",
     "dataleakage.py": "6b59d87be67099e6e24144b44900d61d51de27140c058f7c0662bc73c83884c5",
     "dataleakage.tex": "5525be8d3b8c04a9e6383d93f101a129f49f2f8e7833fa09fb2c5c1efce22968"
    }
@@ -3840,7 +3840,7 @@
    "notebook": "https://dictionaryofml.org/terms/dbscan.ipynb",
    "sha256": {
     "dbscan.ipynb": "bcae1bb142cd83ff3ded7508ac05dabb23a2e15f4cd240b8db71cf9f2b18c86e",
-    "dbscan.md": "aeadff71bf0eccce9e50f3729fe820427a1c7c6f87bba05c155186bfeeec9adf",
+    "dbscan.md": "41283b823be59c092607602b16712059734b3f6e766e5e87b3e63fdee58846dd",
     "dbscan.py": "fd1e0312e277caa2d5000b98b0db502d9e03f5d12ea0889f17a6b5be90f0eb44",
     "dbscan.tex": "12ac23b0e90259498ca3066d9cdcbfea76f0b9711d56ddb1c06c056a7175e37d"
    }
@@ -3896,7 +3896,7 @@
    "notebook": "https://dictionaryofml.org/terms/decisionboundary.ipynb",
    "sha256": {
     "decisionboundary.ipynb": "b80cad61fb7de0fb0ec86c7210f3d659a98db573df0c9bfc87ac4d7fcf1e5ca7",
-    "decisionboundary.md": "8a39bd39e680114ec49ea1ea08e566cc0c1fe87bf6ba0ebf080bfe2b4215e558",
+    "decisionboundary.md": "5a71da4b931617dfc71c7f41b5e0e9067133e9d26c062099f45dc6c10a50915d",
     "decisionboundary.py": "4c4aab2c5774d1fe2718c326f458848b44892ae5fe5a3aeb879e929cae0c2703",
     "decisionboundary.tex": "3b6f54c25912910dae8dcfd309f7b4f07f25aea6e578c7a94cc000609d337565"
    }
@@ -3960,7 +3960,7 @@
    "notebook": "https://dictionaryofml.org/terms/decisionregion.ipynb",
    "sha256": {
     "decisionregion.ipynb": "e4e8941c8a56e54eda99487b713608b7c090858d67e599f5887e6364caa8ceb4",
-    "decisionregion.md": "d97379984478acd7907283a384e4136c54bf4aee937019eb095934b305cc0f4e",
+    "decisionregion.md": "b2e2e202c88fc765c39af82219a5896f6506a5917a2e009ee0dc6f9259386313",
     "decisionregion.py": "e41b18425d8e8873de368a20470cbd6f7830dffce0884a710771bf9efe493636",
     "decisionregion.tex": "13f34a5113618cb167bf2e7ef466b63f904824b99b80637e15b1665b7f8aefcc"
    }
@@ -4059,7 +4059,7 @@
    "notebook": "https://dictionaryofml.org/terms/decisiontree.ipynb",
    "sha256": {
     "decisiontree.ipynb": "0cc469c34e9a325e040465be9c9c683add05241df2ed72f74cc2773355c044a2",
-    "decisiontree.md": "ab4ad3fd9183f8f16617abbeb3d30b9178343da626ee5c3f5e1fcbce9e73936d",
+    "decisiontree.md": "86163030733733f846a8b8f4356f6046cb6e6ad2da5790dacfa3a9e234dcb678",
     "decisiontree.py": "4040697314811ec16e280656f0eceaecfab3e44cd7e1e5278ed54916bde3ae34",
     "decisiontree.tex": "117afef36e739b327312d32963b53dfe5595f62367784868ad19a5965b5f5828"
    }
@@ -4177,7 +4177,7 @@
    "notebook": "https://dictionaryofml.org/terms/decoder.ipynb",
    "sha256": {
     "decoder.ipynb": "0b9d4f1c1a519d84e35d3a4055d7eca8e9fee25e7743c01d33c97343a8b0a861",
-    "decoder.md": "6a3913f2cf728a77c767fb513a62156e9728b58ee057ca5192514a042b18ab63",
+    "decoder.md": "0aeeaa8344fad4ffcfae92c4cc71aa483d981bcc800f62d1469d2a22fd553ce4",
     "decoder.py": "31a5a909203fbbf4b24e6330afb9c8a629dce2d490a9a835ec844418c7cc96fd",
     "decoder.tex": "6fdf11f884c8d5c5bd181986735a4f95df4a265b2fd30b6d97ca6185a7107775"
    }
@@ -4265,7 +4265,7 @@
    "notebook": "https://dictionaryofml.org/terms/deepnet.ipynb",
    "sha256": {
     "deepnet.ipynb": "827fad5c91a6c0548ae4ebc1337da84a0b1b4b38f736109dcf31d6328913c4f3",
-    "deepnet.md": "a80803c5b6535dfb4d078d48e0caef4aff597a361445f79967fcabc1649de277",
+    "deepnet.md": "830d13ccef6ac2f5e6c1ef655c97e973f52f66f0baa0b5e06ffd99469178f7f2",
     "deepnet.py": "878856207055b5e7de5fefcee6c96cef97feac2007ebb51519372b021a6628da",
     "deepnet.tex": "9ffeeb0ead36b5a3f70a23557d6840f6305873d5807e5ec444efbf0a7b9946a6"
    }
@@ -4386,7 +4386,7 @@
    "notebook": "https://dictionaryofml.org/terms/dimred.ipynb",
    "sha256": {
     "dimred.ipynb": "2677c43ad0cbe90dccee91b717aa0957c7c095c41c1d999a4dab565c81eb8bae",
-    "dimred.md": "bb43c90ec798d8fca28773042c88af25f30201a406446b7ced1237598b8ec9a8",
+    "dimred.md": "02e643751c6af81f535b2a20eac260677632db1be2c021781add3ae68937b104",
     "dimred.py": "9c4887b9412fbb003d6134d64edc8d25bd47978e7401f8c9db1d45d05a62b704",
     "dimred.tex": "923caa3248e3d6fa6c02eb94d8303c1a7546d3b02d2068ccda6077a187c8cb7e"
    }
@@ -4463,7 +4463,7 @@
    "notebook": "https://dictionaryofml.org/terms/distshift.ipynb",
    "sha256": {
     "distshift.ipynb": "d50cec23f87ac5525dfa3956de10fbcada0edce97c6c1ae94c96a0d143a40e55",
-    "distshift.md": "92fde48689fa87524c63b6e51e101a010360c507ffe39caeaf596a773c6fda82",
+    "distshift.md": "e2634e200b9925ce7b9584c65c1552f3200774e7d2588f74426a4667a21b2f05",
     "distshift.py": "677d13dec86f76d96d70836d2f16ea1631b5815a9a393580413522e76dcc6b9f",
     "distshift.tex": "b07733a63f66885823987e646a0f796ca7a17fd253fd0edd6b62e93ccfa59649"
    }
@@ -4580,7 +4580,7 @@
    "notebook": "https://dictionaryofml.org/terms/dob.ipynb",
    "sha256": {
     "dob.ipynb": "767f7c4050751ca1116de90770594a1d9f32e80fbace7c4f0e7e859c4cf8ef91",
-    "dob.md": "3fb1d98f3f5d840071b21feabf5568bdf7a51a39e1eb3f6a1e6c2bd9304b8985",
+    "dob.md": "fb3a12a107fd649a5d7307fea6b439ecb619d488d3c119aeecaca9f601f25c67",
     "dob.py": "4993e84213bc01c60d1993f29073a25408c8b888f5bc0045c13b277a0f5412bb",
     "dob.tex": "f6505ba6e7fe2ebb73137e5ae97e9973408cf77783e5e26dfd8ffe5afed3dc4a"
    }
@@ -4719,7 +4719,7 @@
    "notebook": "https://dictionaryofml.org/terms/edgeweight.ipynb",
    "sha256": {
     "edgeweight.ipynb": "6b4395257a88490a7cd4a4bdfdcafac3e55c1b6d2125d262fc0dae9edea4d135",
-    "edgeweight.md": "bd58b4f91dfb700bdc8ab3dc63f713049e2cd3ffefa055bece4c25b6a244a348",
+    "edgeweight.md": "cacb41af13c812ab388ac4a88d8feeb9a5a934307b894b1fc04bc584972f0e32",
     "edgeweight.py": "91705354b777ede4d05fa6132e2077d7ec125f6a690f7eabdfacfad79e2dbee6",
     "edgeweight.tex": "c1232931cb04f72030823e32d285993a112dc938a4e0a83913693fb5f0d2edee"
    }
@@ -4802,7 +4802,7 @@
    "notebook": "https://dictionaryofml.org/terms/effdim.ipynb",
    "sha256": {
     "effdim.ipynb": "601819d368c5a8e6f3d038da5aa7818dce5f0112ea395b38fd8f6f64ed60647d",
-    "effdim.md": "24147c22a10653be3ed641818ddaf75babc9ce603aff324a51242398a12ad865",
+    "effdim.md": "319cfdde82537750b743671b2ca76a30296c71eae86cd1c403be80be571d0d40",
     "effdim.py": "ae1c5949fd250f40daf6596d3fdbc87283b2f3580779a846a1b1fa842c865332",
     "effdim.tex": "6037cacca26a56f50b035f9f8e16bbe05b88ebe7d2b3ae0393cc987a5d458f78"
    }
@@ -4909,7 +4909,7 @@
    "notebook": "https://dictionaryofml.org/terms/eigenvalue.ipynb",
    "sha256": {
     "eigenvalue.ipynb": "0dd537bd414aca0abaf851c76c2d14fb17b790bde1646cd7b2eb850ffc2bdb78",
-    "eigenvalue.md": "43dff353cb63d420f5976db789a77d740a893257bd4a5f18fe912643487393bb",
+    "eigenvalue.md": "4f55c64b48245dbf98a7fed4c7cbe79634c8c1d1525a69b5355679c3c390d0ab",
     "eigenvalue.py": "735d4a9953035f086373caa8c3451c89e58adb15f396828ee40dc31198e32fdd",
     "eigenvalue.tex": "2cef4e94f91a3154823b2b804c16ce3e76bc1c61504763c7fe3421ce3818de3f"
    }
@@ -4981,7 +4981,7 @@
    "notebook": "https://dictionaryofml.org/terms/eigenvector.ipynb",
    "sha256": {
     "eigenvector.ipynb": "d3ab346f08ea234a6fa94e1a40e28c9815ba97a766418057bfefeccb87182177",
-    "eigenvector.md": "d8bb1021a0c5774b2ce890b9a96629ea4e8636a74f600678c32a4ed66771eeaa",
+    "eigenvector.md": "c7261c53fdba8baf07180dc70decbd547fe5eceabd71a479663f11b32aefad19",
     "eigenvector.py": "46aeeebe5f423201492fcd4a0e74f57cc867af1d3e6f52964d5e19c2b5c5cb96",
     "eigenvector.tex": "dbe5014a5114a817b19c468ddf7f9a73b2d9b3e71970cc59128349d19faab24e"
    }
@@ -5087,7 +5087,7 @@
    "notebook": "https://dictionaryofml.org/terms/em.ipynb",
    "sha256": {
     "em.ipynb": "3c899f5adf6cd34f8bd252ed8865af06bad963d08ab781ab15f4683c4ec381a7",
-    "em.md": "52ee9d652d33b2d15a6c9fd46ed428f22b885e3588790e368250fa8cccbd6b2b",
+    "em.md": "77802363a84fc3ec5eaaee93550f9ae8a95aba05b485d86189c60142a0e6a449",
     "em.py": "b59790dc771301326a8bb64c2ce34be1540807aef3d6c2a9b82be587f1847095",
     "em.tex": "187843d205bc0eab96a1e751a48434c6b5d4b568a2f8aa7535e61f225dba128e"
    }
@@ -5187,7 +5187,7 @@
    "notebook": "https://dictionaryofml.org/terms/encoder.ipynb",
    "sha256": {
     "encoder.ipynb": "736602addfef78ab0dd6ca0c03345662c50ba970b97f529a668b27dc8516cd1c",
-    "encoder.md": "b252b8afa2dd077ae4060e1728af0c9f5f8c77f1ce356a82967cbb4ecfc5ceb6",
+    "encoder.md": "067156c1182d3b566b43531e80ef0ffe660cb2fd437a8741140f76ebec9db325",
     "encoder.py": "f24a484d50758855286c06c965ebea7926c6a594ec3c3dc0d4db7855597efae8",
     "encoder.tex": "88d1b577cb54e1abe70191f821a9831fe37b5c92772951e36dadd9495ca3753d"
    }
@@ -5254,7 +5254,7 @@
    "notebook": "https://dictionaryofml.org/terms/ensemble.ipynb",
    "sha256": {
     "ensemble.ipynb": "4283bbcf9e1f97758698910da442c4163240109536736df3ac70756310c0b5f6",
-    "ensemble.md": "120837605aab9bb65d9ae6a1da73fae29fa77cd0b625447a2e6dfec1a002bac0",
+    "ensemble.md": "bca38d75094c575741f2039c6777419fa7e248554ef00eb261c398938b8f2295",
     "ensemble.py": "a0eb4314d4cbb1100b121efe17a190b5c4a9fa689c1f435250d732a3e3d88340",
     "ensemble.tex": "fa5373bc2d86bc2ebc9c0fe2a9aed88053f2d591b81986d1cc883de955bb446c"
    }
@@ -5476,7 +5476,7 @@
    "notebook": "https://dictionaryofml.org/terms/evd.ipynb",
    "sha256": {
     "evd.ipynb": "15c1c3e6d1e9a1545321fcf58f2263172e1971ae4519f70eb63c63a2100645b6",
-    "evd.md": "562c81c4e1f1403ffca526d65fc96932809d71ca3c226e9cb9e28600f0c0359e",
+    "evd.md": "eab5aba0ec567f9032319eab410c789a6fa81d81322fa7b63711da0215b0797e",
     "evd.py": "a678b88e9cbaf9da55f2be404a73e9b5bc9dbe25f039e2a8bf28859f867cf6cf",
     "evd.tex": "de2823ecbfbae77e7852743a31df6fef52ac16ab8ae5ec1f8692e2ce1911f14e"
    }
@@ -5633,7 +5633,7 @@
    "notebook": "https://dictionaryofml.org/terms/explainability.ipynb",
    "sha256": {
     "explainability.ipynb": "6d2b1ec3dffa98b6707686f1e9e250932dec12bf3c663a016e762f75f00300c6",
-    "explainability.md": "736ad87e9c4a491359a3492b0506e4a58956d43002ae1b88bbbe2c1228be2f2f",
+    "explainability.md": "e1971f11e8f9b08bbdabdb9bec5bf30d72837b591a41b902a4e6b08bf96a570a",
     "explainability.py": "a1e55038086ed174a72a298445f14466803ed1856a4cef5fa93c05d2ca0859d3",
     "explainability.tex": "bf48df6f8a6ea15594b759a0a4d6ee5945e91ed4929108d82f6084b0ae183f9f"
    }
@@ -5795,7 +5795,7 @@
    "notebook": "https://dictionaryofml.org/terms/explanation.ipynb",
    "sha256": {
     "explanation.ipynb": "9b565520612ba3ceea019439fdf3bbcee13b25909a9ad48624f853de3da97eae",
-    "explanation.md": "e813087949352152b289606c75474dae2be210005ab9651b12111b7079ae3914",
+    "explanation.md": "b86491ec36c29653aaec1a7010def8ced6c3343d6b8b53e3adf191380248679d",
     "explanation.py": "8afca98ecab2cc2970f0b8a3a2d2a69d67c688ebf8f8e71b4a6245685ba6c169",
     "explanation.tex": "060300723d0c999e23f09e1d80a178067cbb640a284436d83639cb09ff226e76"
    }
@@ -5945,7 +5945,7 @@
    "notebook": "https://dictionaryofml.org/terms/fairness.ipynb",
    "sha256": {
     "fairness.ipynb": "699387dd221934d9a9951b0aac5634a74d701056462a7b172c7765d0368cbed7",
-    "fairness.md": "54db181ab68d31939678322f7eaf081721accf2e1879116beb04660584df2bac",
+    "fairness.md": "8c4fa44cd964da5a477625e3d8e46be18b6668afb28b3c0b3103a42babb7cc41",
     "fairness.py": "a00e41071731e0e6c94cc84cd6b03d12f794509eac0b66e3b0dd59c2e05d135f",
     "fairness.tex": "d70eed5d06d09ed5db00e37f02b0742c76be776e1c25dded26d58e9ac592cb76"
    }
@@ -6030,7 +6030,7 @@
    "notebook": "https://dictionaryofml.org/terms/featlearn.ipynb",
    "sha256": {
     "featlearn.ipynb": "5ebf68bb03d9b756e81550de5c97a0d0f74e10cfeed828bb87c7ae201ecc6d99",
-    "featlearn.md": "0258a5333759ba597d839053514c073db7cbc96e8b0d17459b43655adac615d8",
+    "featlearn.md": "0ec1f581eac510e1b90412ec700e11cfad0e0108b75ac79a17b560a8b2151659",
     "featlearn.py": "2dc9b27f15403f321aa1ab70d1613269730f92cd53352e21f6822a2baa27792e",
     "featlearn.tex": "38d2d45cf76ff4763a631e2b7d2e987119f9f198aa0f540315bee2b9acb981d4"
    }
@@ -6292,7 +6292,7 @@
    "notebook": "https://dictionaryofml.org/terms/featureimportance.ipynb",
    "sha256": {
     "featureimportance.ipynb": "a461ed535c383709b6f91b559e1e577d66839d572eecc8d16e831d07dff79daf",
-    "featureimportance.md": "807923fa6467c02aed37a5d651863404f1ebb908608160c23bf111f80df5517d",
+    "featureimportance.md": "c75c52d4f12747e9c722f7d5d69467a608ce6378cdc9f7d4e9dbff61e5889159",
     "featureimportance.py": "38bbf776124c9d8b4b2dda3313840f5bdf8829ed0668ad252946165a661c52fa",
     "featureimportance.tex": "a25f73c96300acd6d0fc9365357cfecbca8157df51f472007992b3cba820551d"
    }
@@ -6392,7 +6392,7 @@
    "notebook": "https://dictionaryofml.org/terms/featuremtx.ipynb",
    "sha256": {
     "featuremtx.ipynb": "24b7d51327cd0311e19d4efbd6993146710e6266bf682769098f4f5aa21ee652",
-    "featuremtx.md": "e324e6166e7e1c133afbba84f3df66a3afb1f26c7ea657b7a82d564ca262cde8",
+    "featuremtx.md": "c2c2ef7f3813309ec19c57925b95ad5b4e9bf5c2b2d9d97e81854ddcadcd945d",
     "featuremtx.py": "64f04f8ec588b2ae7672d8fdb4c7da156edf09549bd8abe09d96f345f9d223be",
     "featuremtx.tex": "3c970d290793b53e84f8bda319de23ea4f5b1d6f809e4c37883019b233c95ca4"
    }
@@ -6530,7 +6530,7 @@
    "notebook": "https://dictionaryofml.org/terms/featurespace.ipynb",
    "sha256": {
     "featurespace.ipynb": "4e2d4d379ead339fc8b441b74fa4b370871fa4e43f31976424613c0944ee7add",
-    "featurespace.md": "906f4c289568cb50ea5811da9e5677c308a49a720493aea009188fbda9067940",
+    "featurespace.md": "fd345cdf06cc9aec4e91b671527eba00cc7d2749eb631451487207cd6e73b448",
     "featurespace.py": "208a2f912232e3c3de25b71e1d69692f4277ccd060ce0483fabc475173f9fd8a",
     "featurespace.tex": "c7b54113ef5cfafd0db64323cba80379bffae90f0c4d404a9c3a0e6c3cb57165"
    }
@@ -6640,7 +6640,7 @@
    "notebook": "https://dictionaryofml.org/terms/featuretransformation.ipynb",
    "sha256": {
     "featuretransformation.ipynb": "6fc4704130729b0929c1355577d8806407ba9deddc4617028bf30ccf586e3a18",
-    "featuretransformation.md": "f8064571e7fcc7a7087cc48d47284d1c795180fba7ac6368810f99d2681d7c3a",
+    "featuretransformation.md": "7b398c1e273d6c2988ab8b80178c9d4bc8a87b6065c21e81fff53308d5fab98c",
     "featuretransformation.py": "8066e17b80c2c005acc77ddedbb98a94d8e3168b3f9b27e3ffb74841192cca2b",
     "featuretransformation.tex": "0b955cfac329a9fc20f933c3d0bb56fc6960c60cf9afe0b09ac02834578e07b4"
    }
@@ -6791,7 +6791,7 @@
    "notebook": "https://dictionaryofml.org/terms/featurevec.ipynb",
    "sha256": {
     "featurevec.ipynb": "51f2689586781a637fa925b97fdd680c4f6cfbf2ccb8427a3556df5992572c36",
-    "featurevec.md": "6ce206032a9213d86e672bb6f9eff294b2ae00089c9d22c510d12f2113a2ad46",
+    "featurevec.md": "10a19bc0a3af0559dcc790556299525dff5ffff91cd9e517dc9dee812ce6fc87",
     "featurevec.py": "26443ad4a8d5078352e4d87f56f6f58c73c3beffd9f31903b47a9c85aadc9e29",
     "featurevec.tex": "d0f5e9afcc867b33e2bb97b21eb922dc9a66af0aa9b56c13697be151520e8e63"
    }
@@ -6907,7 +6907,7 @@
    "notebook": "https://dictionaryofml.org/terms/finetuning.ipynb",
    "sha256": {
     "finetuning.ipynb": "654c06946172ca26e892b81f70c53895e31ebbd1bbb31e37a4f4052f175b8dde",
-    "finetuning.md": "810ac0db8cccfcab4204fe5d32ebafcbb90a4bc3ee2c805ff48dcfd9191ffc7e",
+    "finetuning.md": "b42b2f5a2ed65b0f400c3412c454c3489fda604dc3eeb34c333ae176f11fdb7d",
     "finetuning.py": "f16067985a23b00a5f596684f8fe037ecd965ea71d9a7523ab6a153ae26a4ad8",
     "finetuning.tex": "ee5dd19ad87077e9b162b33987bf945cc2be38a4858ae47d53624c8f3a56f601"
    }
@@ -7021,7 +7021,7 @@
    "notebook": "https://dictionaryofml.org/terms/gaussrv.ipynb",
    "sha256": {
     "gaussrv.ipynb": "5cd87b2861be5fe190ed2d95c85d32e45213f2d403064586b5bf9b41582d84b3",
-    "gaussrv.md": "7cbe93a35636ac55e224b09509105d6792f4b248feb4483ee1e56194a7aedb5a",
+    "gaussrv.md": "6b117e9700e8cb9cfcda307bec66ab160d09c0b5eedd48f392e971118b950bd4",
     "gaussrv.py": "3d7f49d897555e432d63702e986bd42721e8fffa5f25d73492975ef14754c096",
     "gaussrv.tex": "c2465e48e5c85442d02983b58fb516272f1088aeb5817a3af712abeb11c8d620"
    }
@@ -7326,7 +7326,7 @@
    "notebook": "https://dictionaryofml.org/terms/gmm.ipynb",
    "sha256": {
     "gmm.ipynb": "afd98bb851eb956777e049a91e4dda1520d68a74f0a7a4629f3dfd539440bdda",
-    "gmm.md": "5e814150f8f6aaca4a2206e08b15520c81e6abb9b815d392fc51e92f6c03fade",
+    "gmm.md": "4b0d334d7df3805d34af71c8d5684b53bf9d59b12d638f56e2bb1a9800f530de",
     "gmm.py": "fe93029a893606ddb7cb98bb0cd186ddbc32e6a6e46fd9c695bd2a85daec18da",
     "gmm.tex": "59c8f70ddff0d6b6bb39704ae3fb439b083bde861cf65cbe8dad49dd0d4cf6f5"
    }
@@ -7436,7 +7436,7 @@
    "notebook": "https://dictionaryofml.org/terms/gradient.ipynb",
    "sha256": {
     "gradient.ipynb": "5be0069df38dc3b769daf0fccb4e26e850ce60ab4e4e5342e215d2aa797cfb4e",
-    "gradient.md": "d60bbcb8403695bd5d09402b12c1d5309c8baaab09af0c24b25177bee9334167",
+    "gradient.md": "a49d42304555b0f3025ac71032b270aea47897eab5b2aa80db2cf6e5c4e4892b",
     "gradient.py": "d8b4210544e13a71f4e0f0cb13dafa50256035b4040004b795f441b7be9eca41",
     "gradient.tex": "20448862312f4797541d9c94e9577887ec5849632a4e24d61bc53d5962f0d785"
    }
@@ -7584,7 +7584,7 @@
    "notebook": "https://dictionaryofml.org/terms/graphclustering.ipynb",
    "sha256": {
     "graphclustering.ipynb": "d92c859c5f63cbcc1ba6b1817666a00f1f6eaa32004c3373b62d616cc0793f59",
-    "graphclustering.md": "298d13c2150c3eac892abcf889d18ab8136d20a30084ec2e953a39c07eb2fdea",
+    "graphclustering.md": "a58ef8fd3f47113f3124dead09dd6fe7cf78d576393dd55a137d9f1f5006ee56",
     "graphclustering.py": "615532d7fb138b381a1485ae5bb3700e909e19517d5bf0b30ff95bcc3ebedb41",
     "graphclustering.tex": "660123d5fab8f32742b630b44108aed8bb2304adfdb58e1790d6faf661fc6bf9"
    }
@@ -7753,7 +7753,7 @@
    "notebook": "https://dictionaryofml.org/terms/hardclustering.ipynb",
    "sha256": {
     "hardclustering.ipynb": "445bdc7ec79d5c9185f00b82fa6d29c67c6c713928c54994a8551a8a19a29278",
-    "hardclustering.md": "ef6ae33c014a7b6e7236cc58428d5bb807051172752a750f15ce3c78b7f4a333",
+    "hardclustering.md": "88a03d9128d0a73e88343432ed72bcf1d0a174318b58d6b318e5acf45dc8e7b0",
     "hardclustering.py": "c9f739f8c6a541ed2ccc5fc78adf10cbab8e9b86480a0ab9b57ad696d1b07702",
     "hardclustering.tex": "36a5ee29535c2594cbe6f965fd604deb92b623cb35e806c8a53b275d3229ca4d"
    }
@@ -7856,7 +7856,7 @@
    "notebook": "https://dictionaryofml.org/terms/highdimregime.ipynb",
    "sha256": {
     "highdimregime.ipynb": "4a90689f8821d4ccb7baeeb8916ba80f773a865f331729d15e02569e339eb11c",
-    "highdimregime.md": "bea4e569a65b2e0b3c4ffc34cddebbf56bcd5d75fa4481d3a3d4e281c090cd21",
+    "highdimregime.md": "e11f302a3ec65ae1c3fb296884494f39b9b541faca6ef0a08b4363a60b4b5d75",
     "highdimregime.py": "a3e298a745a4656263e3873bed246d454a5f989b1c640b3ae5f5c444cadc8e99",
     "highdimregime.tex": "d1a1ffd201c824c553022488264aa97b32a5f461b2a49c41b799d73f6d9f576a"
    }
@@ -8006,7 +8006,7 @@
    "notebook": "https://dictionaryofml.org/terms/hyperparameter.ipynb",
    "sha256": {
     "hyperparameter.ipynb": "d4512d19a661839484b9fbe0be70c1d47dce8881ec9d1b9a60c44420fedfa485",
-    "hyperparameter.md": "3e6e61cc212a7307a30f921da47eb8d9b9c0126d4f851734d8702a4a09378457",
+    "hyperparameter.md": "9a2e9550ebce3b77a86e22510cdbd04e513d509ffffd515d569416696e2a107a",
     "hyperparameter.py": "f04bca749fdd6250af89bbd235117b33fc92d6e5ad506def7854b866f4c94f47",
     "hyperparameter.tex": "7b775a35bac3297b4f0749bdbeac2fbc3e2274cc0c40c49ade3c85f615a0ba95"
    }
@@ -8208,7 +8208,7 @@
    "notebook": "https://dictionaryofml.org/terms/iid.ipynb",
    "sha256": {
     "iid.ipynb": "2921bed41469d6c45507f7c75c90e921d37d27e3117c33ace399b23194c5cf8d",
-    "iid.md": "4cda47f2b2d5b823cd09f879b2fbaded382518769e8df78b61fdde51508b6c98",
+    "iid.md": "a70d713db05877f5858d88db397e329e9243d837dc986ac531b2a2a4b3fc0904",
     "iid.py": "ea1d2b4db7b7287a5f126f0674ac7427a895ee771f9f429d9b00cdd604f06fd4",
     "iid.tex": "49b7bc53c8b3758aa0c6d1428641514ce8a6afbcf424d36b6e39580e6f08b569"
    }
@@ -8333,7 +8333,7 @@
    "notebook": "https://dictionaryofml.org/terms/iidasspt.ipynb",
    "sha256": {
     "iidasspt.ipynb": "cd26b20d1ca92c1866dbe7cdb2605ec32ed3bcde4060d21c4aca98f58f9cf0bd",
-    "iidasspt.md": "1c76912fffd658733e2695a353dadd27fe2b32875b8c054fb2089e895452a0bf",
+    "iidasspt.md": "a4d0eadff2366813d6326e6219a6bfdee3d0efa965c028e893e53ddfe44b182b",
     "iidasspt.py": "03e641720cfb429b743f59f119cab996d84e77c85a8f96ebdb98718b2ff43207",
     "iidasspt.tex": "b99a23811e5b7bd9bc921e757de7656bf68131ec11f07e075a9633964472eaaa"
    }
@@ -8661,7 +8661,7 @@
    "notebook": "https://dictionaryofml.org/terms/interpretability.ipynb",
    "sha256": {
     "interpretability.ipynb": "9812f5b82cf33d5350b38e3c9e3f1a872670c52eedfda25e7311c9cde4938383",
-    "interpretability.md": "3c1256520a266cddafc92adca98e9435b982819b08f2a47f03a009df514606dd",
+    "interpretability.md": "f4f780b124698f13a0d5339626c7fcc97f3e8b47c22e1a62ae663f7b53b7e0c3",
     "interpretability.py": "9d04903c5b30ee29b92ee901e4ba59cb3e5c904ce2c84db79faba3a2b8d2197e",
     "interpretability.tex": "534cb5527aecda0c2efe35339b0c37ae189bfe13f646ee53af883439af36710d"
    }
@@ -8827,7 +8827,7 @@
    "notebook": "https://dictionaryofml.org/terms/inverse.ipynb",
    "sha256": {
     "inverse.ipynb": "5acbd67f9051d0c2b9054e29cc72549e9690eee0e3386f487232c5f7081e5b38",
-    "inverse.md": "1ace9fd7c35e4f48a019727930ff5a39dce5411ed7df71caea912000eac41d0c",
+    "inverse.md": "7d49dd3b4d34667af10ac0a4676c9eaa68866472b6fcefab9688e31f0f2dda2d",
     "inverse.py": "284e7e48bd5406d18f34bdabf1ce2f511be3b6a52964a84199459370ba538c6c",
     "inverse.tex": "78e106df4be88a48f4f42ad5d7011779e0249b7729a9aba6e7bfa45af3088e4e"
    }
@@ -8914,7 +8914,7 @@
    "markdown": "https://dictionaryofml.org/terms/iou.md",
    "latex": "https://dictionaryofml.org/terms/iou.tex",
    "sha256": {
-    "iou.md": "ebc0ce51ae75aca383e2df35c7de28bbcb2f2f9bceb4c3406e69354f2c8cc270",
+    "iou.md": "dc65dac675bf409798e4e81ed9550bd85493f17186b6664858ad8032274ab394",
     "iou.tex": "57d98d61279c2901a7c190ecf310bc5c16cb2528d797bd03eedc8db701e438a9"
    }
   },
@@ -9215,7 +9215,7 @@
    "notebook": "https://dictionaryofml.org/terms/kernelridgeregression.ipynb",
    "sha256": {
     "kernelridgeregression.ipynb": "1c8e6d915a0cc2e51c86f1d27c26a4ebdb519071e81b7e7046c07e5c0ca11043",
-    "kernelridgeregression.md": "9072b577f45a28aac311c04bc593b3d4fe1e2402380a9095ae7dd2f430392365",
+    "kernelridgeregression.md": "94b43f0734f78bfe880566160a34cf7f72eb962bb165cf5992bc982581f91237",
     "kernelridgeregression.py": "7ed615876ca1c0460955b8d2ed4f06fccd9c1354b939b23f4c4862aa9491788c",
     "kernelridgeregression.tex": "73f434261ef7991a591f91ede0398cb0ac4dbe2901e61a25ffc10b22e069de98"
    }
@@ -9305,7 +9305,7 @@
    "notebook": "https://dictionaryofml.org/terms/kfoldcv.ipynb",
    "sha256": {
     "kfoldcv.ipynb": "9b2fe94e2bd8bffc422aba6b62af7b9f46e81e660e132bf1d374e1fb6d39cbd7",
-    "kfoldcv.md": "dd8525cbb9d09e4b1c55e7f855acfdf451c47180d203c3d14f503c644119a4a7",
+    "kfoldcv.md": "8888ee998bca3b72a39cecb4ea3758d5d901aed13a132bd22d847794d5a76ec2",
     "kfoldcv.py": "5715c4bd246e589f1dd690f3229275795cecfe729be5dd8b185eb3c3cf93e830",
     "kfoldcv.tex": "0bc7094cdb4578047cec092e7c5d6f4fbf3d67f9cbbbfa949b778e12a860f51b"
    }
@@ -9448,7 +9448,7 @@
    "notebook": "https://dictionaryofml.org/terms/kmeans.ipynb",
    "sha256": {
     "kmeans.ipynb": "95b2418617923e52ef010108c8946d7095f87ede415fb2d732f4514357307ac4",
-    "kmeans.md": "c7cadab92ac4aef502e2fad57751fab7817f3f13eef55304777325869a36409a",
+    "kmeans.md": "25c80ad94250a5bbf9b30e05232439470da58064c097f9a11de31dbf3dcd0798",
     "kmeans.py": "008fe77d04737a38b56df8f1cae6f4da2b052dcfcded93d50aea32d4f6214138",
     "kmeans.tex": "a1d8a781eee84d426b0cf967e42d5e67689a06f9c17e2bd239714dabd14ee105"
    }
@@ -9559,7 +9559,7 @@
    "notebook": "https://dictionaryofml.org/terms/kmeanspp.ipynb",
    "sha256": {
     "kmeanspp.ipynb": "a8ce8c6401acb3a1d64ea07c886d23e2f14f23532fb18090f6f96f03847de5b9",
-    "kmeanspp.md": "de057275b699228b224889b61881b3c19a4feb94278afcc32556f33af2c87264",
+    "kmeanspp.md": "9092ccefb53e0a8213bca5bc9a46654bcfa5ef700c19cc76a4fb84c7dd31c463",
     "kmeanspp.py": "5747ca7b480babc0c015188b54aa9bbdf13a7585d3a5c7e15a38eaab3fd6584e",
     "kmeanspp.tex": "6cb0575ab471cdf803abfebd5f51f6e08c160e004b9972f9d6c4b87c1c31d939"
    }
@@ -9756,7 +9756,7 @@
    "notebook": "https://dictionaryofml.org/terms/lda.ipynb",
    "sha256": {
     "lda.ipynb": "dff8ff1bd47ed4467dd23310c8bbaf51ee9f1be41daed3f098fbff5d6c7dff5a",
-    "lda.md": "d595a2ff7bbebbb77592b51b0f94dfce3f0be5256dd2df745dacbc6e7e1cfbb0",
+    "lda.md": "2055a5fefbfb1e32dd9a1a2524a8234babc2e9d07a3ace36be60753ef5253ae4",
     "lda.py": "cc1915eb39829fde22d77d5e1519481d350eb1be534868625e032f31d5608474",
     "lda.tex": "967e56ec07421f521ad19d2236626b8bf9344b130f2049ebd93688797d9037b1"
    }
@@ -9819,7 +9819,7 @@
    "notebook": "https://dictionaryofml.org/terms/learnrate.ipynb",
    "sha256": {
     "learnrate.ipynb": "c63944d7a419af3faeac23d32bd588b83c3257df07adc29b64b5647535aafe2b",
-    "learnrate.md": "eca67d1a2aea35af924a38d829fbdac22516559aed145f3231e0075eb3840215",
+    "learnrate.md": "5b9d1d8137d485b36ad3ab26a4229ccd8e58dad851dff3588c1d8bb156f40c9f",
     "learnrate.py": "f8e90e807b5efdddcb277e2e02816cf3ac481063caf13ea498e91e766d53d304",
     "learnrate.tex": "cd545a946c80fa8c802aa4253cc725406360b95acbca04661ff099623d667c70"
    }
@@ -9897,7 +9897,7 @@
    "notebook": "https://dictionaryofml.org/terms/leastsquares.ipynb",
    "sha256": {
     "leastsquares.ipynb": "8aeeff559935e4ca8255a5c9cd1ea70543bb712aba0b371378850e5e3494c774",
-    "leastsquares.md": "994ad459747efe64e1bb104b0f442a420c572e1f84ea89a1e7e179b0859cf55d",
+    "leastsquares.md": "87cea825f30396f945202337a9a107c90cdbb8b1ce0fc4d52ed46899be86017d",
     "leastsquares.py": "b83d27d35758179306e5b32b4a4d1625c0b56efa77f585fdcfb173792ba20c58",
     "leastsquares.tex": "3d810c5fc93e5b26d6824df7d4cecc8c6ef05cfb6a5380018f4c4d7b6aa529d3"
    }
@@ -10014,7 +10014,7 @@
    "notebook": "https://dictionaryofml.org/terms/linclass.ipynb",
    "sha256": {
     "linclass.ipynb": "7c5f8a824e60ef744bebb94a5d04d79f911825ffe2ad887d77e7d0c11e2b11b8",
-    "linclass.md": "4ef4e325dddf79616c5097230f327c45029d6961fe915d4bd0452c3c947ab3d6",
+    "linclass.md": "60e5c7cfa7cb3946b32adc9c822089151b2e956144c77dfee4531b3041c1b1e0",
     "linclass.py": "bc1ea5b43c4d5ef0e9fd806a2c1401fba9456d985da89215cb33784de0fb4c24",
     "linclass.tex": "eb85873410448e6c83aaac81673c867780abae9c00a6597b45abbb5e4730b8af"
    }
@@ -10462,7 +10462,7 @@
    "notebook": "https://dictionaryofml.org/terms/llm.ipynb",
    "sha256": {
     "llm.ipynb": "ae406ac3ba99048c355b14c60ee0bfdf1848990c18344a10f76a31fd2e04f1de",
-    "llm.md": "fddc4b74771a9de11d2684e64f57ba7de9e040654db4d10bfe35c2d618e4a6fe",
+    "llm.md": "95411be6bdfe2306c3abd56b4649fc7779024d83a8237d32bee7185ca5061c4c",
     "llm.py": "0f1069aec59d2a89c5964f3a21d6052bb9df923b635e3dcf062d805eaf3121dc",
     "llm.tex": "f1d9ee3236af6ff67e164ce027ec69a4ba9e366d1ecc6bb04c8548cc2789ad06"
    }
@@ -10547,7 +10547,7 @@
    "notebook": "https://dictionaryofml.org/terms/logloss.ipynb",
    "sha256": {
     "logloss.ipynb": "dd389b4d4001dd58c5015d0f96ae5fe2a915e06b5e8ba3ce0c3e013d8179fcd8",
-    "logloss.md": "d8724f8955f99cb96cf0dbbcc7a0d2564984b03ae4fba46cb69d691288afa464",
+    "logloss.md": "5f6a6607e5d697768b62d5115a427de46c7bc8fcf907766ff4113f5a8d04ec0e",
     "logloss.py": "0487cc2efdd2e9a85d378b2b13d0c52c45f19a5eedd75729b781a32ca1c37871",
     "logloss.tex": "2672763fa855ca2e42185c4ef0bb2d591c5ac855de5905b81551ead05323188e"
    }
@@ -10683,7 +10683,7 @@
    "notebook": "https://dictionaryofml.org/terms/logreg.ipynb",
    "sha256": {
     "logreg.ipynb": "3e78927d281cd890976123c47a2dd208bf215f164ba3d6de62bad557b4e3347f",
-    "logreg.md": "352c00447e7e5169300f1bb4241d477fc5b73d794d5e36df11cf6bd7a45c3ff9",
+    "logreg.md": "08a5e5a9e8fc69000462673893583717292e07756d8c9cb8c63feb852c80fb45",
     "logreg.py": "e21d71eb7a4c4d3aa8540c06b09597d3668f4e96b105c0570af92eab12fb3aa0",
     "logreg.tex": "8c1d29ba2fe01003336faadc6b1d151e25946b3ebc668c30714882fd525ca200"
    }
@@ -10819,7 +10819,7 @@
    "notebook": "https://dictionaryofml.org/terms/matrix.ipynb",
    "sha256": {
     "matrix.ipynb": "4fb9358cade303d6690f5f1709607809aed55f7d4c4e959095b4f11b6e7a4525",
-    "matrix.md": "cd960e4fa96ff7e9dd1a47a0fb0d88c7f3340c8751484f4fd77b2f4b3e185285",
+    "matrix.md": "a42976085cf428f94590ff171676dae71cfa13f5a6a297db4d6845d8c2145eaa",
     "matrix.py": "88433da923b2a7c86c86311bb4878a79b2f38ea703e71d12100a6f30a7b02029",
     "matrix.tex": "52a3065b0b9b6a8a5d463d5fbff5473da2aad567fe88b4283dd5d12edc2319a3"
    }
@@ -10962,7 +10962,7 @@
    "notebook": "https://dictionaryofml.org/terms/maxlikelihood.ipynb",
    "sha256": {
     "maxlikelihood.ipynb": "274236943ebcbe06690b01fdc6b7d2e2adc1a285347065c3453a7c919a56f0b1",
-    "maxlikelihood.md": "86d0035a37a94deee2fd15ed33c68fc36f92ed0c958ac76fc1a4c554f62c4d6c",
+    "maxlikelihood.md": "14f0dcd03822769a58a1981ba213e609f7558e4bcd8b0e2808275166a29113d0",
     "maxlikelihood.py": "403f0218fbd58aa532cb9df4d23c26ccfcada7ef6263dd745182d4cff423170d",
     "maxlikelihood.tex": "623d422e5875965557824436ad8a7c983e89cf6ac1f1e61267b74dbeaa041327"
    }
@@ -11046,7 +11046,7 @@
    "notebook": "https://dictionaryofml.org/terms/mean.ipynb",
    "sha256": {
     "mean.ipynb": "031cb1dff21a07b33aa173273fa01bab24492ece42f0812ab102cee1418d570a",
-    "mean.md": "ab7b5dadb1aff2266e395a104501049b143ee468fb86829f98bf0cd376b7206f",
+    "mean.md": "d19af26937c62e17a04030f49d42aefcbc9b9f8d77207f01df2a7aaad3ee369b",
     "mean.py": "9269e1f56dbadafb10634aad0a74bd8aa619a24bc406caee34d57e75ca40bdc4",
     "mean.tex": "536fdb15b54efccd88fd14ddec72a4f5a8879bbb43bce15f1519b56feb1faf4d"
    }
@@ -11154,7 +11154,7 @@
    "notebook": "https://dictionaryofml.org/terms/membershipinferenceattack.ipynb",
    "sha256": {
     "membershipinferenceattack.ipynb": "b3b90b44037dc917aa0827989238cfc16eb4cf782b0bc5c23ba2d728271bc183",
-    "membershipinferenceattack.md": "49a9bc00dd9b8a416c67f5c9cfc3dcd6119743223c3c1643940ede9957331a1f",
+    "membershipinferenceattack.md": "cf884bf3040716ca00b7ca85bd7d5462f389a721ccfe8f6753ea6a7867f5122c",
     "membershipinferenceattack.py": "27ff2debfdca414751997405bc17ec01cd696909ffaf2d3823b3a604f9b04fb6",
     "membershipinferenceattack.tex": "0b407f13ea16e377b785cf64ac6208991026a5dab47ee2ede1c564e6db8fca5e"
    }
@@ -11238,7 +11238,7 @@
    "notebook": "https://dictionaryofml.org/terms/mlpipeline.ipynb",
    "sha256": {
     "mlpipeline.ipynb": "0d781090d23f33283a9cadde258f0dc4c0627a8355c2147847aeb4b85afff2e8",
-    "mlpipeline.md": "f173eb9b5ae8878d3836b4ce220f719b8690a1cae81798fad2bf47cad09cbaf9",
+    "mlpipeline.md": "003624e058c94599758f2595a259d353f86cc914d7adf2fe30d35a80f039c053",
     "mlpipeline.py": "2ee9f7d5121195ccc5fdca2c0228fa0f40ee10779e7c0105f9b6b46e9c9a81cf",
     "mlpipeline.tex": "fd0871cce98d65c9091814f8408f58c021189374aab733106711fa6a42379aac"
    }
@@ -11431,7 +11431,7 @@
    "notebook": "https://dictionaryofml.org/terms/modelsel.ipynb",
    "sha256": {
     "modelsel.ipynb": "75d78860c1601d36e2f9fedcdb871942b4e259fd5cf68b63ca8f2a0b9afa1a78",
-    "modelsel.md": "984e5a8beca502c26dcd458d61970bb7619170e60070b1db9e2d5513c7f7c5b7",
+    "modelsel.md": "584ec891223d71ba9aba3e86788e46ea2140e95201596518ad3eda84a29f18de",
     "modelsel.py": "eeb46dfb956e44e94d4b677088f8edcb59cf5b437aaf024cf2c2476eef025538",
     "modelsel.tex": "03d11f271034803e98f4ed44b45b1375a5ac05d55f26e1526089079cfd74d9e4"
    }
@@ -11497,7 +11497,7 @@
    "notebook": "https://dictionaryofml.org/terms/mse.ipynb",
    "sha256": {
     "mse.ipynb": "446d1ba113b8d276f7eff6af18b23a4c3be0bb652293c5c7cf9690b3a21e86ff",
-    "mse.md": "7d7c3e69ef67b9e48b7c5cbe79dd6c8cc0c0d0247c811c177941151d7598f9c6",
+    "mse.md": "6af92dbd051c34460a01ec954abb1e76dec5c2ad746bf1d5173b8384b5d56f31",
     "mse.py": "399082978d1954ed7943d4615a6ec12da1529498925041e8c414d932f75e4790",
     "mse.tex": "bb3167303cf62b6d26b02e23f7b3c69ef5f3e391f9a7d66a39f7af6e6572cae6"
    }
@@ -11602,7 +11602,7 @@
    "notebook": "https://dictionaryofml.org/terms/mvndist.ipynb",
    "sha256": {
     "mvndist.ipynb": "b5c79ad86a0036cb077c45a8a918effd78d979b80288553a84b3712fd19e7717",
-    "mvndist.md": "35d419b807025cbfc1b4958a96ddb1161875bae55797181882ae85a6b427b2ee",
+    "mvndist.md": "618b7d82189e54fa37b6ed526238acef7378259e78bc2abbed126a5384f2471f",
     "mvndist.py": "6d96008c1969133f4fee9b469b1c03f6cb39559abb452ed123958bdb80ba060a",
     "mvndist.tex": "8fcc4579d364dcb68ad3671b9f7e21049d515913a338b8ffbecd141ec7d05317"
    }
@@ -11682,7 +11682,7 @@
    "notebook": "https://dictionaryofml.org/terms/norm.ipynb",
    "sha256": {
     "norm.ipynb": "2e2c254b3124402e49a3e19c987d948c9852d518834e75340b7b114ed8cbca9c",
-    "norm.md": "183761430d5248abefb8d3925e742c320c235d33674decb0857718f515fed959",
+    "norm.md": "ecd63985b6bcc67112eed60ceeef2af3320f461c0c0016f0166dc76c25fda571",
     "norm.py": "477dcea41cc00c8390c19b6c25cfa8791cb7b908cdd70f3c081a0afa23a796f3",
     "norm.tex": "48ab13d57232c72a6500adcadc695b918d4be8002657aef56f70a72794d89b68"
    }
@@ -11812,7 +11812,7 @@
    "notebook": "https://dictionaryofml.org/terms/onlinelearning.ipynb",
    "sha256": {
     "onlinelearning.ipynb": "3e070815788a06f06306440db28627b4edd3a9a4d1dd6965b5cf2f1ee9625f51",
-    "onlinelearning.md": "99bf1843fe9c78f20891db95b85044566e373b2ec8c84276625f91b26400a4e0",
+    "onlinelearning.md": "7c8e260651c1e55469b53bee7b15713e02872f6afa606192da7f5e474c471111",
     "onlinelearning.py": "0aa2049c84fcdf6d3681e6fe634fdf66fd559a794c5b3c7bb68dd6c0bb2d9975",
     "onlinelearning.tex": "29d5840ce3af4edce8e04bda8f05a21f3f686725586ac23c6edd00d97d87bf2d"
    }
@@ -11895,7 +11895,7 @@
    "notebook": "https://dictionaryofml.org/terms/outlier.ipynb",
    "sha256": {
     "outlier.ipynb": "ff4c10eb86364ee9e5cfd9085f843965427fc8d2dd4382269745e2426e2e37a6",
-    "outlier.md": "c8a6647135783e3140611143ea6670e0bcf086ec38282527297685fa4e879bef",
+    "outlier.md": "de2f98feb0041237935020bf730bae5c8c019ae800468da7e97d1c618c952461",
     "outlier.py": "b691dac74686e5e1a600f0774e2699630249f3a114df13a009a09af4b2353cdc",
     "outlier.tex": "cc6b6de060bc3895674b55e11d43f91a54016b06e4155b53f0ab36fbe1930104"
    }
@@ -11973,7 +11973,7 @@
    "notebook": "https://dictionaryofml.org/terms/overfitting.ipynb",
    "sha256": {
     "overfitting.ipynb": "f42ddb272e7ca9b1f9accbaa06baa0048e60b44eccbe972ba23a049918a93d21",
-    "overfitting.md": "c0d82be6ca0e92e8041a97916ef82ba59baabad245395e9aac9c773275ba1d29",
+    "overfitting.md": "fb06a3272fff584f6d2d7e2f65cf647b5c4f5639c052a5af756ff800209091d8",
     "overfitting.py": "768cc56bfc787a8c4721f76ce7556935cbb03c8f602a037fa35cfaec8f11fc99",
     "overfitting.tex": "35051023fd547b88718b811b5816f1a2cb8e7a3dbda1054c1f3e7b557da84a69"
    }
@@ -12116,7 +12116,7 @@
    "notebook": "https://dictionaryofml.org/terms/pca.ipynb",
    "sha256": {
     "pca.ipynb": "bf55d2abd044cc59c8cdbe43a20d0e6c8d9ac473ff6e8f83e121f6a1411eef62",
-    "pca.md": "5e23e4f8bb61ec112f672d66a0332161b12cf6b5c1d3dde3a2e8b19febf43361",
+    "pca.md": "3d18f7522e888f1252d6d9e35516f213fddaf6a701e757c8fb7f3139c82120e4",
     "pca.py": "ba693267c7f225fc1252c061bf6dc2e026a3b204cf2b2a0278d949406c061139",
     "pca.tex": "aaffacd88f02916d9e752711a3bd5038ce0b172f49f130ed8e94a4f7d28475bd"
    }
@@ -12130,7 +12130,7 @@
    "description": "A cleaning robot in a room divided into 3 × 3 cells, a gridworld, starts at its charging dock, the cell (0, 0), and has to reach the one cell that still needs cleaning, the cell (2, 2). At each time instant t = 1, 2, …, the robot observes its state s(t), the cell it is in, and chooses an action a(t), one of the moves up, down, left, and right. The floor is slippery: an intended move succeeds with probability 0.8 and otherwise goes to one of the two perpendicular directions with probability 0.1 each, and a move into a wall leaves the robot in place. Entering the wet middle cell costs 1, and reaching the cell to be cleaned earns 1 and ends the task. The reward of the kth move, for k = 1, 2, …, counts γk-1 times, with γ = 0.9, in the discounted sum of rewards that is the return of a run. The room with these rules is the Markov decision process of the robot (Bellman, 1957). The robot needs a rule that names, for every cell it can be in, the move to take next. That rule is a policy. A policy π is a function that maps each state s ∈ S of a Markov decision process to an action a = π(s) ∈ A. A policy differs from a plan, a fixed sequence of actions: a policy reacts to the state observed, a plan does not. For the robot, a plan is a list of moves written down at the dock. One slip puts the robot in a cell the list did not foresee, and every later move of the list is then taken from the wrong cell. A policy that maps each state to one action is deterministic. It is a special case of a stochastic policy, which defines a conditional probability distribution over the actions given the state, with probabilities π(a | s), and the action is drawn from it (Sutton and Barto, 2018, Sect. 3.5). The policy that picks each of the four moves with probability 1/4 is a stochastic policy. So is the policy πε that follows a deterministic policy with probability 1 - ε and picks a random move with probability ε. Fig. 1 shows two deterministic policies for the room. Algorithm 1 states how a policy interacts with a Markov decision process, in rounds like an online learning method. At each time instant, the agent observes the state s(t) and commits to the action a(t) = π(s(t)). The environment then returns the reward r(t+1) and the next state s(t+1), drawn from the conditional probability mass function p(s', r | s, a) of the Markov decision process. The difference to online learning is in what comes back. There, the feedback reports the loss of the committed model parameters. Here, the action also moves the environment to a new state, from which the next round starts. The sequence s(1), a(1), r(2), s(2), a(2), r(3), … is the stochastic process that the policy induces on the Markov decision process, and one run of the robot through the room is a realization of it. A policy can be viewed as the hypothesis h of a machine learning method. The feature vector x is the state, when the state is fully observed, or measurements of it, when the state is only partially observed, and the prediction h(x) is the action. What sets reinforcement learning apart from supervised learning is the quantity that rates a hypothesis. Supervised learning computes the average loss on a dataset of labeled data points. The figure of merit of a policy is its state-value function, the expected return from each starting state, \\begin{equation}\n\t\t\t\n\t\t\tv_{\\pi}(s) := \\mathbb{E}_{\\pi}\\!\\left\\{\n\t\t\t\\sum_{t=1}^{\\infty} \\gamma^{t-1}\n\t\t\tr^{(t+1)} \\;\\middle|\\; s^{(1)} = s\n\t\t\t\\right\\} \\text{,}\n\t\t\\end{equation} the expectation taken over the stochastic process that π induces on the Markov decision process (Sutton and Barto, 2018, Sect. 3.5). The sum has a finite value when γ < 1 and the rewards are bounded (Sutton and Barto, 2018, Sect. 3.3). The regret of online learning compares the accumulated loss with that of the best fixed choice in hindsight. The value Eq. (1) needs no such comparison: a policy is better than another in a state if its value there is larger, and reinforcement learning methods seek a policy whose value is largest in every state (Sutton and Barto, 2018, Sect. 3.6). For a finite state space, a set of linear equations determines the value Eq. (1) of a given policy exactly. Conditioning on the first action and the next state gives, for every state s ∈ S, the linear Bellman equation \\begin{equation}\n\t\t\t\n\t\t\tv_{\\pi}(s) = \\sum_{a \\in \\mathcal{A}}\n\t\t\t\\pi(a \\mid s) \\Big[ r(s, a) +\n\t\t\t\\gamma \\sum_{s' \\in \\mathcal{S}}\n\t\t\t\\mathbb{P}\\left(s' \\mid s, a\\right) \\,\n\t\t\tv_{\\pi}(s') \\Big] \\text{,}\n\t\t\\end{equation} with the expected immediate reward r(s, a) and the transition function P(s' | s, a) of the Markov decision process (Sutton and Barto, 2018, Sect. 3.5). For the room, these are nine equations in nine unknowns, one per cell. The optimal policy of Fig. 1(b) earns 0.472 from the dock, and the shortcut policy of Fig. 1(a) earns -0.268, since it enters the wet cell on purpose. The random policy earns -0.614. The plan up, up, right, right, the moves the optimal policy intends from the dock, earns -0.011 when replayed as a fixed list on the slippery floor: after a slip, it continues from the wrong cell. Fig. 2 shows the value from the dock of the stochastic policy πε built on the optimal policy. It falls from 0.472 at ε = 0 to -0.614 at ε = 1, and a random move in one of ten steps already costs 0.067. A policy fails where its input fails. It maps the state, so a robot whose sensor reports only its row has to pick one move per row. The best such policy earns 0.402 from the dock against 0.472 with the cell known, since it cannot tell the wet cell from its dry neighbors in the same row. The remedy is a state built from the history of readings (Sutton and Barto, 2018, Sect. 17.3). The Bellman equation Eq. (2) also presupposes the reward and the transition function of the Markov decision process, which a real robot does not know. Running the policy then estimates its value: 200 runs of the optimal policy from the dock give an average return of 0.484 with a standard error of 0.028, around the exact value 0.472 (Sutton and Barto, 2018, Ch. 5). Learning the policy itself from such runs is what Q-learning and policy gradient methods do. A deterministic policy is then a poor choice while learning, since it never tries a move it does not already prefer, and the stochastic policy πε of Fig. 2 gives up value, 0.067 at ε = 0.1, for that exploration.",
    "spoken": {
     "abstract": "A policy in reinforcement learning is a function that maps the current state of a Markov decision process to an action; a stochastic policy maps it to a conditional probability distribution over the actions. A policy reacts to the state it meets, where a plan is a fixed sequence of actions. Executing a policy is a sequence of rounds, as in online learning: the agent observes the state and commits to an action, and the environment returns a reward and the next state. A policy can be viewed as the hypothesis of a machine learning method, with the state as its feature vector and the action as its prediction. Its figure of merit is not an average loss on a dataset but its state-value function, the expected discounted sum of rewards from each starting state, which a set of linear equations determines for a finite state space. A policy fails when the observed feature vector does not carry the state, and a deterministic policy explores nothing while it is learned.",
-    "description": "A cleaning robot in a room divided into 3 times 3 cells, a gridworld, starts at its charging dock, the cell 0, 0, and has to reach the one cell that still needs cleaning, the cell 2, 2. At each time instant t equals 1, 2, and so on, the robot observes its state, at time t, the cell it is in, and chooses an action, the arm at time t, one of the moves up, down, left, and right. The floor is slippery: an intended move succeeds with probability 0.8 and otherwise goes to one of the two perpendicular directions with probability 0.1 each, and a move into a wall leaves the robot in place. Entering the wet middle cell costs 1, and reaching the cell to be cleaned earns 1 and ends the task. The reward of the k th move, for k equals 1, 2, and so on, counts, the discount factor to the power k minus 1 times, with, the discount factor equals 0.9, in the discounted sum of rewards that is the return of a run. The room with these rules is the Markov decision process of the robot (Bellman, 1957). The robot needs a rule that names, for every cell it can be in, the move to take next. That rule is a policy. A policy is a function that maps each state, in statespace of a Markov decision process to an action, the arm equals the policy the state in actionspace. A policy differs from a plan, a fixed sequence of actions: a policy reacts to the state observed, a plan does not. For the robot, a plan is a list of moves written down at the dock. One slip puts the robot in a cell the list did not foresee, and every later move of the list is then taken from the wrong cell. A policy that maps each state to one action is deterministic. It is a special case of a stochastic policy, which defines a conditional probability distribution over the actions given the state, with probabilities, the policy the arm given the state, and the action is drawn from it (Sutton and Barto, 2018, Sect. 3.5). The policy that picks each of the four moves with probability 1 divided by 4 is a stochastic policy. So is the policy, the policy entry epsilon that follows a deterministic policy with probability 1 minus epsilon and picks a random move with probability epsilon. Fig. 1 shows two deterministic policies for the room. Algorithm 1 states how a policy interacts with a Markov decision process, in rounds like an online learning method. At each time instant, the agent observes the state, at time t and commits to the action, the arm at time t equals the policy the state at time t. The environment then returns the reward, to the power t plus 1 and the next state, to the power t plus 1, drawn from the conditional probability mass function p of the state, the reward given the state, the arm of the Markov decision process. The difference to online learning is in what comes back. There, the feedback reports the loss of the committed model parameters. Here, the action also moves the environment to a new state, from which the next round starts. The sequence, the first state, the first arm, the second reward, the second state, the second arm, the third reward, and so on is the stochastic process that the policy induces on the Markov decision process, and one run of the robot through the room is a realization of it. A policy can be viewed as the hypothesis of a machine learning method. The feature vector is the state, when the state is fully observed, or measurements of it, when the state is only partially observed, and the prediction, the hypothesis of the feature vector is the action. What sets reinforcement learning apart from supervised learning is the quantity that rates a hypothesis. Supervised learning computes the average loss on a dataset of labeled data points. The figure of merit of a policy is its state-value function, the expected return from each starting state, statevaluefunc the policy the state is defined as the expectation of entry the policy the sum over t equals 1 up to infinity of the discount factor to the power t minus 1 the reward to the power t plus 1 middle the first state equals the state the expectation taken over the stochastic process that, the policy induces on the Markov decision process (Sutton and Barto, 2018, Sect. 3.5). The sum has a finite value when, the discount factor is less than 1 and the rewards are bounded (Sutton and Barto, 2018, Sect. 3.3). The regret of online learning compares the accumulated loss with that of the best fixed choice in hindsight. The value the display needs no such comparison: a policy is better than another in a state if its value there is larger, and reinforcement learning methods seek a policy whose value is largest in every state (Sutton and Barto, 2018, Sect. 3.6). For a finite state space, a set of linear equations determines the value the display of a given policy exactly. Conditioning on the first action and the next state gives, for every state, in statespace, the linear Bellman equation statevaluefunc the policy the state equals the sum over the arm in actionspace of the policy the arm given the state the reward the state, the arm plus the discount factor the sum over the state in statespace of the probability of the state given the state, the arm statevaluefunc the policy the state with the expected immediate reward, the reward the state, the arm and the transition function, the probability of the state given the state, the arm of the Markov decision process (Sutton and Barto, 2018, Sect. 3.5). For the room, these are nine equations in nine unknowns, one per cell. The optimal policy of Fig. 1(b) earns 0.472 from the dock, and the shortcut policy of Fig. 1(a) earns minus 0.268, since it enters the wet cell on purpose. The random policy earns minus 0.614. The plan up, up, right, right, the moves the optimal policy intends from the dock, earns minus 0.011 when replayed as a fixed list on the slippery floor: after a slip, it continues from the wrong cell. Fig. 2 shows the value from the dock of the stochastic policy, the policy entry epsilon built on the optimal policy. It falls from 0.472 at epsilon equals 0 to minus 0.614 at epsilon equals 1, and a random move in one of ten steps already costs 0.067. A policy fails where its input fails. It maps the state, so a robot whose sensor reports only its row has to pick one move per row. The best such policy earns 0.402 from the dock against 0.472 with the cell known, since it cannot tell the wet cell from its dry neighbors in the same row. The remedy is a state built from the history of readings (Sutton and Barto, 2018, Sect. 17.3). The Bellman equation the display also presupposes the reward and the transition function of the Markov decision process, which a real robot does not know. Running the policy then estimates its value: 200 runs of the optimal policy from the dock give an average return of 0.484 with a standard error of 0.028, around the exact value 0.472 (Sutton and Barto, 2018, Ch. 5). Learning the policy itself from such runs is what Q-learning and policy gradient methods do. A deterministic policy is then a poor choice while learning, since it never tries a move it does not already prefer, and the stochastic policy, the policy entry epsilon of Fig. 2 gives up value, 0.067 at epsilon equals 0.1, for that exploration."
+    "description": "A cleaning robot in a room divided into 3 times 3 cells, a gridworld, starts at its charging dock, the cell 0, 0, and has to reach the one cell that still needs cleaning, the cell 2, 2. At each time instant t equals 1, 2, and so on, the robot observes its state, at time t, the cell it is in, and chooses an action, the arm at time t, one of the moves up, down, left, and right. The floor is slippery: an intended move succeeds with probability 0.8 and otherwise goes to one of the two perpendicular directions with probability 0.1 each, and a move into a wall leaves the robot in place. Entering the wet middle cell costs 1, and reaching the cell to be cleaned earns 1 and ends the task. The reward of the k th move, for k equals 1, 2, and so on, counts, the discount factor to the power k minus 1 times, with, the discount factor equals 0.9, in the discounted sum of rewards that is the return of a run. The room with these rules is the Markov decision process of the robot (Bellman, 1957). The robot needs a rule that names, for every cell it can be in, the move to take next. That rule is a policy. A policy is a function that maps each state, in the state space of a Markov decision process to an action, the arm equals the policy the state in the action space. A policy differs from a plan, a fixed sequence of actions: a policy reacts to the state observed, a plan does not. For the robot, a plan is a list of moves written down at the dock. One slip puts the robot in a cell the list did not foresee, and every later move of the list is then taken from the wrong cell. A policy that maps each state to one action is deterministic. It is a special case of a stochastic policy, which defines a conditional probability distribution over the actions given the state, with probabilities, the policy the arm given the state, and the action is drawn from it (Sutton and Barto, 2018, Sect. 3.5). The policy that picks each of the four moves with probability 1 divided by 4 is a stochastic policy. So is the policy, the policy entry epsilon that follows a deterministic policy with probability 1 minus epsilon and picks a random move with probability epsilon. Fig. 1 shows two deterministic policies for the room. Algorithm 1 states how a policy interacts with a Markov decision process, in rounds like an online learning method. At each time instant, the agent observes the state, at time t and commits to the action, the arm at time t equals the policy the state at time t. The environment then returns the reward, to the power t plus 1 and the next state, to the power t plus 1, drawn from the conditional probability mass function p of the state, the reward given the state, the arm of the Markov decision process. The difference to online learning is in what comes back. There, the feedback reports the loss of the committed model parameters. Here, the action also moves the environment to a new state, from which the next round starts. The sequence, the first state, the first arm, the second reward, the second state, the second arm, the third reward, and so on is the stochastic process that the policy induces on the Markov decision process, and one run of the robot through the room is a realization of it. A policy can be viewed as the hypothesis of a machine learning method. The feature vector is the state, when the state is fully observed, or measurements of it, when the state is only partially observed, and the prediction, the hypothesis of the feature vector is the action. What sets reinforcement learning apart from supervised learning is the quantity that rates a hypothesis. Supervised learning computes the average loss on a dataset of labeled data points. The figure of merit of a policy is its state-value function, the expected return from each starting state, the expectation taken over the stochastic process that, the policy induces on the Markov decision process (Sutton and Barto, 2018, Sect. 3.5). The sum has a finite value when, the discount factor is less than 1 and the rewards are bounded (Sutton and Barto, 2018, Sect. 3.3). The regret of online learning compares the accumulated loss with that of the best fixed choice in hindsight. The value the display needs no such comparison: a policy is better than another in a state if its value there is larger, and reinforcement learning methods seek a policy whose value is largest in every state (Sutton and Barto, 2018, Sect. 3.6). For a finite state space, a set of linear equations determines the value the display of a given policy exactly. Conditioning on the first action and the next state gives, for every state, in the state space, the linear Bellman equation, the state-value function of the policy at the state equals the sum over the arm in the action space of the policy the arm given the state the reward the state, the arm plus the discount factor the sum over the state in the state space of the probability of the state given the state, the arm the state-value function of the policy at the state with the expected immediate reward, the reward the state, the arm and the transition function, the probability of the state given the state, the arm of the Markov decision process (Sutton and Barto, 2018, Sect. 3.5). For the room, these are nine equations in nine unknowns, one per cell. The optimal policy of Fig. 1(b) earns 0.472 from the dock, and the shortcut policy of Fig. 1(a) earns minus 0.268, since it enters the wet cell on purpose. The random policy earns minus 0.614. The plan up, up, right, right, the moves the optimal policy intends from the dock, earns minus 0.011 when replayed as a fixed list on the slippery floor: after a slip, it continues from the wrong cell. Fig. 2 shows the value from the dock of the stochastic policy, the policy entry epsilon built on the optimal policy. It falls from 0.472 at epsilon equals 0 to minus 0.614 at epsilon equals 1, and a random move in one of ten steps already costs 0.067. A policy fails where its input fails. It maps the state, so a robot whose sensor reports only its row has to pick one move per row. The best such policy earns 0.402 from the dock against 0.472 with the cell known, since it cannot tell the wet cell from its dry neighbors in the same row. The remedy is a state built from the history of readings (Sutton and Barto, 2018, Sect. 17.3). The Bellman equation the display also presupposes the reward and the transition function of the Markov decision process, which a real robot does not know. Running the policy then estimates its value: 200 runs of the optimal policy from the dock give an average return of 0.484 with a standard error of 0.028, around the exact value 0.472 (Sutton and Barto, 2018, Ch. 5). Learning the policy itself from such runs is what Q-learning and policy gradient methods do. A deterministic policy is then a poor choice while learning, since it never tries a move it does not already prefer, and the stochastic policy, the policy entry epsilon of Fig. 2 gives up value, 0.067 at epsilon equals 0.1, for that exploration."
    },
    "synonyms": [],
    "see_also": [
@@ -12180,7 +12180,7 @@
    "notebook": "https://dictionaryofml.org/terms/policy.ipynb",
    "sha256": {
     "policy.ipynb": "5a468db3b015a080badf738839975174b9bf60a5502106553732a5cb39a62741",
-    "policy.md": "ea9d5ec6def794ddbcfffa1caf5063bf4dcad29e957adf586c251c4926c282e7",
+    "policy.md": "3bdec168d4465261c7bf7c1069ff929712a3dfd2aea6c5a982e4519e91becea2",
     "policy.py": "53cd24bfaee693a058feadc0e6098871561490bd2f788972acec818d8622de9f",
     "policy.tex": "7dd22379b5f6aca4683bb86ba0546eee4bc4c4d2b27a0b2918921ef7cc615052"
    }
@@ -12244,7 +12244,7 @@
    "notebook": "https://dictionaryofml.org/terms/ppca.ipynb",
    "sha256": {
     "ppca.ipynb": "e4ef1e43e714c0ac8e6d1ac297f801b79fead262fbe493bed783a71449e2165c",
-    "ppca.md": "3911eee38f9eb4cf661759df20e904649b21ec327ea730c2d46674d0185467ab",
+    "ppca.md": "7eb9c799350d685014268128be52f35814b7ed3ab4414917909cc38e8f8e337e",
     "ppca.py": "002b156832ba54f1e793469fb8399ebf9285ef8d687df62e22013e9bbcaef18d",
     "ppca.tex": "6c4690ca272c0bf4e60c18c8192573514c8546a18573b31347c6baeecc0442e1"
    }
@@ -12391,7 +12391,7 @@
    "notebook": "https://dictionaryofml.org/terms/pretraining.ipynb",
    "sha256": {
     "pretraining.ipynb": "e2a087d776196c8d9c6c711e9616a6b8d2c0f8327a97935de3ff05df797960ac",
-    "pretraining.md": "4b2debc5a2c949e02a2e61036c2f35431e3eb45e8ea6b4a5cc2e6f90a0f4f588",
+    "pretraining.md": "f8aa96422c422f123ada3831ed26f2fa99f0ec3c691eebaf513027095d7cea08",
     "pretraining.py": "47449a26d7866f89f0012371b77a88629056a7feb851923e1f57486b5850d2f3",
     "pretraining.tex": "d3195c3d10adbde1919adbb79b1f0d1efe7272b3b0536644d8ca5c9753874c89"
    }
@@ -12464,7 +12464,7 @@
    "notebook": "https://dictionaryofml.org/terms/probdist.ipynb",
    "sha256": {
     "probdist.ipynb": "fb2b623dcf99d2f190048a566d5f8f67e30cd23eded52db21bea9e651c649442",
-    "probdist.md": "cb1677f592379b48c4df11e4c8c524f900280c512d891c41490ee3ce2e3566a9",
+    "probdist.md": "6de7c91cbf99f8f7663060b4c323dbc9bd34ca3b73e08226749b4e10864fa6f5",
     "probdist.py": "a6ca81546903016201b14af919ba54ff5e656512eadafbd93a082170a2208687",
     "probdist.tex": "766612e2ec66c808feb97dbbc4d65cc8ab13e28cc77bbe775a3ea6e45a37b298"
    }
@@ -12580,7 +12580,7 @@
    "notebook": "https://dictionaryofml.org/terms/projection.ipynb",
    "sha256": {
     "projection.ipynb": "4b5f623e5d9e8b673c5f76fe0b26bd88b16856bf589d8e9f114409d0d4eafaea",
-    "projection.md": "87ea391f8fb915fee4966ee9ff8100911f8688cd41d2c9158b7174a288324ea4",
+    "projection.md": "ec1516e4c8a5e766d619b087691b314da5cf0bb64fb06b9868dde09bc2e5df21",
     "projection.py": "c2191dcb67245b9ef8ab04af342ca71e9ae4e2e3aafc370a4596c6d1f871a59d",
     "projection.tex": "2f57de5d33e66f873035460eeb9c52ee5749c565ec9b0071eb8f994ed7f127b3"
    }
@@ -12725,7 +12725,7 @@
    "notebook": "https://dictionaryofml.org/terms/randomexperiment.ipynb",
    "sha256": {
     "randomexperiment.ipynb": "ee334c5c83bcd36343f11b60c38bd1f8bc3d46d9a9b9dceae98e7617915715de",
-    "randomexperiment.md": "b30b778ff25bedc857f36618ca02106302b78455bf21c564d7ce9794e0d4157f",
+    "randomexperiment.md": "e0acbe7595afa5073afb3afbd08c25dc020c7496a6fbabb4e9a5e9b169b82816",
     "randomexperiment.py": "c36d1180614be15571e5824447dca3f5b549c56f2f259586e7a480eb95de02ab",
     "randomexperiment.tex": "083e0eaf25f488a7ba0975bf08d34c8625d814031b6a49fffd31102e34052c10"
    }
@@ -12782,7 +12782,7 @@
    "notebook": "https://dictionaryofml.org/terms/randomforest.ipynb",
    "sha256": {
     "randomforest.ipynb": "b1c03e17d2c73557fd9b8959984d4ebfe578a933234020a26003acff755fff22",
-    "randomforest.md": "a6d6e9170c6f048149556d06c72366862ed701f712e6d307160d2b69eecae8df",
+    "randomforest.md": "26436798af3ab6dcef330c2559da674bf641c7901b8e56007aea1d3f6927c8bc",
     "randomforest.py": "7c218345dc9d8e1eb5cd84edf65582108e83aa4e47419e5e6edfce8b3b390b16",
     "randomforest.tex": "40cb735926b76f812b4a6fd8959a2a756c7a17dba9f5f8622497ffa3af8b9df2"
    }
@@ -12861,7 +12861,7 @@
    "notebook": "https://dictionaryofml.org/terms/randomprojection.ipynb",
    "sha256": {
     "randomprojection.ipynb": "25e9f5d7674676c7fcbb3e87102dd67ef44de2a2e0743a39ead15cbb0a3345f3",
-    "randomprojection.md": "c37330d73b00dd8cefc2c185aed2adfb1ee3433d4fe4ec6819e313464a43dfe6",
+    "randomprojection.md": "f88fff6471ce61e969687cd224d43f265e39d41c16ba50b9f52664997d0a5d51",
     "randomprojection.py": "4beb87e228037b950b93d3ccad12c4948de2731dd12d0190610606bd079fd86c",
     "randomprojection.tex": "c14240431b52beef33523c573b1ba81f86da221987387cd57bd64bbf0eda342c"
    }
@@ -12977,7 +12977,7 @@
    "description": "Consider a robot on the 4 × 4 gridworld of Fig. 1: a grid of cells, the cell in row r and column c written ⟨ r, c ⟩, with a wall at ⟨ 2, 2 ⟩ and a goal at ⟨ 3, 3 ⟩. At each time step, the robot moves up, down, left or right. A move into the wall or the boundary leaves it in place. Every move yields a reward of -1, while the move that enters the goal yields a reward of +1 and results in a stand still. RL is the task of learning, from such interaction, to choose actions that eventually reach the goal. The learner is not told which action is correct but must discover the actions that yield the most reward by trying them, and an action affects not only the immediate reward but also the next state and, through it, all later rewards. These two properties, trial-and-error search and delayed reward, distinguish RL from other forms of learning (Sutton and Barto, 2018, Sect. 1.1). The standard mathematical model of an RL application is a Markov decision process (Sutton and Barto, 2018, Sect. 1.1): a state space S, an action space A, the conditional probability distribution of the next state and reward given the current state and action, and a discount factor γ ∈ [0, 1]. The conditional probability distribution of the next state alone is the transition function. An agent interacts with its environment in time steps t = 1, 2, …: it observes the state s(t), chooses an action a(t), and receives the reward r(t+1) and the next state s(t+1) (Sutton and Barto, 2018, Sect. 3.1). The actions are chosen by a policy π, which for a stochastic policy is a conditional probability distribution P(a | s) over the actions given the state. The quantity to be maximized is the return, the discounted sum of the rewards to come, G(t) = Σk=0∞ γk r(t+k+1), where the discount factor γ weighs later rewards less (Sutton and Barto, 2018, Sect. 3.3). The state-value function of a policy, \\[\n\t\t\tv_{\\pi}(s) :=\n\t\t\t\\mathbb{E}_{\\pi} \\big\\{ G^{(t)} \\mid s^{(t)} = s \\big\\} \\text{,}\n\t\t\\] is the expected return from a state when the actions are chosen by π (Sutton and Barto, 2018, Sect. 3.5). An optimal policy π* is one whose state-value function is at least that of every other policy at every state (Sutton and Barto, 2018, Sect. 3.6). In the gridworld with γ = 1, a shortest route of d moves earns -1 for each of its first d - 1 moves and +1 for the last, so v*(s) = -(d-1) + 1 = 2 - d. As a special case of machine learning, RL also trains a model on data: a policy is the hypothesis of RL. The two properties named above set it apart from supervised learning. The first, trial-and-error search, is the construction of the loss function. A supervised learning method holds the label of each data point and can evaluate the loss of every candidate hypothesis and its predictions. An RL method can evaluate the loss, the negative reward, only for the action it took, since the rewards of the actions not taken are not observed. The second, delayed reward, is that the loss at time step t depends on the previous actions. RL is not unsupervised learning either: it maximizes a reward signal instead of finding structure in unlabeled data points (Sutton and Barto, 2018, Sect. 1.1). Within RL itself, methods differ in the amount of information about the environment required upfront, from a known Markov decision process to nothing beyond the observed rewards (Sutton and Barto, 2018, Sect. 1.3). If the Markov decision process is known, methods such as value iteration and policy iteration compute an optimal policy before the agent executes it (Sutton and Barto, 2018, Ch. 4). A policy is greedy with respect to a value function v if it maximizes, at every state s ∈ S, the expected immediate reward plus the discounted value of the next state. It therefore chooses an action in argmaxa ∈ A E { r(t+1) + γ v(s(t+1)) | s(t) = s, a(t) = a } (Sutton and Barto, 2018, Sect. 4.2). Value iteration and policy iteration use two facts. The state-value function of a policy is the fixed point of its Bellman operator, which iterative policy evaluation reaches from any starting value function (Sutton and Barto, 2018, Sect. 4.1). And the policy that is greedy with respect to vπ is at least as good as π (Sutton and Barto, 2018, Sect. 4.2). When the Markov decision process is not known, an RL method has to learn from the interaction itself, and every reward it observes is that of an action it has taken. This forces a trade-off between exploration, trying actions whose reward is unknown, and exploitation, choosing the actions found best so far (Sutton and Barto, 2018, Sect. 1.1). Q-learning learns the action-value function q*(s, a), the expected return of taking a in s and following π* afterwards, from the rewards of the actions it tries, updating after each time step (Sutton and Barto, 2018, Sect. 6.5). Other methods learn the policy directly (Sutton and Barto, 2018, Ch. 13), or estimate a model of the environment and plan with it (Sutton and Barto, 2018, Ch. 8). Two special cases of the Markov decision process remove the delayed reward and leave only the trade-off between exploration and exploitation (Sutton and Barto, 2018, Sect. 2.1). The first has a single state: the transition function yields that state whatever the action, so the return is a sum of rewards that each depend on the current action alone. The single-state case is the multiarmed bandit (Sutton and Barto, 2018, Ch. 2). An ad server that shows one of ten banners and observes the clicks of the banner shown, but not of the nine it withheld, faces this case (Bubeck and Cesa-Bianchi, 2012). The upper confidence bound method handles it by adding to the sample mean of each action a confidence term that shrinks with the number of times the action was chosen (Auer et al., 2002, Thm. 1; Bubeck and Cesa-Bianchi, 2012). The second case keeps several states but draws s(t) from a fixed probability distribution that does not depend on the actions taken. The action at time t then changes the reward r(t+1) and nothing else, and the state is called the context (Sutton and Barto, 2018, Sect. 2.9). The second case is the contextual bandit. The learning task is to learn a hypothesis that maps a context to an action, which has the form of a supervised learning problem, except that the loss is still observed only for the action taken. News recommendation is an instance: the context is the visitor profile, the action is the article placed on the front page, and the reward is the click (Li et al., 2010). RL is often a form of online learning: the agent learns while it acts, and the data points it learns from arrive one per time step and depend on its current policy (Sutton and Barto, 2018, Sect. 1.1). Offline RL instead learns a policy from a fixed dataset of recorded interactions, without acting in the environment during training (Levine et al., 2020). The exploration is then fixed by whoever collected the dataset. RL can also be scored the way online learning is, by the regret against the best fixed policy in hindsight (Jaksch et al., 2010, Sect. 2). The UCRL2 method attains it: in a Markov decision process with S states and A actions, its regret after T steps is at most a constant times S √(A T ln(T/δ)) with probability at least 1 - δ, for any δ ∈ (0,1) and any T > 1 (Jaksch et al., 2010, Thm. 2). The constant depends on how many steps it takes to reach any state from any other, which is the price of the state carried between steps: an online learning bound has no such term, because there the losses do not depend on the method's own past.",
    "spoken": {
     "abstract": "Reinforcement learning (RL) is the task of learning to act optimally within some environment. The actions are taken by an agent based on observations about the environment. The standard mathematical model of the interaction between agent and environment is a Markov decision process. An MDP includes a transition function, the conditional probability distribution of the next state given the current state and action. Another component of an MDP is a reward function that maps each pair of state and action to a reward value, which can be interpreted as a negative loss value. RL differs from supervised learning in the construction of the loss function: at each time step, the reward is observed only for the action taken, and it depends on previous actions, which forces a trade-off between exploring new actions and exploiting the ones found best.",
-    "description": "Consider a robot on the 4 times 4 gridworld of Fig. 1: a grid of cells, the cell in row r and column c written gridcell r c, with a wall at gridcell 2 2 and a goal at gridcell 3 3. At each time step, the robot moves up, down, left or right. A move into the wall or the boundary leaves it in place. Every move yields a reward of minus 1, while the move that enters the goal yields a reward of plus 1 and results in a stand still. RL is the task of learning, from such interaction, to choose actions that eventually reach the goal. The learner is not told which action is correct but must discover the actions that yield the most reward by trying them, and an action affects not only the immediate reward but also the next state and, through it, all later rewards. These two properties, trial-and-error search and delayed reward, distinguish RL from other forms of learning (Sutton and Barto, 2018, Sect. 1.1). The standard mathematical model of an RL application is a Markov decision process (Sutton and Barto, 2018, Sect. 1.1): a state space statespace, an action space actionspace, the conditional probability distribution of the next state and reward given the current state and action, and a discount factor, in 0, 1. The conditional probability distribution of the next state alone is the transition function. An agent interacts with its environment in time steps t equals 1, 2, and so on: it observes the state, at time t, chooses an action, the arm at time t, and receives the reward, to the power t plus 1 and the next state, to the power t plus 1 (Sutton and Barto, 2018, Sect. 3.1). The actions are chosen by a policy, which for a stochastic policy is a conditional probability distribution, of the arm given the state over the actions given the state. The quantity to be maximized is the return, the discounted sum of the rewards to come, the return at time t equals the sum over k equals 0 up to infinity of the discount factor to the power k the reward to the power t plus k plus 1, where the discount factor weighs later rewards less (Sutton and Barto, 2018, Sect. 3.3). The state-value function of a policy, statevaluefunc the policy the state is defined as the expectation of entry the policy the return at time t given the state at time t equals the state is the expected return from a state when the actions are chosen by, the policy (Sutton and Barto, 2018, Sect. 3.5). An optimal policy optpolicy is one whose state-value function is at least that of every other policy at every state (Sutton and Barto, 2018, Sect. 3.6). In the gridworld with, the discount factor equals 1, a shortest route of d moves earns minus 1 for each of its first d minus 1 moves and plus 1 for the last, so optstatevaluefunc the state equals minus d minus 1 plus 1 equals 2 minus d. As a special case of machine learning, RL also trains a model on data: a policy is the hypothesis of RL. The two properties named above set it apart from supervised learning. The first, trial-and-error search, is the construction of the loss function. A supervised learning method holds the label of each data point and can evaluate the loss of every candidate hypothesis and its predictions. An RL method can evaluate the loss, the negative reward, only for the action it took, since the rewards of the actions not taken are not observed. The second, delayed reward, is that the loss at time step t depends on the previous actions. RL is not unsupervised learning either: it maximizes a reward signal instead of finding structure in unlabeled data points (Sutton and Barto, 2018, Sect. 1.1). Within RL itself, methods differ in the amount of information about the environment required upfront, from a known Markov decision process to nothing beyond the observed rewards (Sutton and Barto, 2018, Sect. 1.3). If the Markov decision process is known, methods such as value iteration and policy iteration compute an optimal policy before the agent executes it (Sutton and Barto, 2018, Ch. 4). A policy is greedy with respect to a value function valuefunc if it maximizes, at every state, in statespace, the expected immediate reward plus the discounted value of the next state. It therefore chooses an action in, the maximizer over the arm in actionspace of the expectation of the reward to the power t plus 1 plus the discount factor valuefunc the state to the power t plus 1 given the state at time t equals the state, the arm at time t equals the arm (Sutton and Barto, 2018, Sect. 4.2). Value iteration and policy iteration use two facts. The state-value function of a policy is the fixed point of its Bellman operator, which iterative policy evaluation reaches from any starting value function (Sutton and Barto, 2018, Sect. 4.1). And the policy that is greedy with respect to statevaluefunc the policy is at least as good as, the policy (Sutton and Barto, 2018, Sect. 4.2). When the Markov decision process is not known, an RL method has to learn from the interaction itself, and every reward it observes is that of an action it has taken. This forces a trade-off between exploration, trying actions whose reward is unknown, and exploitation, choosing the actions found best so far (Sutton and Barto, 2018, Sect. 1.1). Q-learning learns the action-value function optactionvalue the state, the arm, the expected return of taking, the arm in, the state and following optpolicy afterwards, from the rewards of the actions it tries, updating after each time step (Sutton and Barto, 2018, Sect. 6.5). Other methods learn the policy directly (Sutton and Barto, 2018, Ch. 13), or estimate a model of the environment and plan with it (Sutton and Barto, 2018, Ch. 8). Two special cases of the Markov decision process remove the delayed reward and leave only the trade-off between exploration and exploitation (Sutton and Barto, 2018, Sect. 2.1). The first has a single state: the transition function yields that state whatever the action, so the return is a sum of rewards that each depend on the current action alone. The single-state case is the multiarmed bandit (Sutton and Barto, 2018, Ch. 2). An ad server that shows one of ten banners and observes the clicks of the banner shown, but not of the nine it withheld, faces this case (Bubeck and Cesa-Bianchi, 2012). The upper confidence bound method handles it by adding to the sample mean of each action a confidence term that shrinks with the number of times the action was chosen (Auer et al., 2002, Thm. 1; Bubeck and Cesa-Bianchi, 2012). The second case keeps several states but draws, the state at time t from a fixed probability distribution that does not depend on the actions taken. The action at time t then changes the reward, to the power t plus 1 and nothing else, and the state is called the context (Sutton and Barto, 2018, Sect. 2.9). The second case is the contextual bandit. The learning task is to learn a hypothesis that maps a context to an action, which has the form of a supervised learning problem, except that the loss is still observed only for the action taken. News recommendation is an instance: the context is the visitor profile, the action is the article placed on the front page, and the reward is the click (Li et al., 2010). RL is often a form of online learning: the agent learns while it acts, and the data points it learns from arrive one per time step and depend on its current policy (Sutton and Barto, 2018, Sect. 1.1). Offline RL instead learns a policy from a fixed dataset of recorded interactions, without acting in the environment during training (Levine et al., 2020). The exploration is then fixed by whoever collected the dataset. RL can also be scored the way online learning is, by the regret against the best fixed policy in hindsight (Jaksch et al., 2010, Sect. 2). The UCRL2 method attains it: in a Markov decision process with S states and nractions actions, its regret after, the number of iterations steps is at most a constant times S the square root of nractions the number of iterations the natural logarithm of the number of iterations divided by delta with probability at least 1 minus delta, for any delta in 0, 1 and any, the number of iterations is greater than 1 (Jaksch et al., 2010, Thm. 2). The constant depends on how many steps it takes to reach any state from any other, which is the price of the state carried between steps: an online learning bound has no such term, because there the losses do not depend on the method's own past."
+    "description": "Consider a robot on the 4 times 4 gridworld of Fig. 1: a grid of cells, the cell in row r and column c written, the cell in row r and column c, with a wall at, the cell in row 2 and column 2 and a goal at, the cell in row 3 and column 3. At each time step, the robot moves up, down, left or right. A move into the wall or the boundary leaves it in place. Every move yields a reward of minus 1, while the move that enters the goal yields a reward of plus 1 and results in a stand still. RL is the task of learning, from such interaction, to choose actions that eventually reach the goal. The learner is not told which action is correct but must discover the actions that yield the most reward by trying them, and an action affects not only the immediate reward but also the next state and, through it, all later rewards. These two properties, trial-and-error search and delayed reward, distinguish RL from other forms of learning (Sutton and Barto, 2018, Sect. 1.1). The standard mathematical model of an RL application is a Markov decision process (Sutton and Barto, 2018, Sect. 1.1): a state space, an action space, the conditional probability distribution of the next state and reward given the current state and action, and a discount factor, in 0, 1. The conditional probability distribution of the next state alone is the transition function. An agent interacts with its environment in time steps t equals 1, 2, and so on: it observes the state, at time t, chooses an action, the arm at time t, and receives the reward, to the power t plus 1 and the next state, to the power t plus 1 (Sutton and Barto, 2018, Sect. 3.1). The actions are chosen by a policy, which for a stochastic policy is a conditional probability distribution, of the arm given the state over the actions given the state. The quantity to be maximized is the return, the discounted sum of the rewards to come, the return at time t equals the sum over k equals 0 up to infinity of the discount factor to the power k the reward to the power t plus k plus 1, where the discount factor weighs later rewards less (Sutton and Barto, 2018, Sect. 3.3). The state-value function of a policy, the state-value function of the policy at the state is defined as the expectation of entry the policy the return at time t given the state at time t equals the state is the expected return from a state when the actions are chosen by, the policy (Sutton and Barto, 2018, Sect. 3.5). An optimal policy is one whose state-value function is at least that of every other policy at every state (Sutton and Barto, 2018, Sect. 3.6). In the gridworld with, the discount factor equals 1, a shortest route of d moves earns minus 1 for each of its first d minus 1 moves and plus 1 for the last, so, the state-value function of an optimal policy at the state equals minus d minus 1 plus 1 equals 2 minus d. As a special case of machine learning, RL also trains a model on data: a policy is the hypothesis of RL. The two properties named above set it apart from supervised learning. The first, trial-and-error search, is the construction of the loss function. A supervised learning method holds the label of each data point and can evaluate the loss of every candidate hypothesis and its predictions. An RL method can evaluate the loss, the negative reward, only for the action it took, since the rewards of the actions not taken are not observed. The second, delayed reward, is that the loss at time step t depends on the previous actions. RL is not unsupervised learning either: it maximizes a reward signal instead of finding structure in unlabeled data points (Sutton and Barto, 2018, Sect. 1.1). Within RL itself, methods differ in the amount of information about the environment required upfront, from a known Markov decision process to nothing beyond the observed rewards (Sutton and Barto, 2018, Sect. 1.3). If the Markov decision process is known, methods such as value iteration and policy iteration compute an optimal policy before the agent executes it (Sutton and Barto, 2018, Ch. 4). A policy is greedy with respect to a value function if it maximizes, at every state, in the state space, the expected immediate reward plus the discounted value of the next state. It therefore chooses an action in, the maximizer over the arm in the action space of the expectation of the reward to the power t plus 1 plus the discount factor the value function the state to the power t plus 1 given the state at time t equals the state, the arm at time t equals the arm (Sutton and Barto, 2018, Sect. 4.2). Value iteration and policy iteration use two facts. The state-value function of a policy is the fixed point of its Bellman operator, which iterative policy evaluation reaches from any starting value function (Sutton and Barto, 2018, Sect. 4.1). And the policy that is greedy with respect to, the state-value function of the policy is at least as good as, the policy (Sutton and Barto, 2018, Sect. 4.2). When the Markov decision process is not known, an RL method has to learn from the interaction itself, and every reward it observes is that of an action it has taken. This forces a trade-off between exploration, trying actions whose reward is unknown, and exploitation, choosing the actions found best so far (Sutton and Barto, 2018, Sect. 1.1). Q-learning learns the action-value function, of an optimal policy at the state, the arm, the expected return of taking, the arm in, the state and following, an optimal policy afterwards, from the rewards of the actions it tries, updating after each time step (Sutton and Barto, 2018, Sect. 6.5). Other methods learn the policy directly (Sutton and Barto, 2018, Ch. 13), or estimate a model of the environment and plan with it (Sutton and Barto, 2018, Ch. 8). Two special cases of the Markov decision process remove the delayed reward and leave only the trade-off between exploration and exploitation (Sutton and Barto, 2018, Sect. 2.1). The first has a single state: the transition function yields that state whatever the action, so the return is a sum of rewards that each depend on the current action alone. The single-state case is the multiarmed bandit (Sutton and Barto, 2018, Ch. 2). An ad server that shows one of ten banners and observes the clicks of the banner shown, but not of the nine it withheld, faces this case (Bubeck and Cesa-Bianchi, 2012). The upper confidence bound method handles it by adding to the sample mean of each action a confidence term that shrinks with the number of times the action was chosen (Auer et al., 2002, Thm. 1; Bubeck and Cesa-Bianchi, 2012). The second case keeps several states but draws, the state at time t from a fixed probability distribution that does not depend on the actions taken. The action at time t then changes the reward, to the power t plus 1 and nothing else, and the state is called the context (Sutton and Barto, 2018, Sect. 2.9). The second case is the contextual bandit. The learning task is to learn a hypothesis that maps a context to an action, which has the form of a supervised learning problem, except that the loss is still observed only for the action taken. News recommendation is an instance: the context is the visitor profile, the action is the article placed on the front page, and the reward is the click (Li et al., 2010). RL is often a form of online learning: the agent learns while it acts, and the data points it learns from arrive one per time step and depend on its current policy (Sutton and Barto, 2018, Sect. 1.1). Offline RL instead learns a policy from a fixed dataset of recorded interactions, without acting in the environment during training (Levine et al., 2020). The exploration is then fixed by whoever collected the dataset. RL can also be scored the way online learning is, by the regret against the best fixed policy in hindsight (Jaksch et al., 2010, Sect. 2). The UCRL2 method attains it: in a Markov decision process with S states and, the number of actions actions, its regret after, the number of iterations steps is at most a constant times S the square root of the number of actions the number of iterations the natural logarithm of the number of iterations divided by delta with probability at least 1 minus delta, for any delta in 0, 1 and any, the number of iterations is greater than 1 (Jaksch et al., 2010, Thm. 2). The constant depends on how many steps it takes to reach any state from any other, which is the price of the state carried between steps: an online learning bound has no such term, because there the losses do not depend on the method's own past."
    },
    "synonyms": [],
    "see_also": [
@@ -13122,7 +13122,7 @@
    "notebook": "https://dictionaryofml.org/terms/reward.ipynb",
    "sha256": {
     "reward.ipynb": "8e25e9fdabf283070af612bc28976de0c2c435478e3baba0e576eb286a851954",
-    "reward.md": "705ab6babd5f6d8baf1aa2cb0a9cb9bbc31f3838b0b3d82773cf90705166246e",
+    "reward.md": "4215cfaf42c2c3d2e9b67c45048086cbc9a1f9e7be62a8ef222ff2d6793113f0",
     "reward.py": "397ec6ab402d5d8863fdd23e1628326dd20b5507bab94603910af84b1300573d",
     "reward.tex": "c9f3ba4ccae62b28c1ed64da55f18c2b68362e9a0c61eaac1938951ef6b9f028"
    }
@@ -13204,7 +13204,7 @@
    "notebook": "https://dictionaryofml.org/terms/ridgeregression.ipynb",
    "sha256": {
     "ridgeregression.ipynb": "623f5291a358de0077f380aaa5cea9a7e828b4a70108ebf68e169c7f34b1cb00",
-    "ridgeregression.md": "329dfee7597ec38a8bb49f12acd1d5e27a8e9d8d3b734d4be52c143cd9219135",
+    "ridgeregression.md": "98da8b20096ac9f2fd2a447929dce5f3adc6448e2b715106c984bea0286a9131",
     "ridgeregression.py": "ce1c42410b2d2ceed60fb3d8671a4ca9c426484ba01b182cf53a20cdb9434204",
     "ridgeregression.tex": "b9690b3828cffffe4cb3891000e063d9709e97976ec933817c4943f0e4d6a11e"
    }
@@ -13308,7 +13308,7 @@
    "notebook": "https://dictionaryofml.org/terms/rpca.ipynb",
    "sha256": {
     "rpca.ipynb": "b9946e2f9341cd46d3504d909c2af6b6554685e650360184e6eaa7b96da0ecc3",
-    "rpca.md": "fb855b28461b13c3b1f0c22624dadd2031a3f7f20b177e7e0b3e8c3190d06a7f",
+    "rpca.md": "ed4e92de30b261f29288becbe9be39dba587db5892d6e9a1968248fcf1e7797d",
     "rpca.py": "5e9ce9b9173baec692c95fb2e10fc256eea163c9d5d4eff75ff3acef7cf9dc50",
     "rpca.tex": "0e3d860c8fec884448c40ea44e7295b4fdb22a6ab49e28586203eb577390da0e"
    }
@@ -13379,7 +13379,7 @@
    "notebook": "https://dictionaryofml.org/terms/rv.ipynb",
    "sha256": {
     "rv.ipynb": "c60892dca0985a993d55117218bcee23bd4ffac23ae4736f1d08bfd78d360992",
-    "rv.md": "3588208ad87fb40f146a13d1add08e409d440b6a63ce02f8c1d461eb8345adf6",
+    "rv.md": "c461a1880698e3999870c6b9e6d6fa8455c1d500d4f9eaed57acdb8ceb0dd331",
     "rv.py": "cbbf2a5db98c21896438b75fa3ed3ef6dcc4220f09cade38d6138f798d828656",
     "rv.tex": "6da6f98574d98d6895714fd30608cd3033f6e279a87ae774ee647075bf18d02f"
    }
@@ -13468,7 +13468,7 @@
    "notebook": "https://dictionaryofml.org/terms/samplecovmtx.ipynb",
    "sha256": {
     "samplecovmtx.ipynb": "25e24ebadb5bffd4d81653da162a66d8b05144dcfb2c5f6b12960ef7da667605",
-    "samplecovmtx.md": "462ddc0ab689ab508b9a430e563b9308786ce5c369de8075257b43842c6cce11",
+    "samplecovmtx.md": "9d51af259357d96b4eff55c132650a35bf91149774777c5f30fbfef16266ec9e",
     "samplecovmtx.py": "b2e9ddcf9cc835bcb1d85f10e878f6197f92b781dd75f02ac421c142ef0476a9",
     "samplecovmtx.tex": "ebb1ea380540cf0de339a5eea080a0f91efb6f5b793592731770ca0c995ca9ce"
    }
@@ -13585,7 +13585,7 @@
    "notebook": "https://dictionaryofml.org/terms/samplesize.ipynb",
    "sha256": {
     "samplesize.ipynb": "14265128f04c132e6bd79f2a2a5b56515f1ffc06a4aa200c444090b51b34ccda",
-    "samplesize.md": "73471848d70306eb0d82314f355cf4ac629629226eba6fe6d64bafba485646f3",
+    "samplesize.md": "1167242498531e5f8e24050cd8afc3013833216196086b1e5eb8e6b6d123480c",
     "samplesize.py": "96fd1537710f2473a736527f98d3755c17faa535e20eddbadfe1f54c6c83c684",
     "samplesize.tex": "ef155a168682b53f1d1680895153592172d1cc8684bee6a31ec5d8e5bdf885af"
    }
@@ -13661,7 +13661,7 @@
    "notebook": "https://dictionaryofml.org/terms/scatterplot.ipynb",
    "sha256": {
     "scatterplot.ipynb": "eaefdf168a24abc77d2034078e5f6c750f65de3031cba34de6ee4e5acdff3d3a",
-    "scatterplot.md": "8d4e36aa8872039cc36e3632e89a01230086b8fa79853ec39a8b0562fb57eee6",
+    "scatterplot.md": "0c4006e1c631ddc0dd4e3cad876757b26d15abb04f37ae0d9c800ac4d67514a5",
     "scatterplot.py": "59549180562cfb38fc8f8f3ee73fac7e20d3e7e5d1e6af36b23c02212bc8c100",
     "scatterplot.tex": "895c457aafccd144c30d4086d23cd2958392c6f060bb03f3498fd010af217d85"
    }
@@ -13820,7 +13820,7 @@
    "notebook": "https://dictionaryofml.org/terms/selfsupervisedlearning.ipynb",
    "sha256": {
     "selfsupervisedlearning.ipynb": "cbf7af0338d1d98c3203bfbd63df0ddb44be4820912d57268192d6a2c37956fa",
-    "selfsupervisedlearning.md": "cb40079cf37be78f55f6b704c1a0ca9e4de84a9c04453936a895474ea3105eb9",
+    "selfsupervisedlearning.md": "17d0189983c04e0de7dd247fbf93b01b04858b6aa2a5287d38ca31b82e7a124b",
     "selfsupervisedlearning.py": "7b092bc431e57c4f263865777dea83aa15456be43db018a3e6e11ef9a6da8eea",
     "selfsupervisedlearning.tex": "15d8f66febcb06a73cede118d3c601b0b346321b37707f52c9893b0c0a65b988"
    }
@@ -13922,7 +13922,7 @@
    "notebook": "https://dictionaryofml.org/terms/sensattr.ipynb",
    "sha256": {
     "sensattr.ipynb": "6171a027fb56906c07c7d18ac9ca27dd3d356fe3ad5417c6fd2d924d143100d2",
-    "sensattr.md": "ffada3aa49cc9a5ebe107a96deb76fa017356df58564f9eb2fddcfe6075446a1",
+    "sensattr.md": "2d4042aff2dde664c6f9bf14372c89c0179fa5fcee31dfa839e1db759365081c",
     "sensattr.py": "49ca6c46baf1c971a591696510a588083e6a9a707ea32cfa4d6d1f914b02610e",
     "sensattr.tex": "d65fd8a144adf74f5415ef650edae240f085c54a57dbe126500eb2e5947fcd48"
    }
@@ -14003,7 +14003,7 @@
    "notebook": "https://dictionaryofml.org/terms/sigmoid.ipynb",
    "sha256": {
     "sigmoid.ipynb": "9ccb8f4be35d5180bfc5c0558352241076217e6cdfd4403ef28316d43041800a",
-    "sigmoid.md": "1534ffe63ea4030435b574b8f8995e9d81ce93aa67707ce508a021a0ca36e729",
+    "sigmoid.md": "f78e619f1c4f3645d876b79c0a13f565599f81dba399504927f4cbca46dab6c8",
     "sigmoid.py": "dc93b657d49e37e7d58176bdc8f68ccbd7107adabe394072085c73f713f80d42",
     "sigmoid.tex": "8a1a86721947e54418d844064cbe03f4a26644a87abb92a667c8bcaf923476ed"
    }
@@ -14142,7 +14142,7 @@
    "notebook": "https://dictionaryofml.org/terms/sobolevspace.ipynb",
    "sha256": {
     "sobolevspace.ipynb": "f74490d4f633867cbdd56dd6c61f95c8f4b75b4eaf98da6ca90f15982d1926fb",
-    "sobolevspace.md": "bed58fd50aae0f7a2d1af238d69588c662a846518c3e58f568abd042b1d8aa5f",
+    "sobolevspace.md": "ed242df3dd3b7dafd02d8de121b6aea1d3d33747ade7647351d090044bccdf83",
     "sobolevspace.py": "55077613106eafc158ab3f148ae9394a387c58002b33fa876b81e5c836758a6c",
     "sobolevspace.tex": "6e58499b78e494f5470e1485fe559dc998862571619d39a6ce6c04c472ccac2d"
    }
@@ -14242,7 +14242,7 @@
    "notebook": "https://dictionaryofml.org/terms/softclustering.ipynb",
    "sha256": {
     "softclustering.ipynb": "a4a6d7d471256e2d5fa3761667857e05a7485470e0546891edfae142ab5d623e",
-    "softclustering.md": "934008de6fa99a297e1e0546e0a6d93623ac93f4c0ce8c2af62af14b5b651f4c",
+    "softclustering.md": "3e78976695e11af296f64e264c0459e039d45c4e21ff8f2c6d36410b7ec86d32",
     "softclustering.py": "b17cfe5c19f13f258197c6e252dc92f9528a3f3b4aa81f1692558559a5baf970",
     "softclustering.tex": "7b01602f4e199607bf8e1621cb2e2f480d37fa31b72ef95758182feb1c4faee0"
    }
@@ -14367,7 +14367,7 @@
    "notebook": "https://dictionaryofml.org/terms/specclustering.ipynb",
    "sha256": {
     "specclustering.ipynb": "442b0540720664c13023c10224bba22ddcb65bbc151f5f93984f88fd0bed8ea4",
-    "specclustering.md": "f4deaf886d45b018adff5fb328180e5260ae56867484b123eaba7ba7172a88f3",
+    "specclustering.md": "4a4e6ff6e37dc27665567cc58c9a7aeae2aad930937c0b953d9846a961ced732",
     "specclustering.py": "d56aae0e6339d19a22725dd487b98c27f2d283850298f434ab67c5caccf27d2f",
     "specclustering.tex": "26f5c6ea7d90f8196bbe2e4624782561e48e0964b12f6b0a0164170c71d8d2eb"
    }
@@ -14446,7 +14446,7 @@
    "notebook": "https://dictionaryofml.org/terms/spectraldecomp.ipynb",
    "sha256": {
     "spectraldecomp.ipynb": "7e679ad1474336414db484300a875743dec94d37e17547723b8ff0ca4518b529",
-    "spectraldecomp.md": "820fd0bb8cde1883a3e1e210c9f6d7185161577e7b1e6799325c1c8ac9bdce32",
+    "spectraldecomp.md": "b445b2a03759d716b19a1307fac73bf636d9c2527b74a69e1cff85051f5741ad",
     "spectraldecomp.py": "60b03bffdbd1b2af96bec056b7bcfa59df7d8aa4e827e80c1d19a90b627f5dfe",
     "spectraldecomp.tex": "ac1d26eb40a81e7758a8c53d642779b9f2c1842134a9ee046125dffe481209e0"
    }
@@ -14507,7 +14507,7 @@
    "notebook": "https://dictionaryofml.org/terms/spectrum.ipynb",
    "sha256": {
     "spectrum.ipynb": "263a20f573149438d8dfed9d5b5b40d742a1cd1df39e95743245cf1a161c77fc",
-    "spectrum.md": "bfbc34fa6da489575ad64f5785e3c45e85b611aec0f91175423371829ae79752",
+    "spectrum.md": "7b6faf1615b6d6b86fef288172b3d8a3c487d883d00a5a441fae0a20daafe80f",
     "spectrum.py": "2800b919bcc8aa3913241b379b67d66dc03c747c9134dad7984a9355ffb31e57",
     "spectrum.tex": "6074f81dbe35adf0dd5c9aec32cb66094aafa64279b917917380338acb3f6b61"
    }
@@ -14611,7 +14611,7 @@
    "notebook": "https://dictionaryofml.org/terms/sqerrloss.ipynb",
    "sha256": {
     "sqerrloss.ipynb": "6599792280830b87e6c1850a3965dbd9bd15c67180bd3577c8eec29b36503502",
-    "sqerrloss.md": "c4ab714b0773fdca1dde7527d71f4334b0d10af347d8e1f6005b1ffbae33fb89",
+    "sqerrloss.md": "940ad4ab9b817f33ef9a768beb299ebcc174ac6fc46e33224db5d59fa5e556a5",
     "sqerrloss.py": "43de842ad8ae4537cd80a500061852b4b672e8fce624666add9e712c7c0f01fe",
     "sqerrloss.tex": "31b91055fff1751e40609575a4a574d1fbe463939407693eadde813e83cb4f96"
    }
@@ -14698,7 +14698,7 @@
    "notebook": "https://dictionaryofml.org/terms/stochGD.ipynb",
    "sha256": {
     "stochGD.ipynb": "99e07f2c6171a764c695aa82e7ec656853bcf067ae925df22b816558515498bd",
-    "stochGD.md": "bff76836ca7785437f7508e3c789641b49ce800a2db9796f09e004568bf1db37",
+    "stochGD.md": "55025384d01d4b76d0192f3fd9d19bd09ed46fdb7642ccecf8a1851182c8aa48",
     "stochGD.py": "ea72354f672e5653868b58cc63fffd6fd5fa9ca13a4e5c34d6d15dbbf202ddf1",
     "stochGD.tex": "1dbb7a1300ebcddc4491ce22adbad3bf37eb0064781f93ed9c45f5d5eac2f538"
    }
@@ -14727,7 +14727,7 @@
    "notebook": "https://dictionaryofml.org/terms/subspace.ipynb",
    "sha256": {
     "subspace.ipynb": "6b374cc04c68a8d89a480f75e977038119dff7fd24e26f3e58ccce6fc08a974c",
-    "subspace.md": "297db7bef5ec69ab7344c1e259e22abe33f53c18afd769407ab560ede0debfde",
+    "subspace.md": "655709ebfa2797343f8df621047e73635a7a542805012e588cc97ac883694d14",
     "subspace.py": "0c2eba2ae143efc565b2e17e18f759bd0a0f485278b247cd565ba2e31557c01b",
     "subspace.tex": "1d4c8661f5f910e4df24318ff6330ce63c0204a03ae592257a24b28c974e10a5"
    }
@@ -14844,7 +14844,7 @@
    "notebook": "https://dictionaryofml.org/terms/supervisedlearning.ipynb",
    "sha256": {
     "supervisedlearning.ipynb": "3333c9d38ab7704853f73957504144c2ab12006addf61fd99a4793b033f15952",
-    "supervisedlearning.md": "1e959a21f6eda0c7e09fa5a329dfff3812456c02f3281c751dfb695df1dc0bd2",
+    "supervisedlearning.md": "443e7560c0846f7519f4a7f4ee0727bfc0d9822b795ecd9911d1891cbe8184f6",
     "supervisedlearning.py": "25627fe9bb956154a954a453cc3239138139c71427d62fde1296423aff15089b",
     "supervisedlearning.tex": "0052a270e69c02332ccfe1c431d5470373cfc5b5b55a4b65643c411a5b9deb26"
    }
@@ -14916,7 +14916,7 @@
    "notebook": "https://dictionaryofml.org/terms/svd.ipynb",
    "sha256": {
     "svd.ipynb": "32c68d270101625aced27321124bdb72004f2ea8c2a73d970db79f5682a774a4",
-    "svd.md": "29cd987ac89651a366518c62c183758af3fd3a4e6ab278116ef95ac0f84ebee6",
+    "svd.md": "dd118a507435f0fdbf0e4fa581a84d2bcece427f297b14b5c945684fb8b154e4",
     "svd.py": "500874de1df7b970ea3b37b2519365a0c784622b940c2b6741d213eb8c33b36e",
     "svd.tex": "c6e9a7d8903557de37773a0df5c995825b66692e93492ca3b57c793943a973f3"
    }
@@ -15170,7 +15170,7 @@
    "notebook": "https://dictionaryofml.org/terms/tabulardata.ipynb",
    "sha256": {
     "tabulardata.ipynb": "5d6e21dd1c51504f8bcb7ff1287f1b92a0ac03f8cff4362da80790abce200a68",
-    "tabulardata.md": "94f45c4be72f37e7514b74c0212ca014815ff87638d3687a06c6ecf28bc8a11a",
+    "tabulardata.md": "9e7ed7a5b8d067c71152fa816a23662d03d8ffbeec4fccb7f6c018b5ade1eb55",
     "tabulardata.py": "8c6497bc4b358b733e47da6ba2ad6738b6930a885f91f1798773d90246010e98",
     "tabulardata.tex": "2a48a62489ab064bdec24af7e9771b4169ec1fdd709e39178e1d1d69bb69ea40"
    }
@@ -15342,7 +15342,7 @@
    "notebook": "https://dictionaryofml.org/terms/tee.ipynb",
    "sha256": {
     "tee.ipynb": "60fe627e32f9cb6de084ca9728ed1c5e0ee641c2a03eb2d980beda81c4b9a74e",
-    "tee.md": "e43fe0e64b0414fd3ce9aa0cff21fbe3d7143bace96e5ca3817a1b7262e294d7",
+    "tee.md": "6cb0f9fe096337ce4afbed86618ca9e0872a9b7a3d0bc44dcb90677859edf307",
     "tee.py": "5ed517771fb0cb7a16acc937b61ea2b63c0759c6f58ab55b1303207610737d9a",
     "tee.tex": "57f16b443279434161c6c1cae15e17d0c1d4ef34c48395bd3b1b4bddc48ee892"
    }
@@ -15425,7 +15425,7 @@
    "notebook": "https://dictionaryofml.org/terms/testset.ipynb",
    "sha256": {
     "testset.ipynb": "20d27db99a67f95cdc6e258c396b00300b724cacfbfb61cc550eb3bb120f5144",
-    "testset.md": "88d139a171eef58fcdb8eeb6974a8f9e08dee5a185663365181b74c2246ef2e9",
+    "testset.md": "93f7049dc6963798191e04b762bd351bc87636e88bbc35697f3c0bcb7a50da77",
     "testset.py": "446ae03cca445840caef2c2e9d62074cb849bb3ddc9e285b9ccbe3296cafef4b",
     "testset.tex": "ad58bea3d232fef780ae0ae5f9d285cda1b20115b5b92ea81ef3874ae012964a"
    }
@@ -15512,7 +15512,7 @@
    "notebook": "https://dictionaryofml.org/terms/trainerr.ipynb",
    "sha256": {
     "trainerr.ipynb": "3b6c53a98785ac6e45fc47f2cf2b08ed95c9cef4b4c5cd9862c4f7f78ffe022a",
-    "trainerr.md": "ba208dc982cc034572ce8ccc3f47b3192523311f3ffb35dee9dbebb2f5601bdf",
+    "trainerr.md": "c6aae293474f6ccaab310ea744e4fa6fa5b0419797aec5dc72e63d87e1cc56e2",
     "trainerr.py": "43b7caaaf597d2ac5ec95506d2076400ef9d52f18a740c5ed93fcd02eaecd2f8",
     "trainerr.tex": "f47acc8d2de399cc453cd047898b99e6ec8e47ba44a911e66f30942a84f0febd"
    }
@@ -15684,7 +15684,7 @@
    "notebook": "https://dictionaryofml.org/terms/training.ipynb",
    "sha256": {
     "training.ipynb": "90c4bff842a9815c24938266d966d7d97042a0f99dbee828bec7cbaca406424b",
-    "training.md": "f9000bb162b7e00c5b578ea96c7829419ef7f6489b5278be68be8d10f920fd10",
+    "training.md": "de43146d7466f0b43aa786841202221783f28bf85cff6aaef47e78134739a598",
     "training.py": "82ad4c4bd60bc656f04eda9cd243778dc44ad9b4e91d5024561a8cba71febd07",
     "training.tex": "c218e40b645f25213c27005ea6da9f4b50ecfb6b5fd041da0635b9e7ecee8dcb"
    }
@@ -15783,7 +15783,7 @@
    "notebook": "https://dictionaryofml.org/terms/trainset.ipynb",
    "sha256": {
     "trainset.ipynb": "1eb05f6d0445582c68d27b7c1bd78190e96120852b981e610f279cb986736d1c",
-    "trainset.md": "ae77492009cb43bcc273120b4628be9f0e2b13f55c8c979371231bc9d50edb9b",
+    "trainset.md": "b4c8be17d32f16459e2e7d26cd8022cf17b11766e88f38a6e49cf475e035492b",
     "trainset.py": "3eece5a0091d21d9a20f5a6a98d60891adc1ccb7d457f0123fc21b34fd535399",
     "trainset.tex": "52a3a3e26ca62e16a66064db68abf42d844d17ff7c84e3c73ec79f3df0865108"
    }
@@ -15866,7 +15866,7 @@
    "notebook": "https://dictionaryofml.org/terms/transferlearning.ipynb",
    "sha256": {
     "transferlearning.ipynb": "99eebb91fac6356b2ca615553376c58ffb4d59c86e80905369272eca4fa9ecca",
-    "transferlearning.md": "d9d5a9b582679908868ec6a81e77a20b39137436ce55900bf39fb95cbf8e2edc",
+    "transferlearning.md": "0c9d8f504c8191d2998a3867069cd3af7e3ec49107a18ae48a82a91b77b6a296",
     "transferlearning.py": "8d46015a2ddf28e4d309cbc4062ac8548934501305fc850973c2dd9bfa238fd7",
     "transferlearning.tex": "a9cdd9e2f2781c6d3a1bd8dbe5fc7fb2b36e745c4a984199aefd19401b0762cf"
    }
@@ -16116,7 +16116,7 @@
    "notebook": "https://dictionaryofml.org/terms/transformer.ipynb",
    "sha256": {
     "transformer.ipynb": "91ceee9b16c178b6e0f2d5e28c8d5cf13d43005ece4bf3e702a99001306cf8a2",
-    "transformer.md": "104bcc9c787b3fba393e5a4095f75b33301640072c8bdd327616f54c5250c909",
+    "transformer.md": "e6fa14bc5040bf0eea3647e96121273c8625fb16f80882f51552f29c9da38656",
     "transformer.py": "62e02831aaa3c55d949f5c6036e8ac7980388f3543b6d2a42989187482573f5d",
     "transformer.tex": "f87c24189b8b28c9f246f60d64bf37e1ef06a547b8c3941463a23c673823a929"
    }
@@ -16271,7 +16271,7 @@
    "notebook": "https://dictionaryofml.org/terms/transparency.ipynb",
    "sha256": {
     "transparency.ipynb": "58df22b60c0092dc7856450c6a929cd09c2c23ccf242e2e88811a4d8dd4fd11a",
-    "transparency.md": "29a035c9f80e4ca5bda121190596d3fcab222a3246e7ff77febea57dd3dccd4a",
+    "transparency.md": "8a399f4c3510abb389ec51017bf7695fffdcefff5500214047b064873ee9f613",
     "transparency.py": "83320b33c12ab3493b883125bbeb98a557fde819f043be1f255cdd0e2b558b68",
     "transparency.tex": "d7c4ea164fdf87400eac92a7b94176b0e2ee4d6859f242ce2aec59eb6f394093"
    }
@@ -16420,7 +16420,7 @@
    "notebook": "https://dictionaryofml.org/terms/trustAI.ipynb",
    "sha256": {
     "trustAI.ipynb": "7c03e8645fda72eab4bc718f66d71062ae64118945f15d8a81c67739f33aa8ae",
-    "trustAI.md": "aa0e6be8c0c59aae433bf3d37d5e597837d8077d96a71ffea205a334c3e981eb",
+    "trustAI.md": "aecaa6e729fe1a984335533a2c7993d0dcd60fce69090afd0ee21bba639b0d80",
     "trustAI.py": "22b6826b7ebc3e872bc564c22fd7ca560d322e615810e74422f58d132408d295",
     "trustAI.tex": "46e070f812b5ab169d248aafe2adb52ded80198f54ba3fcf4ddc88b50838df49"
    }
@@ -16475,7 +16475,7 @@
    "notebook": "https://dictionaryofml.org/terms/unsupervisedlearning.ipynb",
    "sha256": {
     "unsupervisedlearning.ipynb": "ca0b017b950fa580bca3f4b13cefac21ec88bfa6c27bdcb2e9a77ca1c61b8793",
-    "unsupervisedlearning.md": "ca5f0a79dfd8e6973c9b568ab8116e912dada97fb052c65059932c6a5445905d",
+    "unsupervisedlearning.md": "d2d6aaa549fa9561ac8e267b3e21f3ebec8ed6cddab0af06f0db78f5dc71b2a5",
     "unsupervisedlearning.py": "a1f26a1cf294bf4540463cc9939cacfd81fe1508e53dd613729b9c5396123e5e",
     "unsupervisedlearning.tex": "9147a5439b90440c6277d7ae333f4631f43a9f58f451801efa4736a5c6daebc3"
    }
@@ -16572,7 +16572,7 @@
    "notebook": "https://dictionaryofml.org/terms/valerr.ipynb",
    "sha256": {
     "valerr.ipynb": "98592a68c7aa7f3f993e68db0d5b141d01eb344cf1f9c4a3527762e8461ee566",
-    "valerr.md": "2fec3568334fd18cea89e9c0ae79ad33872700224f7fe5de4935ef611ea9b8c6",
+    "valerr.md": "ec71c7835145696f50dbcc120d93047d9b93a69e77efa73505080c6ae46a9628",
     "valerr.py": "0c1eabf048e3ebcbb3bbb472f310623110a7938fe301fc208086b561b6c0a72c",
     "valerr.tex": "c2a1056f77facccda1e42130548189261f7a8efe6de2c9213bf9c94351a441c9"
    }
@@ -16655,7 +16655,7 @@
    "notebook": "https://dictionaryofml.org/terms/valset.ipynb",
    "sha256": {
     "valset.ipynb": "a40f11021d038dabd67e9943f4814369554682e25fe8987dcf653f533bef40fe",
-    "valset.md": "ea5404f56a5d0c73522c5db1c6c4e27ece5743b53901faa81b654ca3baab0c42",
+    "valset.md": "606bfffb1b6a6fa68600bf619a504d9e6b8b5cf2fbd75a55a2163c2c8d8ad76a",
     "valset.py": "ab0278725097e7640617353156e9456cd80137b23151e34c1985c955723019d5",
     "valset.tex": "7c26212df9f208a03dde284d43787526bb6ade0dbc5c335d79f6db3a46bde37d"
    }
@@ -16739,7 +16739,7 @@
    "notebook": "https://dictionaryofml.org/terms/variance.ipynb",
    "sha256": {
     "variance.ipynb": "bb19abf627f06de7f8ab43c749bbec82d64de243898f9007e82787049ddb7ec2",
-    "variance.md": "020d5e71a5fe03742f0dbd41767faa5bf350543ecd2fae2e1e3cbaf271104737",
+    "variance.md": "06ffa38ea4b765250b9c457cff2381f84a7180f474300d2cd52c1d3a3da95ac6",
     "variance.py": "34e7df4936a209899a9dd89ad1dfa350ca49c7b679af97f4e560fb1ecb17e394",
     "variance.tex": "0d93a5576aecd665c1685851bd6122e6bc60da0bea73b32320f71dc25bb4c902"
    }
@@ -16870,7 +16870,7 @@
    "notebook": "https://dictionaryofml.org/terms/weightedgraph.ipynb",
    "sha256": {
     "weightedgraph.ipynb": "dcc00dd4cf4ca808c127181a304302af383ffc2f9595edeb91068bd4bcf80c28",
-    "weightedgraph.md": "d7932ad06ba98c1acdb6a8a5a84b84c6b3e8fdea02a5025d5275aef56adb66c8",
+    "weightedgraph.md": "c6c8da6f216564af8a4334b0d59208b058516a3484a43fdb00b26f53d01421e2",
     "weightedgraph.py": "5bdccb4d32f512037b83938e0639db653d55a9a148e63431b6a2351cb835ff03",
     "weightedgraph.tex": "800cbe4d99b111e623fe9b58af217cbf2b15e27e582ef213fab4aec83ddc973a"
    }
@@ -17107,7 +17107,7 @@
    "notebook": "https://dictionaryofml.org/terms/xaiterm.ipynb",
    "sha256": {
     "xaiterm.ipynb": "1393f8bc18c3e297f9f9daba83c12dea7109502a1a4e8c768330bc8a62b3f8c2",
-    "xaiterm.md": "28ac9b5ae396d3fd667414b03a7789637c9c2b757f885dc8923a33ef9d85747e",
+    "xaiterm.md": "639eb0735de7a7b1693236145882816226db1e731393b03c2fb356559d782f65",
     "xaiterm.py": "2c2593882e39cdaaeeab4245443f82550b49a961676eec287b3b58432cdedbcb",
     "xaiterm.tex": "9c10f76e46fdba3e1bc3ce9aa63d98880b7bf5c16ea7891c3cd9cfbc96276cb5"
    }
@@ -17223,7 +17223,7 @@
    "notebook": "https://dictionaryofml.org/terms/zerooneloss.ipynb",
    "sha256": {
     "zerooneloss.ipynb": "97e553c3266197a8cae3c9c65da6460d3992acda6fec2c49e7a8f14f7657d0b6",
-    "zerooneloss.md": "9aff609a653c92848265fef28f2bbe1f28a9afe6f6456bcb2a479cf0eec48caa",
+    "zerooneloss.md": "724ef24c4b3b65c59e34287f233bf1ab46a1fdbcf1ee668858e1bf9818661839",
     "zerooneloss.py": "e6de0a7ada9ca8d2f3058892f7afb384abb5fb86f67b2d8a31bb2e8afb863554",
     "zerooneloss.tex": "ca5598c62a88d4e04427850d1b0cd707fcca9b4f1efdd9c424e8351af272b6d4"
    }
