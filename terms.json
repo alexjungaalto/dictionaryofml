@@ -13378,10 +13378,10 @@
    "demo": "https://dictionaryofml.org/terms/rv.py",
    "notebook": "https://dictionaryofml.org/terms/rv.ipynb",
    "sha256": {
-    "rv.ipynb": "c60892dca0985a993d55117218bcee23bd4ffac23ae4736f1d08bfd78d360992",
-    "rv.md": "c461a1880698e3999870c6b9e6d6fa8455c1d500d4f9eaed57acdb8ceb0dd331",
-    "rv.py": "cbbf2a5db98c21896438b75fa3ed3ef6dcc4220f09cade38d6138f798d828656",
-    "rv.tex": "6da6f98574d98d6895714fd30608cd3033f6e279a87ae774ee647075bf18d02f"
+    "rv.ipynb": "41cd41419e5ededcaa545d8827076f8c5fc9c13608e9985220f4a50674cb8b56",
+    "rv.md": "f8945ce78d8abb533e7c7fa58ea7c6c4734f4df7df8a1fe6c55eb8a9c6f0ba46",
+    "rv.py": "0fc9becb243baca38adde9f921258fafa220f6053f22f1c5a9358a07f266f1cb",
+    "rv.tex": "b98c898ca1e5b2401ac5a94565787f17c97748c804a17cc69f7a06be2ada9601"
    }
   },
   {
