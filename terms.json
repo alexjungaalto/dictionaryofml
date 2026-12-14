@@ -14456,10 +14456,10 @@
    "name": "spectrum",
    "url": "https://dictionaryofml.org/terms/spectrum.html",
    "pdf": "https://dictionaryofml.org/terms/spectrum.pdf",
-   "abstract": "",
+   "abstract": "The spectrum of a linear operator is the set of values for which subtracting that value times the identity leaves an operator that fails to be invertible. The definition extends to any object that has an associated linear operator. The spectrum of a square matrix is the spectrum of the linear operator that the matrix represents. The spectrum of a stochastic process is defined through a linear operator constructed from its covariance function.",
    "description": "The spectrum of a linear operator F is the set of values λ for which the operator F - λ Id fails to be invertible (Müller, 2003). The notion of a spectrum can then be naturally extended to any object for which an associated linear operator can be defined. For example, the spectrum of a square matrix A ∈ Rd × d is obtained via the spectrum of the associated linear operator (Horn and Johnson, 1991). As another example, the spectrum of a stochastic process can be defined via a linear operator constructed from its covariance function (Rasmussen and Williams, 2006).",
    "spoken": {
-    "abstract": "",
+    "abstract": "The spectrum of a linear operator is the set of values for which subtracting that value times the identity leaves an operator that fails to be invertible. The definition extends to any object that has an associated linear operator. The spectrum of a square matrix is the spectrum of the linear operator that the matrix represents. The spectrum of a stochastic process is defined through a linear operator constructed from its covariance function.",
     "description": "The spectrum of a linear operator is the set of values lambda for which the operator fails to be invertible (Müller, 2003). The notion of a spectrum can then be naturally extended to any object for which an associated linear operator can be defined. For example, the spectrum of a square matrix, the matrix A in R to the power the number of features times the number of features is obtained via the spectrum of the associated linear operator (Horn and Johnson, 1991). As another example, the spectrum of a stochastic process can be defined via a linear operator constructed from its covariance function (Rasmussen and Williams, 2006)."
    },
    "synonyms": [],
@@ -14507,9 +14507,9 @@
    "notebook": "https://dictionaryofml.org/terms/spectrum.ipynb",
    "sha256": {
     "spectrum.ipynb": "263a20f573149438d8dfed9d5b5b40d742a1cd1df39e95743245cf1a161c77fc",
-    "spectrum.md": "7b6faf1615b6d6b86fef288172b3d8a3c487d883d00a5a441fae0a20daafe80f",
+    "spectrum.md": "e9aca1a8d0299783b01a621adafc08543af693704b481e98ebbe46f365064a18",
     "spectrum.py": "2800b919bcc8aa3913241b379b67d66dc03c747c9134dad7984a9355ffb31e57",
-    "spectrum.tex": "6074f81dbe35adf0dd5c9aec32cb66094aafa64279b917917380338acb3f6b61"
+    "spectrum.tex": "09fd81709d8b76792764a761b49d9101257410e44d030399b8d24ffe044110ec"
    }
   },
   {
@@ -14708,10 +14708,10 @@
    "name": "subspace",
    "url": "https://dictionaryofml.org/terms/subspace.html",
    "pdf": "https://dictionaryofml.org/terms/subspace.pdf",
-   "abstract": "",
+   "abstract": "A subspace of a vector space is a subset that is itself a vector space under the same operations. Every subspace therefore contains the zero vector. For the vector space of all pairs of real numbers, the subspaces are the straight lines through the origin, that vector space itself, and the trivial subspace that contains only the zero vector. A straight line that does not pass through the origin is not a subspace, since it does not contain the zero vector.",
    "description": "A subset of a vector space V is a subspace of V if it is also a vector space with respect to the same operations as V. Fig. 1 illustrates this for the vector space R2 (over the field R).",
    "spoken": {
-    "abstract": "",
+    "abstract": "A subspace of a vector space is a subset that is itself a vector space under the same operations. Every subspace therefore contains the zero vector. For the vector space of all pairs of real numbers, the subspaces are the straight lines through the origin, that vector space itself, and the trivial subspace that contains only the zero vector. A straight line that does not pass through the origin is not a subspace, since it does not contain the zero vector.",
     "description": "A subset of a vector space is a subspace of, the vector space if it is also a vector space with respect to the same operations as, the vector space. Fig. 1 illustrates this for the vector space R squared (over the field R)."
    },
    "synonyms": [],
@@ -14727,9 +14727,9 @@
    "notebook": "https://dictionaryofml.org/terms/subspace.ipynb",
    "sha256": {
     "subspace.ipynb": "6b374cc04c68a8d89a480f75e977038119dff7fd24e26f3e58ccce6fc08a974c",
-    "subspace.md": "655709ebfa2797343f8df621047e73635a7a542805012e588cc97ac883694d14",
+    "subspace.md": "61e860e690974a602574c7fdb47b1dfcfd1c966239c6e01fd22ed4ca9747ab26",
     "subspace.py": "0c2eba2ae143efc565b2e17e18f759bd0a0f485278b247cd565ba2e31557c01b",
-    "subspace.tex": "1d4c8661f5f910e4df24318ff6330ce63c0204a03ae592257a24b28c974e10a5"
+    "subspace.tex": "97bd49eaf8f21f519f8b88560fab96252b0fbb3475a408dbbc3d6d326d5b9ac3"
    }
   },
   {
