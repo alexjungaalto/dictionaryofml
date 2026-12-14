@@ -1463,36 +1463,131 @@ _LISTEN_VERSION = None
 
 
 def listen_js():
-    """The listen button: the browser's own voice, no audio file, no server.
+    """The listen buttons: the browser's own voice, no audio file, no server.
 
-    The text it speaks is built at export time by scripts/speech_forms.py
-    and sits in the button's data-spoken attribute, so the page needs no
-    math reader of its own: "$\\featurevec^{(\\sampleidx)}$" reaches the
-    voice as "the r-th feature vector", where a generic engine would say
-    "bold x superscript open paren r close paren".
+    Two scopes. The abstract is read from the button's data-spoken
+    attribute, built at export time by scripts/speech_forms.py, so the
+    voice hears "the r-th feature vector" where a generic engine would
+    say "bold x superscript open paren r close paren". The whole entry is
+    read from the page itself: every inline and displayed math span
+    carries that same spoken form as its aria-label, so the reader walks
+    the DOM, swaps each math span for its label, and skips what nobody
+    wants read aloud (figures, the demo tags, the reference list, the
+    BibTeX box).
+
+    One utterance per block, not one for the whole entry: Chrome stops a
+    long utterance after about fifteen seconds, and a queue of blocks is
+    also what makes Stop responsive on an eight-minute read.
     """
-    return """/* Read the entry's summary aloud. The spoken text, with the
-   mathematics in words, is written into data-spoken at export time by
-   scripts/speech_forms.py. */
+    return """/* Read an entry aloud. The spoken form of each formula is written
+   into aria-label at export time by scripts/speech_forms.py. */
 (function () {
-  var btn = document.querySelector("button.listen");
-  if (!btn) { return; }
-  if (!("speechSynthesis" in window)) { btn.hidden = true; return; }
-  var idle = btn.textContent;
-  function reset() {
-    btn.textContent = idle;
-    btn.setAttribute("aria-pressed", "false");
+  var buttons = document.querySelectorAll("button.listen");
+  if (!buttons.length) { return; }
+  if (!("speechSynthesis" in window)) {
+    Array.prototype.forEach.call(buttons, function (b) { b.hidden = true; });
+    return;
   }
-  btn.addEventListener("click", function () {
-    var s = window.speechSynthesis;
-    if (s.speaking || s.pending) { s.cancel(); reset(); return; }
-    var u = new SpeechSynthesisUtterance(btn.getAttribute("data-spoken") || "");
-    u.lang = document.documentElement.lang || "en";
-    u.onend = reset;
-    u.onerror = reset;
+  var SKIP = "figure,figcaption,pre,table,.refs,.chips,.toolrow,.synsee," +
+             ".sub,.updated,.readiness,.search,.demopreview,.demotag," +
+             ".benennung,script,style";
+  var speaking = null;
+
+  function collect(root) {
+    var blocks = [], buf = [];
+    function flush() {
+      var t = buf.join(" ").replace(/\s+/g, " ").trim();
+      if (t) { blocks.push(t); }
+      buf = [];
+    }
+    (function walk(node) {
+      if (node.nodeType === 3) { buf.push(node.nodeValue); return; }
+      if (node.nodeType !== 1) { return; }
+      if (node.matches && node.matches(SKIP)) { return; }
+      var label = node.getAttribute && node.getAttribute("aria-label");
+      if (label && node.getAttribute("role") === "math") {
+        /* The book names a symbol in apposition to its noun ("a learned
+           hypothesis $\\widehat{h}$"), so speaking the label after the
+           words that just named the concept says it twice. */
+        var before = buf.join(" ").replace(/\s+/g, " ").toLowerCase()
+                        .replace(/[\s,;:(]+$/, "");
+        var bare = label.toLowerCase().replace(/^(the|a|an)\s+/, "");
+        var head = bare.split(" ").pop();
+        if (bare && (before.slice(-bare.length) === bare ||
+                     (head.length > 3 && /^(the|a|an)\s/i.test(label) &&
+                      before.slice(-head.length) === head))) {
+          return;
+        }
+        buf.push(label);
+        return;                      /* never read the TeX underneath */
+      }
+      var block = /^(P|H1|H2|H3|LI|DIV)$/.test(node.tagName);
+      if (block) { flush(); }
+      for (var c = node.firstChild; c; c = c.nextSibling) { walk(c); }
+      if (block) { flush(); }
+    })(root);
+    flush();
+    return blocks;
+  }
+
+  function entryText() {
+    var parts = [];
+    var lead = document.querySelector(".lead");
+    if (lead) { parts = parts.concat(collect(lead)); }
+    var h = document.querySelector("h2");
+    while (h) {
+      var title = (h.textContent || "").trim();
+      if (/^(Cross References|References|Cite this entry|Literatur|Querverweise|Diesen Eintrag)/.test(title)) { break; }
+      if (/^Definition/.test(title)) {
+        for (var n = h.nextElementSibling; n && n.tagName !== "H2"; n = n.nextElementSibling) {
+          parts = parts.concat(collect(n));
+        }
+        break;
+      }
+      h = h.nextElementSibling;
+      while (h && h.tagName !== "H2") { h = h.nextElementSibling; }
+    }
+    return parts;
+  }
+
+  function stop(btn) {
+    window.speechSynthesis.cancel();
+    if (speaking) {
+      speaking.textContent = speaking.getAttribute("data-idle");
+      speaking.setAttribute("aria-pressed", "false");
+    }
+    speaking = null;
+  }
+
+  function speak(btn, blocks) {
+    var i = 0;
+    btn.setAttribute("data-idle", btn.textContent);
     btn.textContent = "Stop";
     btn.setAttribute("aria-pressed", "true");
-    s.speak(u);
+    speaking = btn;
+    (function next() {
+      if (i >= blocks.length) { stop(btn); return; }
+      var u = new SpeechSynthesisUtterance(blocks[i++]);
+      u.lang = document.documentElement.lang || "en";
+      u.onend = next;
+      u.onerror = function () { stop(btn); };
+      window.speechSynthesis.speak(u);
+    })();
+  }
+
+  Array.prototype.forEach.call(buttons, function (btn) {
+    btn.addEventListener("click", function () {
+      var s = window.speechSynthesis;
+      if (s.speaking || s.pending) {
+        var was = speaking;
+        stop(btn);
+        if (was === btn) { return; }   /* same button: it was a Stop */
+      }
+      var blocks = btn.getAttribute("data-scope") === "entry"
+        ? entryText()
+        : [btn.getAttribute("data-spoken") || ""];
+      if (blocks.length) { speak(btn, blocks); }
+    });
   });
   window.addEventListener("pagehide", function () {
     window.speechSynthesis.cancel();
@@ -3019,10 +3114,17 @@ def term_page_html(key, entry, conv, entries, preview=None):
         # surfaces added on 2026-10-27 drew almost no traffic in 48 days
         # because nothing a reader follows pointed at them
         tools.append(f'<button class="btn listen" type="button" '
-                     f'aria-pressed="false" title="Read the summary aloud, '
-                     f'mathematics included" '
+                     f'aria-pressed="false" data-scope="abstract" '
+                     f'title="Read the summary aloud, mathematics included" '
                      f'data-spoken="{html.escape(spoken_abstract)}">'
                      f'Listen</button>')
+        # the whole entry is read from the page, not from an attribute: the
+        # aria-label of every math span already carries its spoken form, so
+        # this costs no bytes beyond the button itself
+        tools.append('<button class="btn listen" type="button" '
+                     'aria-pressed="false" data-scope="entry" '
+                     'title="Read the whole entry aloud, mathematics '
+                     'included">Listen to the entry</button>')
     tools.append('<a class="btn" href="#cite">Cite this entry</a>')
     tools.append(clips_html(key, lecture_clips().get(key, [])))
     parts.append('<div class="toolrow">' + "\n".join(t for t in tools if t) + "</div>")
