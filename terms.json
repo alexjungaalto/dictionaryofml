@@ -8916,9 +8916,9 @@
    "demo": "https://dictionaryofml.org/terms/iou.py",
    "notebook": "https://dictionaryofml.org/terms/iou.ipynb",
    "sha256": {
-    "iou.ipynb": "63f38573763d7fe63e3bada2a4b40ddd4d243ebd121613d867c3dc0314048e00",
+    "iou.ipynb": "764d337d471e7107dde677cce37120e9c8118a7b522c9d89c1a9fd75216920ef",
     "iou.md": "6af852606c75e8733b7f2ed3a18be66dc1b032f231d2bb11a39c8a8668e172e4",
-    "iou.py": "f9454e37d456fff5052c30df8001bef9d3b2b807a28d97b97fa53d3cd3429f39",
+    "iou.py": "718be4eca4ec2289bc5bdc005aaaae19b1bf548fad6355ae1cb544e782693087",
     "iou.tex": "6bedc4135d8e6e5ace1f2c89fe194278bf54981d901f05a8c211264447004b8d"
    }
   },
