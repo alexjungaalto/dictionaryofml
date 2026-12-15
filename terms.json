@@ -3068,7 +3068,7 @@
    "notebook": "https://dictionaryofml.org/terms/convex.ipynb",
    "sha256": {
     "convex.ipynb": "18c66b0842248c7496059d97fc9a901a2e807655fc3445101fce940f18dee687",
-    "convex.md": "2f6447cfd07b1dfa964292007c4d756fc3a698602ee3a4c5214ceae673be02d3",
+    "convex.md": "7dca6c76704349b5ccba5daa48d8751f8990a23d3f9a6b7a3def077eb722efad",
     "convex.py": "668fc935cba5acf289c3fa244556c4a5bb6a1aeede26803d74d47ed5cbfd10c0",
     "convex.tex": "d84a4ef948a2b1d54eab861121577b62f807943fa5e6696c31f8177e6d0cbf8b"
    }
@@ -3135,7 +3135,7 @@
    "notebook": "https://dictionaryofml.org/terms/correlation.ipynb",
    "sha256": {
     "correlation.ipynb": "79e83b7ca00df929db0a69dcd63f02a90980f3af121da16938af3baba16a03de",
-    "correlation.md": "e0478b8104a93c5e139cb25ceaaf73beb9c6c30488e45bcfc2e019671a46d002",
+    "correlation.md": "c97eb1cef00481a552a6efd40efa85a5c59538f6ae2aa71a1ace80477f185dc0",
     "correlation.py": "d93df14f173556a00ba26bfa3673c2af788f20632ff121d93d3c0e2e8f16825b",
     "correlation.tex": "84f324de226df6034f9e4b762cf89abd80204997af9287ef9f4edeadbefb262a"
    }
@@ -3247,7 +3247,7 @@
    "notebook": "https://dictionaryofml.org/terms/covmtx.ipynb",
    "sha256": {
     "covmtx.ipynb": "394034a6b576e76654d00d0f771d1d3e2a2fae0afe0e6675837cd479958e091b",
-    "covmtx.md": "70e2ef000dca31fe13c7fbfbcdf0f775e216c71548d17af7a5cd67d33dfd84fa",
+    "covmtx.md": "096a8447a278789d139a4f2f36a6af76a33e881d9f0472b703ff8a43097db9c9",
     "covmtx.py": "48cb7915f15d089222f784390a60b8d2ea5d0435041f67c8df69998d094f88ce",
     "covmtx.tex": "5a1efda1921825489758a83da67b773062520ec39bb54c01ff11e4be8a059968"
    }
@@ -3895,9 +3895,9 @@
    "demo": "https://dictionaryofml.org/terms/decisionboundary.py",
    "notebook": "https://dictionaryofml.org/terms/decisionboundary.ipynb",
    "sha256": {
-    "decisionboundary.ipynb": "b80cad61fb7de0fb0ec86c7210f3d659a98db573df0c9bfc87ac4d7fcf1e5ca7",
+    "decisionboundary.ipynb": "ab4bf363cbd407c70ebb674e0da651f1e34b46f0b181d189b282bb71140e5d03",
     "decisionboundary.md": "5494db48dd669a704145d11705ee81794e1e1d9247ce20ce9158aaf99db7110c",
-    "decisionboundary.py": "4c4aab2c5774d1fe2718c326f458848b44892ae5fe5a3aeb879e929cae0c2703",
+    "decisionboundary.py": "f59c6ebafd44abc209bdfda21e2e333108a7485289b708eefcedc3838d8a9b81",
     "decisionboundary.tex": "3b6f54c25912910dae8dcfd309f7b4f07f25aea6e578c7a94cc000609d337565"
    }
   },
@@ -3970,11 +3970,11 @@
    "name": "decision tree",
    "url": "https://dictionaryofml.org/terms/decisiontree.html",
    "pdf": "https://dictionaryofml.org/terms/decisiontree.pdf",
-   "abstract": "A decision tree is a flowchart-like representation of a hypothesis map: a root node receives the feature vector of a data point and evaluates a basic test on it. The test result selects a child node, which applies a further test, and the forwarding continues until the feature vector reaches a leaf node. A leaf node has no children and represents one specific function value, i.e., a prediction. The tree partitions the feature space into decision regions, one per leaf node, on which the represented hypothesis is constant. A maximum depth and a family of node tests define the model, the hypothesis space of all such trees, which has no vector of model parameters of fixed length and is therefore searched greedily rather than by gradient methods. Decision trees serve as base models of the random forest and of gradient-boosted decision tree methods. Small decision trees yield interpretable machine learning if the user can comprehend the tests executed at their nodes.",
-   "description": "A bank's loan approval can be written as a chain of simple tests on the applicant's features that ends in an ``approve'' or ``reject'' prediction. For example, is the income above a threshold? Is the credit score large enough? A decision tree is such a chain in general form: a flowchart-like representation of a hypothesis map h. More formally, a decision tree is a directed acyclic graph whose root node receives the feature vector x of a data point. The root node then forwards the data point to one of its child nodes based on some elementary test on the features x. If the receiving child node is not a leaf node, i.e., it has child nodes itself, it represents another test. Based on the test result, the data point is forwarded to one of its descendants. This testing and forwarding of the data point is continued until the data point ends up in a leaf node without any children, which carries the prediction ŷ = h(x) returned by the tree for this data point (Fig. 1). The leaf nodes partition the feature space into decision regions; in Fig. 1, each test compares an entry of x with a threshold, so the decision regions are rectangles (Hastie et al., 2009, Sect. 9.2.1). Next to each node, Fig. 1 highlights the part of the feature space that contains the feature vectors reaching that node. The depth of a decision tree is the number of tests on the longest path from the root node to a leaf node; the tree in Fig. 1 has depth two. Fixing a maximum depth D and a family of allowed tests defines the model: the hypothesis space H of all decision trees of depth at most D whose node tests belong to the family, for instance all threshold tests xj ≤ ε with j ∈ {1, …, d} and ε ∈ R (Shalev-Shwartz and Ben-David, 2014, Sect. 18.1). A tree in H is specified by its shape, by the index j of the feature and the threshold ε that each test node compares, and by the value of each leaf node. This hypothesis space has no natural parameterization. The shape of the tree and the index j of the feature tested at each node are discrete choices, and how many of them a tree has depends on its shape, so H is not the image of a vector of model parameters of fixed length: there is no parameter space Rn on which the training error is a function. The thresholds form a vector once the shape and the tested features are fixed, but the training error is piecewise constant in each of them, since a data point changes child only when the threshold crosses its feature value, so the gradient is zero wherever it exists. Empirical risk minimization over H can therefore not use gradient descent, and a fixed point view of the training iteration does not apply: an iteration adds a node, it does not update a vector. Minimizing a bound that adds a size penalty to the training error is computationally hard, and the methods below search H greedily (Shalev-Shwartz and Ben-David, 2014, Sect. 18.2). Training a decision tree amounts to extending a leaf node by attaching another decision tree. In the simplest case, a leaf node is replaced with a test node whose children are new leaf nodes (Fig. 2). Widely used training methods for decision trees include classification and regression trees (CART) (Breiman et al., 1984), iterative dichotomiser 3 (ID3) (Quinlan, 1986), and C4.5 (Quinlan, 1993). Starting from a single leaf node, CART repeatedly replaces a leaf node with a test node. An impurity measure assigns a nonnegative number to a set of labels: it is zero when the labels agree, and it grows as they spread out. Among candidate tests that compare a single feature with a threshold, CART scores each test by the impurity of the two children, weighted by the fraction of data points routed to each of them, and greedily selects the test with the smallest score, i.e., with the largest reduction against the impurity of the parent node. Common impurity measures are the Gini index and the entropy for classification, and the squared error around the mean label for regression (Hastie et al., 2009, Sects. 9.2.2 and 9.2.3). The growth stops only when a leaf node contains too few data points, not when no candidate test reduces the impurity much, since a test that reduces the impurity little can enable a test with a large impurity reduction below it (Hastie et al., 2009, Sect. 9.2.2). The large tree is then pruned back by cost-complexity pruning, which removes the subtrees whose impurity reduction is smaller than the penalty for the leaf nodes they add (Hastie et al., 2009, Sect. 9.2.2). Fig. 3 shows, as a scatterplot, the result of this training on real data. Each day of 2024 at the weather station Krems an der Donau (Austria) that carries both readings is a data point, with the air temperature at 06:00 (UTC) as its feature and the temperature at 15:00 (UTC) of the same day as its label. The learned depth-2 tree is a piecewise constant hypothesis with four pieces, one per leaf node, each equal to the mean label of the days routed there. The tree was grown to depth two rather than until the stopping rule above applied, so that each of its four pieces is visible in the picture. Decision trees serve as base models of the random forest and of gradient-boosted decision tree methods (Hastie et al., 2009, Chs. 10 and 15). A decision tree with a small number of nodes is often considered interpretable: its computation can be traced by following the data point from the root node to a leaf node (Molnar, 2025). Small decision trees are therefore a common choice in interpretable machine learning.",
+   "abstract": "A decision tree is a flowchart-like representation of a hypothesis map: a root node receives the feature vector of a data point and evaluates a basic test on it. The test result selects a child node, which applies a further test, and the forwarding continues until the feature vector reaches a leaf node. The tree partitions the feature space into decision regions, one per leaf node. Each decision region consists of feature vectors that are mapped to the same prediction. A maximum depth and a family of node tests define the model, the hypothesis space of all such trees, which has no vector of model parameters of fixed length and is therefore searched greedily rather than by gradient methods. Small decision trees yield interpretable machine learning methods if the user can comprehend the tests executed at their nodes.",
+   "description": "A bank's loan approval can be written as a chain of simple tests on the applicant's features that ends in an ``approve'' or ``reject'' prediction. For example, is the income above a threshold? Is the credit score large enough? A decision tree is such a chain in general form: a flowchart-like representation of a hypothesis map h. More formally, a decision tree is a directed acyclic graph whose root node receives the feature vector x of a data point. The root node then forwards the data point to one of its child nodes based on some elementary test on the features x. If the receiving child node is not a leaf node, i.e., it has child nodes itself, it represents another test. Based on the test result, the data point is forwarded to one of its descendants. This testing and forwarding of the data point is continued until the data point ends up in a leaf node without any children, which carries the prediction ŷ = h(x) returned by the tree for this data point (Fig. 1). The leaf nodes partition the feature space into decision regions; in Fig. 1, each test compares an entry of x with a threshold, so the decision regions are rectangles (Hastie et al., 2009, Sect. 9.2.1). The depth of a decision tree is the number of tests on the longest path from the root node to a leaf node. The tree in Fig. 1 has depth two. Fixing a maximum depth D and a family of allowed tests defines the model: the hypothesis space H of all decision trees of depth at most D whose node tests belong to the family, for instance all threshold tests xj ≤ ε with j ∈ {1, …, d} and ε ∈ R (Shalev-Shwartz and Ben-David, 2014, Sect. 18.1). A tree in H is specified by its shape, by the index j of the feature and the threshold ε that each test node compares, and by the value of each leaf node. This hypothesis space has no natural parameterization. The shape of the tree and the index j of the feature tested at each node are discrete choices, and how many of them a tree has depends on its shape, so H is not the image of a vector of model parameters of fixed length: there is no parameter space Rn on which the training error is a function. The thresholds form a vector once the shape and the tested features are fixed, but the training error is piecewise constant in each of them, since a data point changes child only when the threshold crosses its feature value, so the gradient is zero wherever it exists. Empirical risk minimization over H can therefore not use gradient descent, and a fixed point view of the training iteration does not apply: an iteration adds a node, it does not update a vector. Minimizing a bound that adds a size penalty to the training error is computationally hard, and the methods below search H greedily (Shalev-Shwartz and Ben-David, 2014, Sect. 18.2). Training a decision tree amounts to extending a leaf node by attaching another decision tree. In the simplest case, a leaf node is replaced with a test node whose children are new leaf nodes (Fig. 2). Widely used training methods for decision trees include classification and regression trees (CART) (Breiman et al., 1984), iterative dichotomiser 3 (ID3) (Quinlan, 1986), and C4.5 (Quinlan, 1993). Starting from a single leaf node, CART repeatedly replaces a leaf node with a test node. Among candidate tests, CART selects the test with the largest reduction of some impurity measure. It then continues growing until a leaf node contains too few data points. Common impurity measures are the Gini index and the entropy for classification, and the squared error around the mean label for regression (Hastie et al., 2009, Sects. 9.2.2 and 9.2.3). Fig. 3 shows, as a scatterplot, a depth-two tree learned from data points collected during 2024 at the weather station Krems an der Donau (Austria). Each data point represents the weather conditions of one day that carries both readings, with the air temperature at 06:00 (UTC) as its feature and the temperature at 15:00 (UTC) of the same day as its label. The learned tree is a piecewise constant hypothesis with four pieces, one per leaf node, each equal to the mean label of the days routed there. Decision trees serve as a building block for the random forest and for gradient-boosted decision tree methods (Hastie et al., 2009, Chs. 10 and 15). A decision tree with a small number of nodes is often considered interpretable: its computation can be traced by following the data point from the root node to a leaf node (Molnar, 2025). Small decision trees are therefore a common choice in interpretable machine learning.",
    "spoken": {
-    "abstract": "A decision tree is a flowchart-like representation of a hypothesis map: a root node receives the feature vector of a data point and evaluates a basic test on it. The test result selects a child node, which applies a further test, and the forwarding continues until the feature vector reaches a leaf node. A leaf node has no children and represents one specific function value, i.e., a prediction. The tree partitions the feature space into decision regions, one per leaf node, on which the represented hypothesis is constant. A maximum depth and a family of node tests define the model, the hypothesis space of all such trees, which has no vector of model parameters of fixed length and is therefore searched greedily rather than by gradient methods. Decision trees serve as base models of the random forest and of gradient-boosted decision tree methods. Small decision trees yield interpretable machine learning if the user can comprehend the tests executed at their nodes.",
-    "description": "A bank's loan approval can be written as a chain of simple tests on the applicant's features that ends in an ``approve'' or ``reject'' prediction. For example, is the income above a threshold? Is the credit score large enough? A decision tree is such a chain in general form: a flowchart-like representation of a hypothesis map, the hypothesis. More formally, a decision tree is a directed acyclic graph whose root node receives the feature vector of a data point. The root node then forwards the data point to one of its child nodes based on some elementary test on the features, the feature vector. If the receiving child node is not a leaf node, i.e., it has child nodes itself, it represents another test. Based on the test result, the data point is forwarded to one of its descendants. This testing and forwarding of the data point is continued until the data point ends up in a leaf node without any children, which carries the prediction, the predicted label equals the hypothesis of the feature vector returned by the tree for this data point (Fig. 1). The leaf nodes partition the feature space into decision regions; in Fig. 1, each test compares an entry of, the feature vector with a threshold, so the decision regions are rectangles (Hastie et al., 2009, Sect. 9.2.1). Next to each node, Fig. 1 highlights the part of the feature space that contains the feature vectors reaching that node. The depth of a decision tree is the number of tests on the longest path from the root node to a leaf node; the tree in Fig. 1 has depth two. Fixing a maximum depth D and a family of allowed tests defines the model: the hypothesis space of all decision trees of depth at most D whose node tests belong to the family, for instance all threshold tests, the feature entry j is at most epsilon with j in 1, and so on, the number of features and epsilon in the real numbers (Shalev-Shwartz and Ben-David, 2014, Sect. 18.1). A tree in, the hypothesis space is specified by its shape, by the index j of the feature and the threshold epsilon that each test node compares, and by the value of each leaf node. This hypothesis space has no natural parameterization. The shape of the tree and the index j of the feature tested at each node are discrete choices, and how many of them a tree has depends on its shape, so, the hypothesis space is not the image of a vector of model parameters of fixed length: there is no parameter space, the real numbers to the power n on which the training error is a function. The thresholds form a vector once the shape and the tested features are fixed, but the training error is piecewise constant in each of them, since a data point changes child only when the threshold crosses its feature value, so the gradient is zero wherever it exists. Empirical risk minimization over, the hypothesis space can therefore not use gradient descent, and a fixed point view of the training iteration does not apply: an iteration adds a node, it does not update a vector. Minimizing a bound that adds a size penalty to the training error is computationally hard, and the methods below search, the hypothesis space greedily (Shalev-Shwartz and Ben-David, 2014, Sect. 18.2). Training a decision tree amounts to extending a leaf node by attaching another decision tree. In the simplest case, a leaf node is replaced with a test node whose children are new leaf nodes (Fig. 2). Widely used training methods for decision trees include classification and regression trees (CART) (Breiman et al., 1984), iterative dichotomiser 3 (ID3) (Quinlan, 1986), and C4.5 (Quinlan, 1993). Starting from a single leaf node, CART repeatedly replaces a leaf node with a test node. An impurity measure assigns a nonnegative number to a set of labels: it is zero when the labels agree, and it grows as they spread out. Among candidate tests that compare a single feature with a threshold, CART scores each test by the impurity of the two children, weighted by the fraction of data points routed to each of them, and greedily selects the test with the smallest score, i.e., with the largest reduction against the impurity of the parent node. Common impurity measures are the Gini index and the entropy for classification, and the squared error around the mean label for regression (Hastie et al., 2009, Sects. 9.2.2 and 9.2.3). The growth stops only when a leaf node contains too few data points, not when no candidate test reduces the impurity much, since a test that reduces the impurity little can enable a test with a large impurity reduction below it (Hastie et al., 2009, Sect. 9.2.2). The large tree is then pruned back by cost-complexity pruning, which removes the subtrees whose impurity reduction is smaller than the penalty for the leaf nodes they add (Hastie et al., 2009, Sect. 9.2.2). Fig. 3 shows, as a scatterplot, the result of this training on real data. Each day of 2024 at the weather station Krems an der Donau (Austria) that carries both readings is a data point, with the air temperature at 06:00 (UTC) as its feature and the temperature at 15:00 (UTC) of the same day as its label. The learned depth- 2 tree is a piecewise constant hypothesis with four pieces, one per leaf node, each equal to the mean label of the days routed there. The tree was grown to depth two rather than until the stopping rule above applied, so that each of its four pieces is visible in the picture. Decision trees serve as base models of the random forest and of gradient-boosted decision tree methods (Hastie et al., 2009, Chs. 10 and 15). A decision tree with a small number of nodes is often considered interpretable: its computation can be traced by following the data point from the root node to a leaf node (Molnar, 2025). Small decision trees are therefore a common choice in interpretable machine learning."
+    "abstract": "A decision tree is a flowchart-like representation of a hypothesis map: a root node receives the feature vector of a data point and evaluates a basic test on it. The test result selects a child node, which applies a further test, and the forwarding continues until the feature vector reaches a leaf node. The tree partitions the feature space into decision regions, one per leaf node. Each decision region consists of feature vectors that are mapped to the same prediction. A maximum depth and a family of node tests define the model, the hypothesis space of all such trees, which has no vector of model parameters of fixed length and is therefore searched greedily rather than by gradient methods. Small decision trees yield interpretable machine learning methods if the user can comprehend the tests executed at their nodes.",
+    "description": "A bank's loan approval can be written as a chain of simple tests on the applicant's features that ends in an ``approve'' or ``reject'' prediction. For example, is the income above a threshold? Is the credit score large enough? A decision tree is such a chain in general form: a flowchart-like representation of a hypothesis map, the hypothesis. More formally, a decision tree is a directed acyclic graph whose root node receives the feature vector of a data point. The root node then forwards the data point to one of its child nodes based on some elementary test on the features, the feature vector. If the receiving child node is not a leaf node, i.e., it has child nodes itself, it represents another test. Based on the test result, the data point is forwarded to one of its descendants. This testing and forwarding of the data point is continued until the data point ends up in a leaf node without any children, which carries the prediction, the predicted label equals the hypothesis of the feature vector returned by the tree for this data point (Fig. 1). The leaf nodes partition the feature space into decision regions; in Fig. 1, each test compares an entry of, the feature vector with a threshold, so the decision regions are rectangles (Hastie et al., 2009, Sect. 9.2.1). The depth of a decision tree is the number of tests on the longest path from the root node to a leaf node. The tree in Fig. 1 has depth two. Fixing a maximum depth D and a family of allowed tests defines the model: the hypothesis space of all decision trees of depth at most D whose node tests belong to the family, for instance all threshold tests, the feature entry j is at most epsilon with j in 1, and so on, the number of features and epsilon in the real numbers (Shalev-Shwartz and Ben-David, 2014, Sect. 18.1). A tree in, the hypothesis space is specified by its shape, by the index j of the feature and the threshold epsilon that each test node compares, and by the value of each leaf node. This hypothesis space has no natural parameterization. The shape of the tree and the index j of the feature tested at each node are discrete choices, and how many of them a tree has depends on its shape, so, the hypothesis space is not the image of a vector of model parameters of fixed length: there is no parameter space, the real numbers to the power n on which the training error is a function. The thresholds form a vector once the shape and the tested features are fixed, but the training error is piecewise constant in each of them, since a data point changes child only when the threshold crosses its feature value, so the gradient is zero wherever it exists. Empirical risk minimization over, the hypothesis space can therefore not use gradient descent, and a fixed point view of the training iteration does not apply: an iteration adds a node, it does not update a vector. Minimizing a bound that adds a size penalty to the training error is computationally hard, and the methods below search, the hypothesis space greedily (Shalev-Shwartz and Ben-David, 2014, Sect. 18.2). Training a decision tree amounts to extending a leaf node by attaching another decision tree. In the simplest case, a leaf node is replaced with a test node whose children are new leaf nodes (Fig. 2). Widely used training methods for decision trees include classification and regression trees (CART) (Breiman et al., 1984), iterative dichotomiser 3 (ID3) (Quinlan, 1986), and C4.5 (Quinlan, 1993). Starting from a single leaf node, CART repeatedly replaces a leaf node with a test node. Among candidate tests, CART selects the test with the largest reduction of some impurity measure. It then continues growing until a leaf node contains too few data points. Common impurity measures are the Gini index and the entropy for classification, and the squared error around the mean label for regression (Hastie et al., 2009, Sects. 9.2.2 and 9.2.3). Fig. 3 shows, as a scatterplot, a depth-two tree learned from data points collected during 2024 at the weather station Krems an der Donau (Austria). Each data point represents the weather conditions of one day that carries both readings, with the air temperature at 06:00 (UTC) as its feature and the temperature at 15:00 (UTC) of the same day as its label. The learned tree is a piecewise constant hypothesis with four pieces, one per leaf node, each equal to the mean label of the days routed there. Decision trees serve as a building block for the random forest and for gradient-boosted decision tree methods (Hastie et al., 2009, Chs. 10 and 15). A decision tree with a small number of nodes is often considered interpretable: its computation can be traced by following the data point from the root node to a leaf node (Molnar, 2025). Small decision trees are therefore a common choice in interpretable machine learning."
    },
    "synonyms": [],
    "see_also": [
@@ -4059,9 +4059,9 @@
    "notebook": "https://dictionaryofml.org/terms/decisiontree.ipynb",
    "sha256": {
     "decisiontree.ipynb": "0cc469c34e9a325e040465be9c9c683add05241df2ed72f74cc2773355c044a2",
-    "decisiontree.md": "4009830bb4499e286006365dcd7c85e0dd61bb1621e707028377787b6ea68373",
+    "decisiontree.md": "4292605ab69995f4e849d97542cced86a356efecfeaaea2e83175f59ba258e95",
     "decisiontree.py": "4040697314811ec16e280656f0eceaecfab3e44cd7e1e5278ed54916bde3ae34",
-    "decisiontree.tex": "cba926a3c425446245d289a460be121a0376948358bfd9b8f7c7baee42c826d5"
+    "decisiontree.tex": "c4a8fd68e79a4724972593b93396b5ce693549516e6b0eee5b66b61c43db7904"
    }
   },
   {
@@ -4909,7 +4909,7 @@
    "notebook": "https://dictionaryofml.org/terms/eigenvalue.ipynb",
    "sha256": {
     "eigenvalue.ipynb": "0dd537bd414aca0abaf851c76c2d14fb17b790bde1646cd7b2eb850ffc2bdb78",
-    "eigenvalue.md": "f280b2549cfa40130c83b9d2abd8db67cdbeb36ab397cd305e89894b2a106d4e",
+    "eigenvalue.md": "0a8219f6881326907ad91d82e8a42c8e3a242b36cc9350548d6ee1d9c38d1c8f",
     "eigenvalue.py": "735d4a9953035f086373caa8c3451c89e58adb15f396828ee40dc31198e32fdd",
     "eigenvalue.tex": "cb1f336d526bd510a88badc72a10535ab54ed796b3ed98ec2fd94b1835838588"
    }
@@ -4981,7 +4981,7 @@
    "notebook": "https://dictionaryofml.org/terms/eigenvector.ipynb",
    "sha256": {
     "eigenvector.ipynb": "d3ab346f08ea234a6fa94e1a40e28c9815ba97a766418057bfefeccb87182177",
-    "eigenvector.md": "ee45ff139282e36b9517e5c132e06e6760966e31186c5750f084af979bbd5c05",
+    "eigenvector.md": "c9afa3fc44da5e06250e9aac22a8bca7ed8aaace8c336bbfe574cb0c949a2eba",
     "eigenvector.py": "46aeeebe5f423201492fcd4a0e74f57cc867af1d3e6f52964d5e19c2b5c5cb96",
     "eigenvector.tex": "dbe5014a5114a817b19c468ddf7f9a73b2d9b3e71970cc59128349d19faab24e"
    }
@@ -5476,7 +5476,7 @@
    "notebook": "https://dictionaryofml.org/terms/evd.ipynb",
    "sha256": {
     "evd.ipynb": "15c1c3e6d1e9a1545321fcf58f2263172e1971ae4519f70eb63c63a2100645b6",
-    "evd.md": "2523c96003543be112f7472107a45bda6ae51d6bcec09857347b1266dfbc31fa",
+    "evd.md": "a2c80b574d84c9dcbed46b607802fd9a13656db8a87f58d92bb675b97d777d0e",
     "evd.py": "a678b88e9cbaf9da55f2be404a73e9b5bc9dbe25f039e2a8bf28859f867cf6cf",
     "evd.tex": "de2823ecbfbae77e7852743a31df6fef52ac16ab8ae5ec1f8692e2ce1911f14e"
    }
@@ -7326,7 +7326,7 @@
    "notebook": "https://dictionaryofml.org/terms/gmm.ipynb",
    "sha256": {
     "gmm.ipynb": "afd98bb851eb956777e049a91e4dda1520d68a74f0a7a4629f3dfd539440bdda",
-    "gmm.md": "9effd63c9b708fdd25568286dca1dd58342f66edfe8fca543b8bfdbb4d23b9b6",
+    "gmm.md": "d24683dfa39e54129e28b1ba7f776df09ee4f6e7c9e0e6499368af5bc9ec8e82",
     "gmm.py": "fe93029a893606ddb7cb98bb0cd186ddbc32e6a6e46fd9c695bd2a85daec18da",
     "gmm.tex": "59c8f70ddff0d6b6bb39704ae3fb439b083bde861cf65cbe8dad49dd0d4cf6f5"
    }
@@ -7436,7 +7436,7 @@
    "notebook": "https://dictionaryofml.org/terms/gradient.ipynb",
    "sha256": {
     "gradient.ipynb": "5be0069df38dc3b769daf0fccb4e26e850ce60ab4e4e5342e215d2aa797cfb4e",
-    "gradient.md": "7a0c1d73d8c2749dc93bc31947f071abe3efc13d12644e7cd455d711ba616cf6",
+    "gradient.md": "0df34810dacf4a8ade64521385aa6073a2824ab2ae1def1c6f450be20f9db2b1",
     "gradient.py": "d8b4210544e13a71f4e0f0cb13dafa50256035b4040004b795f441b7be9eca41",
     "gradient.tex": "20448862312f4797541d9c94e9577887ec5849632a4e24d61bc53d5962f0d785"
    }
@@ -7947,7 +7947,7 @@
    "notebook": "https://dictionaryofml.org/terms/hilbertspace.ipynb",
    "sha256": {
     "hilbertspace.ipynb": "04eeb33ed03e26795841e53c9eda01fa820aa0a2565273a5f1eed83c2103c5f8",
-    "hilbertspace.md": "af0181f3b19ed4d84b5422ff7dc662a0e2e33add8f217647cb4ee41fac986879",
+    "hilbertspace.md": "9e4fae0e1563e67b5d841ade6911a1c3b2e5ab2358fe8bc2abdf67216e5e2251",
     "hilbertspace.py": "821daf34b39d58748b25915ca0f51b16e89b6a683b5f4c6cc1615151c4ffc5e9",
     "hilbertspace.tex": "c0608b8bce3228fad9d8079c35101ccbd59534e5e682eef7ab19577c5cd87061"
    }
@@ -8208,7 +8208,7 @@
    "notebook": "https://dictionaryofml.org/terms/iid.ipynb",
    "sha256": {
     "iid.ipynb": "2921bed41469d6c45507f7c75c90e921d37d27e3117c33ace399b23194c5cf8d",
-    "iid.md": "4fb9993b24220134fb67cec8e214f082ec80f197f31f2e3ec84c595a6018ad2b",
+    "iid.md": "d0e87cf288b962182c8737842276b061cb8215723e51880b4ef734593a8357c2",
     "iid.py": "ea1d2b4db7b7287a5f126f0674ac7427a895ee771f9f429d9b00cdd604f06fd4",
     "iid.tex": "49b7bc53c8b3758aa0c6d1428641514ce8a6afbcf424d36b6e39580e6f08b569"
    }
@@ -8464,7 +8464,7 @@
    "notebook": "https://dictionaryofml.org/terms/innerproduct.ipynb",
    "sha256": {
     "innerproduct.ipynb": "5ba167f497330b2b4cc75e31ae0d1716e3d5a58e97185b9263e38d5f1fe2e02b",
-    "innerproduct.md": "91be050f34c828faea0e88fb2534e166cc4bdca436d24b15f3488c1fd2ebd8df",
+    "innerproduct.md": "23b47852e39f45e1dfc868515c9615565d4745a5cb7a4b713dece2b0110f2891",
     "innerproduct.py": "4e9c8df9fe55664ed4b719e23e1625e919917575b571dde533e4e9293e114d8f",
     "innerproduct.tex": "dcb84eb28cb57977a4a6fc679e5b2517fbe68e48733dc9013b2f4d06f47c1b3f"
    }
@@ -10966,7 +10966,7 @@
    "notebook": "https://dictionaryofml.org/terms/maxlikelihood.ipynb",
    "sha256": {
     "maxlikelihood.ipynb": "274236943ebcbe06690b01fdc6b7d2e2adc1a285347065c3453a7c919a56f0b1",
-    "maxlikelihood.md": "47ea5e68d74af9eb84640f705a8811b0547c14dd259662475a5d74b1b14ff49e",
+    "maxlikelihood.md": "8c8243557a185f1ef414768b5209596437221c0dd3cda856000887e52d9778b7",
     "maxlikelihood.py": "403f0218fbd58aa532cb9df4d23c26ccfcada7ef6263dd745182d4cff423170d",
     "maxlikelihood.tex": "623d422e5875965557824436ad8a7c983e89cf6ac1f1e61267b74dbeaa041327"
    }
@@ -12468,7 +12468,7 @@
    "notebook": "https://dictionaryofml.org/terms/probdist.ipynb",
    "sha256": {
     "probdist.ipynb": "fb2b623dcf99d2f190048a566d5f8f67e30cd23eded52db21bea9e651c649442",
-    "probdist.md": "4c139c7eeed7d780350700a2d01e6da4779d84fa0ef83f2530928084a4f57ba5",
+    "probdist.md": "662e3c5786d7c6e636a8bd7d6a9e8a2220e7611e035d3fa14478ebb4cb9054f9",
     "probdist.py": "a6ca81546903016201b14af919ba54ff5e656512eadafbd93a082170a2208687",
     "probdist.tex": "766612e2ec66c808feb97dbbc4d65cc8ab13e28cc77bbe775a3ea6e45a37b298"
    }
@@ -13472,7 +13472,7 @@
    "notebook": "https://dictionaryofml.org/terms/samplecovmtx.ipynb",
    "sha256": {
     "samplecovmtx.ipynb": "25e24ebadb5bffd4d81653da162a66d8b05144dcfb2c5f6b12960ef7da667605",
-    "samplecovmtx.md": "a678efd3afbfde91d5fd70feacc87455b3188b97fac2388f47d45083a1a88930",
+    "samplecovmtx.md": "3b88e80afbc3fddced4bfa68e7aeb04aa6c9716c90a1c70a85ea0010be6f8d00",
     "samplecovmtx.py": "b2e9ddcf9cc835bcb1d85f10e878f6197f92b781dd75f02ac421c142ef0476a9",
     "samplecovmtx.tex": "ebb1ea380540cf0de339a5eea080a0f91efb6f5b793592731770ca0c995ca9ce"
    }
@@ -13589,7 +13589,7 @@
    "notebook": "https://dictionaryofml.org/terms/samplesize.ipynb",
    "sha256": {
     "samplesize.ipynb": "14265128f04c132e6bd79f2a2a5b56515f1ffc06a4aa200c444090b51b34ccda",
-    "samplesize.md": "3eced3a31cab112941023066c45bae774a231ffcc4b3530d483bb2509b7ae4f3",
+    "samplesize.md": "438ead16f0936844a1c419bf791fa3f2bc1fa34d326a5d7c4b8e03edd793800a",
     "samplesize.py": "96fd1537710f2473a736527f98d3755c17faa535e20eddbadfe1f54c6c83c684",
     "samplesize.tex": "ef155a168682b53f1d1680895153592172d1cc8684bee6a31ec5d8e5bdf885af"
    }
@@ -14146,7 +14146,7 @@
    "notebook": "https://dictionaryofml.org/terms/sobolevspace.ipynb",
    "sha256": {
     "sobolevspace.ipynb": "f74490d4f633867cbdd56dd6c61f95c8f4b75b4eaf98da6ca90f15982d1926fb",
-    "sobolevspace.md": "f6b8558e8a8ad161e720a54b878603d2017ba8da831b0f2696c99630e4525944",
+    "sobolevspace.md": "b40f88be37729673def027c1412fc27912464c1ebabe087477baa5df2cad3084",
     "sobolevspace.py": "55077613106eafc158ab3f148ae9394a387c58002b33fa876b81e5c836758a6c",
     "sobolevspace.tex": "6e58499b78e494f5470e1485fe559dc998862571619d39a6ce6c04c472ccac2d"
    }
@@ -14920,7 +14920,7 @@
    "notebook": "https://dictionaryofml.org/terms/svd.ipynb",
    "sha256": {
     "svd.ipynb": "32c68d270101625aced27321124bdb72004f2ea8c2a73d970db79f5682a774a4",
-    "svd.md": "7e9fa2918bc367b8c4a58423e26402a180d08c6922a3d67bbc1f9662afc7cf97",
+    "svd.md": "f776961ae5d8329dbab5e71b78967829a53075de4e93482f48b26a499da29258",
     "svd.py": "500874de1df7b970ea3b37b2519365a0c784622b940c2b6741d213eb8c33b36e",
     "svd.tex": "c6e9a7d8903557de37773a0df5c995825b66692e93492ca3b57c793943a973f3"
    }
