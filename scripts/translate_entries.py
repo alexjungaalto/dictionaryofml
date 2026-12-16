@@ -1890,7 +1890,13 @@ def _repair_all(text, table, lang, english=""):
     text = _inflect_adjective_keys(text, table, lang)
     text = _inflect_cases(text, table, lang)
     text = _inflect_nested_phrase(text, table, lang)
+    # after the bare-plural pass, not before it: that pass sends a dative
+    # plural behind a bare numeral back to \glspl unless a preposition or a
+    # dative determiner stands immediately before the numeral, and in "bei
+    # mehr als zwei Merkmalen" the word before the numeral is "als", so it
+    # undid this repair when the two ran the other way round
     text = _inflect_bare_plural(text, table, lang)
+    text = _inflect_prepositional_plural(text, table, lang)
     text = _fix_genitive_article(text, table, lang)
     text = _inflect_adjectives(text, table, lang)
     text = _fold_glued_call(text, table, lang)
@@ -2063,6 +2069,86 @@ def _fix_genitive_article(translated, table, lang):
 _PP_NOUN = r"(?:\\[Gg]ls(?:pl)?\{[\w-]+\}|\\glslink\{[\w-]+\}\{[^{}]*\}|[A-ZÄÖÜ][A-Za-zÄÖÜäöüß]+)"
 
 
+# the comparatives that stand between a preposition and its noun without
+# changing the case: "bei weniger als $d+1$ Datenpunkten", "bei mehr als
+# zwei Merkmalen" (companion issues #61 and #63)
+_COMPARATIVES = {"mehr", "weniger", "höchstens", "mindestens", "maximal",
+                 "minimal", "genau", "etwa", "rund", "über", "unter"}
+# the prepositions that take the dative whatever follows, so a plural after
+# one of them is dative with no reading of the sentence required. The
+# two-way prepositions are deliberately absent: "auf Datenpunkte" needs the
+# governing noun to decide, which a pattern cannot supply.
+_ALWAYS_DAT_PREPS = ("von", "aus", "mit", "zu", "bei", "nach", "seit",
+                     "gegenüber", "außer", "entgegen", "samt", "binnen")
+
+
+def _inflect_prepositional_plural(translated, table, lang):
+    """A dative plural governed by a preposition with no determiner between.
+
+    Three shapes from the German routine's reports of 2026-12-14 and
+    2026-12-15 (companion issues #61 and #63), none of which the
+    determiner-based pass can see, because `_split_det` needs a determiner
+    and there is none:
+
+    (a) a comparative and a math span, "bei weniger als $d + 1$
+        \\glspl{datapoint}" (mvndist);
+    (b) a comparative and a numeral, "bei mehr als zwei \\glspl{feature}"
+        (outlier);
+    (c) the second element of a coordination, "von \\glspl{lossfunc} und
+        \\glspl{regularizer}" (norm), where the preposition governs every
+        element and only the first one carries it visibly.
+
+    Only the prepositions that always take the dative are used. A two-way
+    preposition is left alone on purpose: "auf Datenpunkte, die gezogen
+    werden" is decided by the noun that governs it, not by the pattern.
+    """
+    # a sentence-initial preposition is capitalized ("Bei mehr als zwei
+    # Merkmalen" opens the outlier abstract), so both forms are matched
+    forms = {w for p_ in _ALWAYS_DAT_PREPS for w in (p_, p_[:1].upper() + p_[1:])}
+    preps = "|".join(sorted(forms, key=len, reverse=True))
+    comps = "|".join(sorted(_COMPARATIVES, key=len, reverse=True))
+    nums = "|".join(sorted(_NUMBER_WORDS, key=len, reverse=True))
+
+    def dative(key, cmd):
+        row = table.get(key)
+        datpl = (row or {}).get("datpl_de", "")
+        if not datpl or datpl == (row.get(f"plural_{lang}") or ""):
+            return None
+        return datpl[:1].upper() + datpl[1:] if cmd[0] == "G" else datpl
+
+    # (a) and (b): preposition, an optional comparative with "als", an
+    # optional numeral or math span, then the call
+    def direct(m):
+        lead, mid, cmd, key = m.groups()
+        form = dative(key, cmd)
+        if form is None:
+            return m.group(0)
+        return f"{lead} {mid}\\glslink{{{key}}}{{{form}}}"
+
+    out = re.sub(r"(?<![\w-])((?:" + preps + r"))\s+"
+                 r"((?:(?:" + comps + r")\s+als\s+)?"
+                 r"(?:(?:\$[^$]+\$|\d+(?:[.,]\d+)?|" + nums + r")\s+)?)"
+                 r"\\([Gg]lspl)\{([\w-]+)\}(?![\w])",
+                 direct, translated)
+
+    # (c) the second element of a coordination. The first element is a noun
+    # or a link, nothing between carries a comma or a verb, and the whole
+    # phrase stays short, so "von Verlustfunktionen und Regularisierungstermen"
+    # is reached while a new clause after "und" is not.
+    def coordinated(m):
+        lead, first, conj, cmd, key = m.groups()
+        form = dative(key, cmd)
+        if form is None:
+            return m.group(0)
+        return f"{lead} {first}{conj} \\glslink{{{key}}}{{{form}}}"
+
+    return re.sub(r"(?<![\w-])((?:" + preps + r"))\s+"
+                  r"((?:" + _PP_NOUN + r"|\\[Gg]lspl\{[\w-]+\})\s+)"
+                  r"(und|oder|sowie)\s+"
+                  r"\\([Gg]lspl)\{([\w-]+)\}(?![\w])",
+                  coordinated, out)
+
+
 def _inflect_nested_phrase(translated, table, lang):
     """A dative plural whose determiner is separated from the noun by a
     participial phrase with its own object: "auf den für das Training
@@ -2083,8 +2169,20 @@ def _inflect_nested_phrase(translated, table, lang):
         form = datpl[:1].upper() + datpl[1:] if cmd[0] == "G" else datpl
         return f"{lead} {quant}{pp}{part} \\glslink{{{key}}}{{{form}}}"
     preps = "|".join(sorted(_DAT_PREPS | _ACC_PREPS | _TWOWAY_PREPS))
-    return re.sub(r"\b([A-Za-zÄÖÜäöüß]+)\s+((?:(?:beiden|allen|vielen|wenigen|einigen|mehreren)\s+)?)"
-                  r"((?:" + preps + r")\s+(?:[a-zäöüß]+\s+)?" + _PP_NOUN + r"\s+)"
+    # the quantifier slot also takes a dative-plural determiner, and the
+    # participial phrase may carry its own determiner, numeral, math span
+    # and genitive tail: "mit den aus den $365$ Tagen des Jahres 2023
+    # gelernten \glspl{modelparam}" (ppca, companion issue #63, finding 1)
+    inner = (r"(?:(?:" + preps + r")\s+"
+             r"(?:(?:den|der|des|dem|die|das|einem|einer|eines)\s+)?"
+             r"(?:(?:\$[^$]+\$|\d+(?:[.,]\d+)?)\s+){0,2}"
+             r"(?:[a-zäöüß]+\s+)?" + _PP_NOUN + r"\s+"
+             r"(?:(?:des|der)\s+" + _PP_NOUN + r"\s+(?:\$?\d+\$?\s+)?){0,1}"
+             r"(?:(?:und|mit|aus|für)\s+(?:allen\s+)?(?:[a-zäöüß]+\s+)?"
+             + _PP_NOUN + r"\s+){0,1})")
+    return re.sub(r"\b([A-Za-zÄÖÜäöüß]+)\s+"
+                  r"((?:(?:beiden|allen|vielen|wenigen|einigen|mehreren|den)\s+)?)"
+                  + "(" + inner + ")"
                   r"([a-zäöüß]+(?:ten|nen|enen|ierten|essen|enden))\s+\\([Gg]lspl)\{([\w-]+)\}(?![\w])",
                   fix, translated)
 
@@ -3257,7 +3355,9 @@ PIPELINE = [
      "zwischen einem Dativartikel oder einer Dativpräposition und dem Plural ein Partizip mit "
      "eigenem Objekt („auf den für das Training verwendeten Datenpunkten“, „bei mehreren an "
      "einer Wetterstation aufgezeichneten Datenpunkten“), setzt ein eigener Schritt den Dativ "
-     "über die Phrase hinweg."),
+     "über die Phrase hinweg, auch wenn die Phrase einen eigenen Artikel, eine Formel oder "
+     "einen Genitiv trägt („mit den aus den $365$ Tagen des Jahres 2023 gelernten "
+     "Modellparametern“)."),
     ("repair:bareplural", ["_inflect_bare_plural"],
      "Ein Adjektiv in der starken Endung -en vor einem Plural ohne Artikel ist Dativ "
      "(„auf ungelabelten Datenpunkten“); nach die/der plus Quantor oder Zahlwort („die vier“) "
@@ -3269,6 +3369,14 @@ PIPELINE = [
      "beiden Temperatur-Merkmale“); vor einem "
      "Partizip, das den Dativ regiert, wird ein Plural ohne Artikel Dativ („verschiedenen "
      "Clustern zugeordnet“)."),
+    ("repair:prepplural", ["_inflect_prepositional_plural"],
+     "Fehlt der Artikel ganz, entscheidet die Präposition. Nach einer Präposition, die "
+     "immer den Dativ regiert, steht der Plural im Dativ, auch hinter einem Vergleich "
+     "(„bei weniger als $d + 1$ Datenpunkten“, „bei mehr als zwei Merkmalen“) und als "
+     "zweites Glied einer Aufzählung („von Verlustfunktionen und Regularisierungstermen“). "
+     "Dieser Schritt läuft nach dem vorigen, der einen Dativ Plural hinter einem bloßen "
+     "Zahlwort zurücknimmt und ihn sonst wieder entfernen würde. Die Wechselpräpositionen "
+     "bleiben ausgenommen, weil dort erst das regierende Substantiv den Fall entscheidet."),
     ("repair:genart", ["_fix_genitive_article"],
      "Ein Akkusativartikel vor einem Verweis, der schon den Genitiv der Tabelle trägt („von der "
      "Größe den Margins“), wird Genitiv („des Margins“); nach einer Akkusativpräposition geht "
@@ -3400,14 +3508,50 @@ PIPELINE = [
 ]
 
 
+def _repair_run_order():
+    """The repairs in the order _repair_all applies them, read from it."""
+    src = open(__file__, encoding="utf-8").read()
+    body = src[src.index("def _repair_all("):]
+    body = body[:body.index("\n    return text")]
+    return re.findall(r"= (_[a-z_]+)\(text", body)
+
+
+def pipeline_in_run_order(steps=None):
+    """PIPELINE with the repair steps in the order the code runs them.
+
+    The page says the steps run in the order it lists, so the order has to
+    come from the code rather than from the manifest's own order, the way
+    its numbers already come from the artefacts. Only the steps that name a
+    repair of _repair_all are reordered, and they are placed back into the
+    positions those steps already occupy, so the page's narrative -- table,
+    protect, chunk, translate, the repairs, guard, reader -- is untouched.
+
+    Added 2026-12-16, after a reordering inside _repair_all left the page
+    stating the reverse of what runs: _inflect_bare_plural has to run before
+    _inflect_prepositional_plural, since it sends a dative plural behind a
+    bare numeral back to \glspl and would otherwise undo it (companion
+    issues #61 and #63). Coverage alone cannot see a swap, and most of the
+    repair steps were out of order by then.
+    """
+    steps = list(PIPELINE if steps is None else steps)
+    order = {fn: i for i, fn in enumerate(_repair_run_order())}
+    slots = [i for i, s in enumerate(steps) if any(x in order for x in s[1])]
+    movable = [steps[i] for i in slots]
+    movable.sort(key=lambda s: min(order[x] for x in s[1] if x in order))
+    for i, step in zip(slots, movable):
+        steps[i] = step
+    return steps
+
+
 def pipeline_manifest():
-    """[(id, covers, German text with the constants filled in)]."""
+    """[(id, covers, German text with the constants filled in)], the repair
+    steps in the order _repair_all applies them."""
     # explicit replacement, not str.format: the texts carry \gls{...} braces
     def fill(t):
         for k, v in (("CHUNK", CHUNK), ("CALL", CALL), ("GLS_PER_CALL", GLS_PER_CALL)):
             t = t.replace("{" + k + "}", str(v))
         return t
-    return [(i, c, fill(t)) for i, c, t in PIPELINE]
+    return [(i, c, fill(t)) for i, c, t in pipeline_in_run_order()]
 
 
 def pipeline_gaps():
@@ -3433,6 +3577,24 @@ def pipeline_gaps():
             gaps.append(f"pipeline step covers flag {x}, which no longer exists")
         if x.startswith("_") and f"def {x}(" not in src:
             gaps.append(f"pipeline step covers {x}, which no longer exists")
+    # the page lists the steps in manifest order and says they run in that
+    # order, so the manifest must agree with the order _repair_all applies
+    # them. Coverage alone does not catch a reordering, and the order is
+    # sometimes the whole point: _inflect_bare_plural sends a dative plural
+    # behind a bare numeral back to \glspl, so it has to run BEFORE
+    # _inflect_prepositional_plural writes that dative, or the repair is
+    # undone (companion issues #61 and #63, 2026-12-16).
+    runs = [fn for fn in re.findall(r"= (_[a-z_]+)\(text", body)]
+    listed = [x for _t, c, _s in pipeline_in_run_order() for x in c if x in runs]
+    in_run_order = [fn for fn in runs if fn in listed]
+    if listed != in_run_order:
+        for want, got in zip(in_run_order, listed):
+            if want != got:
+                gaps.append(
+                    f"pipeline lists {got} where _repair_all runs {want}: "
+                    f"one step names repairs that run in two separate places, "
+                    f"so no single position states the order truthfully")
+                break
     return gaps
 
 
