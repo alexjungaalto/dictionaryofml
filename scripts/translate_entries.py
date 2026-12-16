@@ -960,6 +960,59 @@ class _norm_compound:
         return m.group(0)
 
 
+def _fix_link_genitive(translated, table, lang):
+    """A \\glslink after a genitive determiner whose text is the nominative.
+
+    "eines \\glslink{softclustering}{weichen Clustering}" (mvndist,
+    companion issue #61, finding 2): the determiner is genitive, the link
+    carries the table's name instead of its genitive, and the case pass
+    cannot help because that pass writes a \\gls call into a \\glslink and
+    leaves an existing link's text alone by design.
+
+    The rule fires only when the text and the table's genitive differ in
+    their last word alone, and that last word is a prefix of the genitive's
+    ("Clustering" of "Clusterings"), so an adjective already inflected
+    inside the link is kept and a link carrying a different name entirely
+    is not touched.
+    """
+    def fix(m):
+        det, key, text = m.group(1), m.group(2), m.group(3)
+        row = table.get(key)
+        gen = (row or {}).get(f"genitive_{lang}") or ""
+        if not gen or text == gen:
+            return m.group(0)
+        a, b = text.split(), gen.split()
+        if len(a) != len(b) or a[:-1] != b[:-1]:
+            return m.group(0)
+        if not b[-1].startswith(a[-1]) or b[-1] == a[-1]:
+            return m.group(0)
+        return f"{det} \\glslink{{{key}}}{{{gen}}}"
+    # a hyphen or a glued continuation after the call marks a compound whose
+    # genitive belongs to the HEAD noun, not to this element: "des
+    # \glslink{label}{Label}-\glslink{vector}{Vektors}" is right and
+    # "des Labels-Vektors" is not, and the same holds for the glued form
+    # "\glslink{mean}{Mittelwert}\glslink{vector}{vektors}" and for a plain
+    # hyphen compound such as "des Cluster-Index". The first draft of this
+    # rule rewrote all three (2026-12-16).
+    return re.sub(r"\b(eines|des)\s+\\glslink\{([\w-]+)\}\{([^{}]+)\}"
+                  r"(?![-\w]|\\[Gg]ls)", fix, translated)
+
+
+def _fix_adverb_adjective_case(translated):
+    """A capitalized adjective between an adverb and a linked noun.
+
+    "ein grob Fehlgemessenes \\gls{label}" (outlier, companion issue #61,
+    finding 7): the adjective is a modifier, not a noun, so it is written
+    small. The adverb before it is what tells the two apart, since a
+    capitalized word in that position is otherwise a noun of its own.
+    """
+    return re.sub(r"\b((?:grob|stark|leicht|sehr|besonders|deutlich|knapp|"
+                  r"fein|schwach|gering|hoch|weit|falsch|gut|schlecht)\s+)"
+                  r"([A-ZÄÖÜ][a-zäöüß]+(?:e|en|em|er|es))(\s+\\[Gg]ls)",
+                  lambda m: m.group(1) + m.group(2)[0].lower() + m.group(2)[1:]
+                  + m.group(3), translated)
+
+
 def _fix_calques(translated):
     """"der Verlust auf einem Datenpunkt" is an English calque; German says
     "für einen Datenpunkt" (author, 2026-11-28, zerooneloss). The dative
@@ -1919,6 +1972,8 @@ def _repair_all(text, table, lang, english=""):
     text = _undo_feminine_genitive(text, table, lang)
     text = _glue_compounds(text, table, lang)
     text = _reset_acronym_links(text, table, lang)
+    text = _fix_link_genitive(text, table, lang)
+    text = _fix_adverb_adjective_case(text)
     text = _fix_calques(text)
     text = _fix_spellings(text)
     text = _fix_ellipsis_compound(text)
@@ -3448,6 +3503,19 @@ PIPELINE = [
      "SHAP), hat keine gebeugten Formen: ein \\glslink mit einem älteren Namen der "
      "Tabellenzeile geht zurück in den einfachen Verweis, der den aktuellen Namen setzt; "
      "„ML-System“ und „Lasso“ werden weiter gebeugt."),
+    ("repair:linkgen", ["_fix_link_genitive"],
+     "Ein \\glslink nach einem Genitivartikel, dessen Text den Nominativ trägt, erhält den "
+     "Genitiv der Tabelle („eines weichen Clustering“ wird „eines weichen Clusterings“). Der "
+     "Fallschritt kann das nicht, weil er einen \\gls-Aufruf in ein \\glslink umschreibt und "
+     "einen vorhandenen Linktext bewusst unangetastet lässt. Folgt dem Aufruf ein Bindestrich "
+     "oder ein angeklebter Aufruf, bleibt er stehen: dann ist er das Vorderglied einer "
+     "Zusammensetzung und der Genitiv gehört dem Kopf („des Label-Vektors“, nicht „des "
+     "Labels-Vektors“)."),
+    ("repair:adverbadj", ["_fix_adverb_adjective_case"],
+     "Ein großgeschriebenes Adjektiv zwischen einem Adverb und einem verlinkten Substantiv "
+     "wird kleingeschrieben („ein grob Fehlgemessenes Label“ wird „ein grob fehlgemessenes "
+     "Label“). Das Adverb davor unterscheidet das Adjektiv von einem Substantiv, das an "
+     "derselben Stelle großgeschrieben bliebe."),
     ("repair:calques", ["_fix_calques"],
      "Die Lehnübersetzung „Verlust auf einem Datenpunkt“ wird zu „für einen Datenpunkt“, auch "
      "ohne Artikel („der erwartete Verlust auf Datenpunkte“ wird „für Datenpunkte“); nur nach "
@@ -3581,6 +3649,8 @@ def pipeline_manifest():
 # produced by running the step, most of them on the example its own
 # docstring already carried.
 PIPELINE_EXAMPLES = {
+    'repair:linkgen': ('eines \\glslink{softclustering}{weichen Clustering} ein', 'eines \\glslink{softclustering}{weichen Clusterings} ein'),
+    'repair:adverbadj': ('auf ein grob Fehlgemessenes \\gls{label} reagiert', 'auf ein grob fehlgemessenes \\gls{label} reagiert'),
     'takebacks': ('die \\glspllink{outcome}{Ergebnissen} eines Versuchs', 'die \\glslink{outcome}{Ergebnissen} eines Versuchs'),
     'repair:plural': ('Der \\gls{modelparam} werden gelernt', 'Die \\glspl{modelparam} werden gelernt', 'The \\glspl{modelparam} are learned'),
     'repair:article': ('einen \\gls{probability}', 'eine \\gls{probability}'),
