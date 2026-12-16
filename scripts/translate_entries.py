@@ -1821,7 +1821,7 @@ _RETIRED_NAMES = {
     "mechanisticinterpretability": ["mechanistische Interpretierbarkeit"],
     "modelpruning": ["Modellpruning"],
     "networklasso": ["Netzwerk-Lasso"],
-    "onlineGD": ["Online-Gradientenabstieg"],
+    "onlineGD": ["Online-Gradientenabstieg", "Online Gradient Descent"],
     "onlinemirrordescent": ["Online-Mirror-Descent"],
     "postvar": ["Posterior-Varianz"],
     "privattack": ["Datenschutzangriff"],
