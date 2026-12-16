@@ -719,9 +719,21 @@ _GLUED_PAT = re.compile(r"\\glslink\{([\w-]+)\}\{([^{}]*)\}([a-zäöüß]{1,2})(
 
 
 _DP_FORMS = r"(?:\\gls\{datapoint\}|\\glslink\{datapoint\}\{[^{}]*\}|Datenpunkt(?:e|en|es|s)?)"
+_CALQUE_HEAD = (r"(?:Verlust|Fehler|Vorhersage|Prognose|Verlustfunktion|"
+                r"\\gls\{(?:loss|prediction|sqerrloss|zerooneloss|logloss|"
+                r"hingeloss|lossfunc)\}[a-z]*)")
 _CALQUE_PAT = re.compile(
-    r"((?:Verlust|Fehler|Vorhersage|Prognose|Verlustfunktion|\\gls\{(?:loss|prediction|sqerrloss|zerooneloss|logloss|hingeloss|lossfunc)\}[a-z]*)"
-    r"[^.;:]{0,60}?)\bauf (einem|dem|diesem|jedem|einen|den|diesen|jeden) (" + _DP_FORMS + ")")
+    r"(" + _CALQUE_HEAD + r"[^.;:]{0,60}?)\bauf (einem|dem|diesem|jedem|einen|den|diesen|jeden) ("
+    + _DP_FORMS + ")")
+# the same calque with no determiner at all, which the pattern above cannot
+# see: "der erwartete Verlust auf Datenpunkte, die gezogen werden"
+# (overfitting, companion issue #61, finding 9). Only the loss family gates
+# it, because only there has the German form been settled; after a verb the
+# case is the verb's and both occur in this book ("abbilden auf" and
+# "anwenden auf" take the accusative, "sich verhalten auf" the dative), so
+# a bare "auf \glspl{datapoint}" is left alone outside this family.
+_CALQUE_BARE_PAT = re.compile(
+    r"(" + _CALQUE_HEAD + r"[^.;:]{0,60}?)\bauf (\\glspl\{datapoint\})(?![\w])")
 _FUER = {"einem": "einen", "dem": "den", "diesem": "diesen", "jedem": "jeden",
          "einen": "einen", "den": "den", "diesen": "diesen", "jeden": "jeden"}
 
@@ -952,7 +964,9 @@ def _fix_calques(translated):
     """"der Verlust auf einem Datenpunkt" is an English calque; German says
     "für einen Datenpunkt" (author, 2026-11-28, zerooneloss). The dative
     link form "Datenpunkten"/"Datenpunkte" after "auf den" becomes the plural
-    nominative/accusative, which \\glspl renders."""
+    nominative/accusative, which \\glspl renders. The bare plural with no
+    determiner is the same calque and is caught too, which is finding 9 of
+    companion issue #61."""
     def fix(m):
         head, det, dp = m.group(1), m.group(2), m.group(3)
         if det == "den" and re.search(r"Datenpunkte", dp):
@@ -963,6 +977,7 @@ def _fix_calques(translated):
             return f"{head}{'beim' if det == 'dem' else 'bei ' + det} {dp}"
         return f"{head}für {_FUER[det]} {dp}"
     out = _CALQUE_PAT.sub(fix, translated)
+    out = _CALQUE_BARE_PAT.sub(lambda m: f"{m.group(1)}für {m.group(2)}", out)
     # the participle form: "der auf diesem Datenpunkt entstandene Verlust"
     out = re.sub(r"\bauf (einem|dem|diesem|jedem) (" + _DP_FORMS + r") (entstandene|anfallende|gemessene|erzielte|erreichte)",
                  lambda m: f"für {_FUER[m.group(1)]} {m.group(2)} {m.group(3)}", out)
@@ -3434,7 +3449,11 @@ PIPELINE = [
      "Tabellenzeile geht zurück in den einfachen Verweis, der den aktuellen Namen setzt; "
      "„ML-System“ und „Lasso“ werden weiter gebeugt."),
     ("repair:calques", ["_fix_calques"],
-     "Die Lehnübersetzung „Verlust auf einem Datenpunkt“ wird zu „für einen Datenpunkt“, und "
+     "Die Lehnübersetzung „Verlust auf einem Datenpunkt“ wird zu „für einen Datenpunkt“, auch "
+     "ohne Artikel („der erwartete Verlust auf Datenpunkte“ wird „für Datenpunkte“); nur nach "
+     "einem Wort der Verlust-Familie, denn sonst bestimmt das regierende Verb den Fall, und "
+     "dieses Buch kennt beide Richtungen („abbilden auf“ und „anwenden auf“ mit dem Akkusativ, "
+     "„sich verhalten auf“ mit dem Dativ). Weiter wird "
      "„lineare Methode der kleinsten Quadrate“, die das Modell für das englische „linear least "
      "squares“ bildet, zu „lineare Ausgleichsrechnung“, dem Namen der deutschen Numerik-Lehrbücher."),
     ("repair:spelling", ["_fix_spellings"],
