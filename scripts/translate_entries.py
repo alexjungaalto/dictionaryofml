@@ -960,6 +960,27 @@ class _norm_compound:
         return m.group(0)
 
 
+# Keys that were merged into another entry. A cached translation still
+# carries the retired key, and since no entry defines it any more the
+# German page prints the key itself: "Return, statevaluefunction," stood
+# in the See-also line of /de/terms/policy.html the day the state-value
+# entry was merged into valuefunction (2026-12-16). The English side fails
+# loudly, because an unknown \gls breaks the book build; the German side
+# fails quietly, which is why it needs a rule of its own. Add a row when an
+# entry is merged, and --rerepair carries it into every cache without a
+# model call.
+RETIRED_KEYS = {"statevaluefunction": "valuefunction"}
+
+
+def _fix_retired_keys(translated):
+    """A \\gls call on a key that was merged into another entry."""
+    out = translated
+    for gone, now in RETIRED_KEYS.items():
+        out = re.sub(r"(\\[Gg]ls(?:pl)?|\\glslink)\{" + re.escape(gone) + r"\}",
+                     lambda m, n=now: m.group(1) + "{" + n + "}", out)
+    return out
+
+
 def _fix_link_genitive(translated, table, lang):
     """A \\glslink after a genitive determiner whose text is the nominative.
 
@@ -1947,6 +1968,7 @@ def _repair_all(text, table, lang, english=""):
     `english` is the same field of the source, for the repairs that read
     it (the ordinal dot); the English is never changed."""
     text = _fix_bogus_gls(text)
+    text = _fix_retired_keys(text)
     text = _restore_plural(text, english, table, lang)
     text = _reset_renamed_links(text, table, lang)
     text = _drop_echoed_adjective(text, table, lang)
@@ -3503,6 +3525,14 @@ PIPELINE = [
      "SHAP), hat keine gebeugten Formen: ein \\glslink mit einem älteren Namen der "
      "Tabellenzeile geht zurück in den einfachen Verweis, der den aktuellen Namen setzt; "
      "„ML-System“ und „Lasso“ werden weiter gebeugt."),
+    ("repair:retired", ["_fix_retired_keys"],
+     "Wird ein Eintrag in einen anderen überführt, trägt der Zwischenspeicher weiter den "
+     "alten Schlüssel; da ihn kein Eintrag mehr definiert, druckt die deutsche Seite den "
+     "Schlüssel selbst („Return, statevaluefunction,“ in der Siehe-auch-Zeile von "
+     "/de/terms/policy.html, als der Eintrag „Zustandswertfunktion“ in „Wertfunktion“ "
+     "aufging). Ein eigener Schritt schreibt ihn auf den neuen Schlüssel um. Die englische "
+     "Seite meldet so etwas laut, weil ein unbekanntes \\gls den Buchsatz abbricht; die "
+     "deutsche schweigt, und darum braucht sie diese Regel."),
     ("repair:linkgen", ["_fix_link_genitive"],
      "Ein \\glslink nach einem Genitivartikel, dessen Text den Nominativ trägt, erhält den "
      "Genitiv der Tabelle („eines weichen Clustering“ wird „eines weichen Clusterings“). Der "
@@ -3649,6 +3679,7 @@ def pipeline_manifest():
 # produced by running the step, most of them on the example its own
 # docstring already carried.
 PIPELINE_EXAMPLES = {
+    'repair:retired': ('Siehe auch: \\gls{statevaluefunction}, \\gls{policy}.', 'Siehe auch: \\gls{valuefunction}, \\gls{policy}.'),
     'repair:linkgen': ('eines \\glslink{softclustering}{weichen Clustering} ein', 'eines \\glslink{softclustering}{weichen Clusterings} ein'),
     'repair:adverbadj': ('auf ein grob Fehlgemessenes \\gls{label} reagiert', 'auf ein grob fehlgemessenes \\gls{label} reagiert'),
     'takebacks': ('die \\glspllink{outcome}{Ergebnissen} eines Versuchs', 'die \\glslink{outcome}{Ergebnissen} eines Versuchs'),
