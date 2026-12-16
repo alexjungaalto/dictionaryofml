@@ -9,6 +9,9 @@ step of the translation names the functions and flags it covers and the
 German sentence the page prints for it. This screen asks, with no API key
 and no build:
 
+  PAGEEXAMPLE a manifest step whose worked before/after pair no longer
+              holds when its own repairs are run on the "before": the
+              German sentence has stopped describing what the code does
   PIPEGAP     a repair in _repair_all or a command-line flag of
               translate_entries.py that no pipeline step covers, or a step
               that covers something that no longer exists (translate_entries
@@ -43,6 +46,10 @@ def findings():
     out = []
     for g in T.pipeline_gaps():
         out.append(("PIPEGAP", TE, g))
+    # a step whose worked pair no longer holds: the German sentence is
+    # describing something the code has stopped doing
+    for sid, why in T.pipeline_examples():
+        out.append(("PAGEEXAMPLE", TE, f"step '{sid}': {why}"))
     import export_term_site as E
     page = html.unescape(E.german_method_page(0))
     flat = " ".join(page.split())

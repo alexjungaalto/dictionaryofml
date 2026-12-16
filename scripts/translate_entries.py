@@ -3554,6 +3554,104 @@ def pipeline_manifest():
     return [(i, c, fill(t)) for i, c, t in pipeline_in_run_order()]
 
 
+# A worked pair per step: the "before", what the step's own repairs
+# make of it, and the English the step reads where it needs one. The
+# checker runs the step on the before and compares, so a sentence that
+# stops describing what the code does fails here rather than at the
+# next audit (author's request, 2026-12-16). Every pair below was
+# produced by running the step, most of them on the example its own
+# docstring already carried.
+PIPELINE_EXAMPLES = {
+    'takebacks': ('die \\glspllink{outcome}{Ergebnissen} eines Versuchs', 'die \\glslink{outcome}{Ergebnissen} eines Versuchs'),
+    'repair:plural': ('Der \\gls{modelparam} werden gelernt', 'Die \\glspl{modelparam} werden gelernt', 'The \\glspl{modelparam} are learned'),
+    'repair:article': ('einen \\gls{probability}', 'eine \\gls{probability}'),
+    'repair:relpron': ('die \\gls{finetuning}, das einen kleinen Datensatz verwendet', 'die \\gls{finetuning}, die einen kleinen Datensatz verwendet'),
+    'repair:compound': ('\\gls{ml}-Methode', 'Methode des \\glslink{ml}{maschinellen Lernens}'),
+    'repair:echo': ('den Funktionswert (\\gls{function})', 'den \\glslink{function}{Funktionswert}'),
+    'repair:adjkeys': ('eines \\gls{connected} \\gls{graph}', 'eines \\glslink{connected}{zusammenhängenden} \\glslink{graph}{Graphen}'),
+    'repair:cases': ('eines \\gls{randomvector}', 'eines \\glslink{randomvector}{Zufallsvektors}'),
+    'repair:bareplural': ('auf ungelabelten \\glspl{datapoint}', 'auf ungelabelten \\glslink{datapoint}{Datenpunkten}'),
+    'repair:prepplural': ('bei weniger als $d + 1$ \\glspl{datapoint}', 'bei weniger als $d + 1$ \\glslink{datapoint}{Datenpunkten}'),
+    'repair:genart': ('von der Größe den \\glslink{margin}{Margins}', 'von der Größe des \\glslink{margin}{Margins}'),
+    'repair:adjectives': ('das \\gls{deepnet}', 'das \\glslink{deepnet}{tiefe Netz}'),
+    'repair:glued': ('\\glspl{vector}n', '\\glspl{vector}'),
+    'repair:femgen': ('des \\gls{datasetsize}s', 'der \\gls{datasetsize}'),
+    'repair:initialgen': ('Jedes \\glslink{event}{Ereignisses} ist messbar', 'Jedes \\gls{event} ist messbar'),
+    'repair:glue': ('des Null-\\glslink{vector}{Vektors}', 'des \\glslink{vector}{Nullvektors}'),
+    'repair:acronym': ('die \\glslink{lime}{lokalen interpretierbaren Erklärungen} zeigen', 'die \\gls{lime} zeigen'),
+    'repair:calques': ('der Verlust auf einem \\gls{datapoint}', 'der Verlust für einen \\gls{datapoint}'),
+    'repair:spelling': ('der Gauß-sche Kernel', 'der Gaußsche Kernel'),
+    'repair:echo-adjective': ('die partiellen \\glspl{partialderivative}', 'die \\glspl{partialderivative}'),
+    'repair:figure-abbrev': ('Wie der Angriff aus Fig.~\\ref{fig_x} besser wird', 'Wie der Angriff aus Abb.~\\ref{fig_x} besser wird'),
+    'repair:ellipsis': ('Anwendungen des \\glslink{ml}{maschinellen Lernens} und -Methoden', 'Anwendungen und Methoden des \\glslink{ml}{maschinellen Lernens}'),
+}
+
+
+def _repair_args(fn, text, table, lang, english):
+    """Call one repair with the arguments _repair_all gives it."""
+    import inspect
+    names = list(inspect.signature(fn).parameters)
+    if names == ["text"] or len(names) == 1:
+        return fn(text)
+    if "english" in names and "table" in names:
+        return fn(text, english, table, lang)
+    if "english" in names:
+        return fn(text, english)
+    return fn(text, table, lang)
+
+
+def pipeline_examples(table=None, lang="de"):
+    """Run each step's own repairs on its worked "before" and compare.
+
+    A step of the manifest may carry a fourth element, a (before, after)
+    pair. The repairs the step names are applied to `before`, in the order
+    _repair_all applies them, and the result must equal `after`. That is
+    what keeps the German sentence honest: coverage says the step exists,
+    the order check says it runs where the page says, and the pair says the
+    sentence still describes what the code does. A sentence that stops
+    being true fails here as soon as the behaviour changes.
+
+    Returns [(step id, what went wrong)], empty when every pair holds.
+    Added 2026-12-16 at the author's request, after the page's numbers and
+    its step order had both been made derived and the text was the one part
+    still only asserted.
+    """
+    if table is None:
+        table = load_term_table(lang)
+    order = {fn: i for i, fn in enumerate(_repair_run_order())}
+    out = []
+    for sid, covers, _text in PIPELINE:
+        if sid not in PIPELINE_EXAMPLES:
+            continue
+        before, after, *maybe_en = PIPELINE_EXAMPLES[sid]
+        english = maybe_en[0] if maybe_en else ""
+        fns = sorted((c for c in covers if c in order), key=lambda c: order[c])
+        if not fns:
+            out.append((sid, "carries an example but names no repair to run"))
+            continue
+        got = before
+        for name in fns:
+            try:
+                got = _repair_args(globals()[name], got, table, lang, english)
+            except Exception as e:                        # noqa: BLE001
+                out.append((sid, f"{name} raised {e!r}"))
+                break
+        else:
+            if got != after:
+                out.append((sid, f"{' then '.join(fns)} produced\n"
+                                 f"      {got!r}\n    and the manifest says\n"
+                                 f"      {after!r}"))
+    return out
+
+
+def pipeline_example_coverage():
+    """(steps with a worked pair, steps that could carry one)."""
+    order = set(_repair_run_order())
+    runnable = [s for s in PIPELINE if any(c in order for c in s[1])]
+    withex = [s for s in runnable if s[0] in PIPELINE_EXAMPLES]
+    return len(withex), len(runnable)
+
+
 def pipeline_gaps():
     """What the manifest does not cover, or covers wrongly -- empty when the
     page describes the pipeline that runs."""
