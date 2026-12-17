@@ -4988,6 +4988,18 @@ def german_link_entries(entries_en, entries_de):
             out[key].update(T.table_name_fields(row, "de", out[key]))
     for key, e in entries_de.items():
         out[key] = dict(out.get(key, {}), **e)
+    # The term table is the ONLY permanent artefact of the German edition
+    # (author's rule, 2026-12-17): everything else is derived and must be
+    # reproducible from it. A cached translation stores name, first, text
+    # and plural of its own, written when it was translated, and those
+    # fields were overriding the table here -- so a table change reached
+    # the pages only after a re-repair rewrote 153 cache files, and until
+    # then the site showed the old name. That is a second authority for
+    # the same fact. The table is re-applied last, so it wins, and the
+    # cache's copies are inert.
+    for key, row in table.items():
+        if key in out:
+            out[key].update(T.table_name_fields(row, "de", out[key]))
     # the converter builds a missing plural as text + "s", which is English
     # morphology: "Varianzs" on the first German pages (2026-11-26). A German
     # entry without a plural of its own takes the table's, else the singular
