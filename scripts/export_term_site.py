@@ -1165,13 +1165,20 @@ def debrace(s):
     return "".join(out)
 
 
-def cite_names(surnames):
+def cite_names(surnames, lang="en"):
+    """The author part of an author-year citation.
+
+    The conjunction follows the PAGE, not the cited work: a German sentence
+    reads "von Johnson und Lindenstrauss (1984) bewiesen", and leaving the
+    English "and" there is the same class as leaving "Sect." where the page
+    says "Abschn." (companion issue #69, finding 2). "et al." is Latin and
+    is kept in both."""
     if not surnames:
         return "Anon."
     if len(surnames) == 1:
         return surnames[0]
     if len(surnames) == 2:
-        return f"{surnames[0]} and {surnames[1]}"
+        return f"{surnames[0]} {'und' if lang == 'de' else 'and'} {surnames[1]}"
     return f"{surnames[0]} et al."
 
 
@@ -1240,7 +1247,7 @@ def localize_locator(locator, lang):
     return locator
 
 
-def cite_textual(b, locator=""):
+def cite_textual(b, locator="", lang="en"):
     """The \\citet form: the author name belongs to the sentence and only
     the year is parenthesized, "Tukey (1960, Sect. 2)". Rendering it like
     \\citep leaves the prose ungrammatical ("goes back to (Tukey, 1960)",
@@ -1248,7 +1255,7 @@ def cite_textual(b, locator=""):
     2026-10-19 by the daily review on testset, with 19 occurrences across
     12 published entries."""
     tail = f", {locator}" if locator else ""
-    return f"{cite_names(b['surnames'])} ({b['year']}{tail})"
+    return f"{cite_names(b['surnames'], lang)} ({b['year']}{tail})"
 
 
 # ------------------------------------------------------- MathJax macro table
@@ -1962,9 +1969,10 @@ class Converter:
                     self.cited.append(k)
                 if macro == "citet":
                     parts.append(cite_textual(
-                        b, locator if i == len(keys) - 1 else ""))
+                        b, locator if i == len(keys) - 1 else "", self.locale))
                 else:
-                    parts.append(f"{cite_names(b['surnames'])}, {b['year']}")
+                    parts.append(
+                        f"{cite_names(b['surnames'], self.locale)}, {b['year']}")
             if macro == "citet":
                 return "; ".join(parts)
             inner = "; ".join(parts) + (f", {locator}" if locator else "")
@@ -4502,6 +4510,9 @@ def german_method_page(n_published=None):
              if f["n_published"] else
              f'{f["n_cached"]} Einträge sind übersetzt und durch die '
              f'Strukturprüfung gekommen' + stale_stand)
+    link_tr = script_link("translate_entries.py")
+    link_ex = script_link("export_term_site.py")
+    link_ck = script_link("check_translation_page.py")
     stamp = german_method_last_updated()
     updated = (f'\n  <p class="updated">Zuletzt geändert am {stamp}</p>'
                if stamp else "")
@@ -4513,6 +4524,43 @@ def german_method_page(n_published=None):
   entstehen und geprüft werden, sagt die Seite
   <a href="{SITE_URL}/how-it-is-made.html" hreflang="en">How this book is
   built</a>.</p>
+
+  <h2>Im Überblick: Eingabe, Programme, Ausgabe</h2>
+  <p><strong>Eingabe</strong> sind die LaTeX-Kapiteldateien der englischen
+  Ausgabe, <code>chapter_*.tex</code>. Darin steht jeder Begriff als ein
+  <code>\\newglossaryentry</code>-Block, und dieser Block ist der ganze
+  Quelltext des Eintrags: Abstract, Definition, Formeln, Abbildungen,
+  Literaturverweise. Dazu kommt die Begriffstabelle
+  <a href="{GERMAN_TABLE_PUBLIC}"><code>assets/terms_de.csv</code></a>,
+  die festlegt, wie jeder Fachbegriff auf Deutsch heißt.</p>
+  <p><strong>Ausgabe</strong> ist die HTML-Seite, auf der Sie einen Begriff
+  lesen, etwa <code>/de/terms/&lt;Schlüssel&gt;.html</code>, dazu das
+  deutsche Verzeichnis, der Suchindex und die Sitemap. Zu vielen Einträgen
+  kommt ein deutsches PDF.</p>
+  <p><strong>Dazwischen laufen zwei Programme, und zwar zu verschiedenen
+  Zeitpunkten.</strong></p>
+  <ol>
+  <li>{link_tr} liest den englischen Block, übersetzt ihn, wendet die unten
+  beschriebenen Reparaturen an, prüft die Struktur und legt das Ergebnis als
+  <code>translations/de/&lt;Schlüssel&gt;.tex</code> ab. Dieser
+  Zwischenspeicher ist die eigentliche Übersetzung. Das Programm läuft
+  <em>nicht</em> automatisch: es wird von Hand gestartet, für einen Eintrag,
+  dessen englische Quelle sich geändert hat. Derzeit sind {f["n_cached"]}
+  Übersetzungen gespeichert.</li>
+  <li>{link_ex} baut daraus die Seiten. Es übersetzt nichts, sondern liest
+  den Zwischenspeicher, setzt die Namen aus der Begriffstabelle ein,
+  verlinkt die Begriffe untereinander und schreibt das HTML. Dieses Programm
+  läuft bei jedem Aufbau der Website, also auch dann, wenn sich an der
+  Übersetzung nichts geändert hat.</li>
+  </ol>
+  <p>Ein drittes Programm, {link_ck}, übersetzt ebenfalls nichts: es
+  vergleicht diese Seite hier mit dem Programmcode und meldet, wenn ein
+  Schritt beschrieben wird, den es nicht mehr gibt, wenn ein Schritt fehlt,
+  oder wenn ein Beispiel unten nicht mehr das ergibt, was dort steht.</p>
+  <p>Weil die Übersetzung im Zwischenspeicher liegt und der Seitenaufbau sie
+  nur liest, kann eine deutsche Seite älter sein als ihre englische Quelle:
+  nämlich dann, wenn der englische Eintrag geändert, der
+  Übersetzungslauf aber noch nicht gestartet wurde{stale_note}.</p>
 
   <h2>Eine Quelle, zwei Sprachen</h2>
   <p>Jeder Begriff ist ein <code>\\newglossaryentry</code> in einer

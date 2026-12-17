@@ -142,8 +142,23 @@ def table_name_fields(row, lang, english):
     # #40, findings 3, 6 and 19); the parenthesis says nothing then
     if abbr == name:
         abbr = ""
-    full = f"{name} ({abbr})" if abbr else name
-    fields = {"name": full, "first": full, "text": abbr or name}
+    # a parenthetical in the name with no abbreviation beside it is a
+    # DISAMBIGUATOR, not an abbreviation: "Policy (bestärkendes Lernen)",
+    # "Fairness (maschinelles Lernen)". The English side has this rule
+    # already -- its policy entry sets first and text to "policy" and
+    # leaves the qualifier to the heading, and check_parenthetical_names
+    # enforces it -- while the German table had no counterpart, so the
+    # qualifier rendered in running prose 14 times on one page: "Die
+    # Aktionen werden durch eine Policy (bestärkendes Lernen) $\pi$
+    # gewählt" (companion issue #69, finding 5).
+    qualifier = ""
+    if not abbr:
+        m = re.fullmatch(r"(.+?)\s*\(([^()]+)\)\s*", name)
+        if m and not m.group(2).isupper():
+            name, qualifier = m.group(1).strip(), m.group(2).strip()
+    full = f"{name} ({abbr})" if abbr else (f"{name} ({qualifier})" if qualifier else name)
+    fields = {"name": full, "first": name if qualifier else full,
+              "text": abbr or name}
     # Every German entry states its plural and its first-use plural: the
     # glossaries default is text + "s", English morphology ("Varianzs"),
     # and an English firstplural left in the entry rendered "sind deep
