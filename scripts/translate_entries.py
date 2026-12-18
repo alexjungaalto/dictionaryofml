@@ -1081,6 +1081,16 @@ def _fix_calques(translated):
 _GLUED_CALL_PAT = re.compile(r"\\([Gg]ls(pl)?)\{([\w-]+)\}([a-zäöüß]{1,2})(?![\w])")
 
 
+def _fix_projection_matrix(translated):
+    """"The orthogonal projection matrix" is the matrix OF the orthogonal
+    projection; the model's "orthogonale Matrix der Projektion" names an
+    orthogonal matrix, which a projection of rank d' is not (rpca, issue
+    #71, finding 1). The adjective moves to the projection, with the weak
+    ending the genitive article gives it."""
+    return re.sub(r"\borthogonale[nrms]?\s+(\\[Gg]ls\{matrix\}|\\glslink\{matrix\}\{[^{}]*\})\s+der\s+(\\gls\{projection\})",
+                  r"\1 der orthogonalen \2", translated)
+
+
 def _fix_spellings(translated):
     """Two slips of the German routine's sixth report (companion issue #50,
     2026-12-10). The model hyphenates the adjective made from a name,
@@ -1091,6 +1101,12 @@ def _fix_spellings(translated):
     wird" (iou); "anhand der Kurve", with a noun after the article, is a
     plain prepositional phrase and stays."""
     out = re.sub(r"\bGauß-sch(e|en|em|er|es)\b", r"Gaußsch\1", translated)
+    # "derecht zwischen $0$ und $1$" for "which lies strictly between"
+    # (ridgeregression, issue #69, finding 8): two words run together
+    out = re.sub(r"\bderecht\b", "der echt", out)
+    # "Faktorenanalye" (ppca abstract, issue #63, finding 3): the model
+    # drops the s of "Faktorenanalyse" and did so again when retranslated
+    out = re.sub(r"\bFaktorenanaly(e|en)\b", r"Faktorenanalys\1", out)
     return re.sub(r",(\s+)anhand der (?=(?:die|der|das|ein|eine|einen|einem|einer|eines|jede|jeder|jedes|alle|\\gls)\b)",
                   r",\1anhand derer ", out)
 
@@ -1436,8 +1452,76 @@ def _inflect_adjective_keys(translated, table, lang):
             form = form[:1].upper() + form[1:]
         noun = f"\\glslink{{{nkey}}}{{{form}}}" if form else f"\\{ncmd}{{{nkey}}}"
         return f"{art} \\glslink{{{akey}}}{{{adj_text}}} {noun}"
-    return re.sub(r"\b([A-Za-zÄÖÜäöü]+)\s+\\([Gg]ls)\{([\w-]+)\}\s+\\([Gg]ls(?:pl)?)\{([\w-]+)\}(?![\w-])",
-                  fix, translated)
+    out = re.sub(r"\b([A-Za-zÄÖÜäöü]+)\s+\\([Gg]ls)\{([\w-]+)\}\s+\\([Gg]ls(?:pl)?)\{([\w-]+)\}(?![\w-])",
+                 fix, translated)
+
+    # A multi-word adjective row before a linked plural with NO determiner:
+    # "setzen \gls{iid} \glspl{rv} voraus" rendered "unabhängig und
+    # identisch verteilt (u.i.v.) Zufallsvariablen" (samplesize, issue #71,
+    # finding 5). The lead word fixes the ending of the row's last word: a
+    # dative preposition takes -en and the noun's dative plural, an
+    # accusative preposition or a lowercase word (a verb, an adverb, a
+    # conjunction) the strong -e, a capitalized word, i.e. a noun the phrase
+    # is an attribute of ("Realisierungen u.i.v. Zufallsvariablen"), the
+    # genitive -er. A determiner is left to the rule above, a two-way
+    # preposition alone, since the governing word decides there. The first
+    # occurrence keeps the abbreviation the bare call would have printed.
+    def multi(m):
+        lead, acmd, akey, ncmd, nkey = m.groups()
+        arow, nrow = table.get(akey), table.get(nkey)
+        if not arow or not nrow or arow.get("gender") or not nrow.get("gender"):
+            return m.group(0)
+        adj = arow.get(f"name_{lang}", "")
+        if not adj or " " not in adj or "-" in adj or not adj[0].islower():
+            return m.group(0)
+        l = lead.lower()
+        if l in _ALL_DETS or l in _TWOWAY_PREPS or l in _NUMBER_WORDS:
+            return m.group(0)
+        form = None
+        if l in _DAT_PREPS or l in _ADJ_KEY_PREPS:
+            end = "en"
+            datpl = nrow.get("datpl_de", "")
+            if datpl and datpl != (nrow.get(f"plural_{lang}") or ""):
+                form = datpl
+        elif l in _ACC_PREPS or not lead[0].isupper():
+            end = "e"
+        else:
+            end = "er"
+        head, last = adj.rsplit(" ", 1)
+        last = (last[:-1] if last.endswith("e") else last) + end
+        text = f"{head} {last}"
+        abbr = arow.get(f"abbr_{lang}", "")
+        if abbr and not re.search(r"\\[Gg]ls(?:pl)?\{" + re.escape(akey) + r"\}|\\glslink\{" + re.escape(akey) + r"\}",
+                                  m.string[:m.start()]):
+            text += f" ({abbr})"
+        if acmd[0] == "G":
+            text = text[:1].upper() + text[1:]
+        if form and ncmd[0] == "G":
+            form = form[:1].upper() + form[1:]
+        noun = f"\\glslink{{{nkey}}}{{{form}}}" if form else f"\\{ncmd}{{{nkey}}}"
+        return f"{lead} \\glslink{{{akey}}}{{{text}}} {noun}"
+    out = re.sub(r"(?<![\w-])([A-Za-zÄÖÜäöüß]+)\s+\\([Gg]ls)\{([\w-]+)\}\s+\\([Gg]lspl)\{([\w-]+)\}(?![\w-])",
+                 multi, out)
+
+    # the same row already linked in the weak -en form right after a noun or
+    # a plural call, where the phrase is a genitive attribute: "$20$
+    # \\glspl{realization} \\glslink{iid}{unabhängig und identisch verteilten}
+    # \\glspl{rv}" needs "verteilter" (probdist, issue #63, finding 4);
+    # "von ... verteilten" keeps its dative
+    def weak_after_noun(m):
+        lead, akey, text, tail = m.groups()
+        arow = table.get(akey)
+        adj = (arow or {}).get(f"name_{lang}", "")
+        if not arow or arow.get("gender") or " " not in adj:
+            return m.group(0)
+        last = adj.rsplit(" ", 1)[1]
+        stem = last[:-1] if last.endswith("e") else last
+        tm = re.fullmatch(re.escape(adj.rsplit(" ", 1)[0]) + r" " + re.escape(stem) + r"en((?: \([^()]*\))?)", text)
+        if not tm:
+            return m.group(0)
+        return f"{lead} \\glslink{{{akey}}}{{{adj.rsplit(' ', 1)[0]} {stem}er{tm.group(1)}}}{tail}"
+    return re.sub(r"((?:\\[Gg]lspl\{[\w-]+\}|(?<![\w-])[A-ZÄÖÜ][a-zäöüß]+))\s+\\glslink\{([\w-]+)\}\{([^{}]+)\}(\s+\\[Gg]lspl\{[\w-]+\})",
+                  weak_after_noun, out)
 
 
 _ECHO_LEAD = r"(?:als\s+)?(?:(?:ein|eine|einer|eines|einem|einen|der|die|das|des|dem|den)\s+)?(?:[a-zäöüß]+(?:er|es|en|e)\s+)*"
@@ -1523,6 +1607,41 @@ def _fold_echo(translated, table, lang):
                      r"(?:\s+\(((?:[^()\\]|\\[Gg]ls(?:pl)?\{[\w-]+\}|\\glslink\{[\w-]+\}\{[^{}]*\})*?)\)"
                      r"|\s+als\s+\\gls\{([\w-]+)\})(?![\w-])")
     return pat.sub(fix, translated)
+
+
+def _fold_distant_echo(translated, table, lang):
+    """The echo of _fold_echo parked at the END of the clause instead of
+    beside the compound: "der \\gls{em} ist der Weg, der diesen Schritt
+    umgeht (\\gls{algorithm})" for "the EM algorithm is the route that
+    avoids it" (ppca, issue #63, finding 2). A parenthesis holding one bare
+    call whose single-word name is part of the name of a call earlier in
+    the same sentence ("EM-Algorithmus" holds "Algorithmus") is dropped,
+    and the key becomes the invisible link \\glslink{key}{} right after
+    that call, so the guard still counts it."""
+    out = translated
+    pat = re.compile(r"\s*\(\\gls\{([\w-]+)\}\)")
+    pos = 0
+    while True:
+        m = pat.search(out, pos)
+        if not m:
+            return out
+        key = m.group(1)
+        name = (table.get(key) or {}).get(f"name_{lang}", "")
+        head = out[:m.start()]
+        sent = re.split(r"(?<=[.;:!?])\s", head)[-1]
+        host = None
+        if name and " " not in name:
+            for c in re.finditer(r"\\[Gg]ls(?:pl)?\{([\w-]+)\}|\\glslink\{([\w-]+)\}\{[^{}]*\}", sent):
+                k = c.group(1) or c.group(2)
+                n = (table.get(k) or {}).get(f"name_{lang}", "")
+                if k != key and n.lower() != name.lower() and re.search(r"(?<![a-zäöüß])" + re.escape(name.lower()), n.lower()):
+                    host = c
+        if host is None:
+            pos = m.end()
+            continue
+        at = len(head) - len(sent) + host.end()
+        out = out[:at] + f"\\glslink{{{key}}}{{}}" + out[at:m.start()] + out[m.end():]
+        pos = at
 
 
 # German prefix stems that form one word with a linked head noun: "Einheits-
@@ -1707,6 +1826,21 @@ def _glue_compounds(translated, table, lang):
         if cmd and cmd[0] == "G":
             head = head[:1].upper() + head[1:]
         return f"\\glslink{{{key}}}{{{head}{word[:1].lower()}{word[1:]}}}"
+    # (7) A feminine in -e as the FIRST element of a hyphen compound carries
+    # its linking -n too, the hyphen kept: "\gls{sample}-\gls{covmtx}"
+    # rendered "Stichprobe-Kovarianzmatrix" where the entry's own name is
+    # "Stichproben-Kovarianzmatrix" (samplecovmtx, issue #71, finding 3).
+    # The list _LINKING_N says which names take it.
+    def linking_first(m):
+        cmd, key, head = m.groups()
+        row = table.get(key)
+        name = (row or {}).get(f"name_{lang}", "")
+        if not name or name not in _LINKING_N:
+            return m.group(0)
+        return f"\\glslink{{{key}}}{{{name}n}}-{head}"
+    out = re.sub(r"\\([Gg]ls)\{([\w-]+)\}-((?:\\[Gg]ls(?:pl)?\{[\w-]+\}|\\glslink\{[\w-]+\}\{[^{}]*\}|[A-ZÄÖÜ][A-Za-zÄÖÜäöüß]+))(?![\w-])",
+                 linking_first, out)
+
     return re.sub(r"(?:\\([Gg]ls)\{([\w-]+)\}|\\glslink\{([\w-]+)\}\{([^{}]*)\})-([A-ZÄÖÜ][a-zäöüß]+)(?![\w-])",
                   linking_n, out)
 
@@ -1791,6 +1925,7 @@ def _fix_ordinals(translated, english):
         out = re.sub(r"(\$\d+\$)\.\.", r"\1.", out)     # "jeden $15$-ten." -> the ordinal dot closes the sentence
     for i, blk in enumerate(held):
         out = out.replace(f"\x00TIKZ{i}\x00", blk)
+
     return out
 
 
@@ -1991,6 +2126,7 @@ def _repair_all(text, table, lang, english=""):
     text = _fix_relative_pronoun(text, table, lang)
     text = _fix_compounds(text, table, lang)
     text = _fold_echo(text, table, lang)
+    text = _fold_distant_echo(text, table, lang)
     text = _undo_initial_genitive(text, table, lang)
     text = _inflect_adjective_keys(text, table, lang)
     text = _inflect_cases(text, table, lang)
@@ -2012,6 +2148,7 @@ def _repair_all(text, table, lang, english=""):
     text = _fix_link_genitive(text, table, lang)
     text = _fix_adverb_adjective_case(text)
     text = _fix_calques(text)
+    text = _fix_projection_matrix(text)
     text = _fix_spellings(text)
     text = _fix_ellipsis_compound(text)
     text = _fix_figure_abbrev(text)
@@ -2294,6 +2431,22 @@ def _inflect_nested_phrase(translated, table, lang):
                   fix, translated)
 
 
+# words after which a two-way preposition names a direction and takes the
+# accusative: the nouns and participles of reducing, mapping, projecting,
+# restricting, extending, embedding, splitting and transforming, as words
+# or as the linked terms the entries write them with
+_DIRECTION_WORDS = ("Reduktion", "Dimensionsreduktion", "Abbildung", "Projektion", "Einschränkung",
+                    "Beschränkung", "Erweiterung", "Einbettung", "Zerlegung", "Aufteilung",
+                    "Transformation", "reduziert", "abgebildet", "projiziert", "eingeschränkt",
+                    "beschränkt", "erweitert", "eingebettet", "zerlegt", "aufgeteilt", "angewandt",
+                    "angewendet", "übertragen")
+_DIRECTION_KEYS = ("dimred", "projection", "map", "linearmap", "featuremap", "featuretransformation",
+                   "embedding", "orthogonalprojection")
+_DIRECTION_BEFORE = re.compile(r"(?:\b(?:" + "|".join(_DIRECTION_WORDS) + r")|\\[Gg]ls(?:pl)?\{(?:"
+                               + "|".join(_DIRECTION_KEYS) + r")\}|\\glslink\{(?:"
+                               + "|".join(_DIRECTION_KEYS) + r")\}\{[^{}]*\})\s*$")
+
+
 def _inflect_bare_plural(translated, table, lang):
     """Two plural forms the determiner-based pass cannot see.
 
@@ -2398,6 +2551,12 @@ def _inflect_bare_plural(translated, table, lang):
                        or l in _PRONOUNS_EN or l in _DAT_PL_LEADS)
         if l in _PL_NOM_LEADS or l in _ACC_PREPS:
             dative_lead = False
+        # a two-way preposition takes the accusative after a word of
+        # direction: "Reduktion auf zwei Merkmale", "abgebildet auf zwei
+        # Merkmale" (scatterplot, issue #71, finding 7, three times); the
+        # word may be a linked term (\gls{dimred} auf)
+        if l in _TWOWAY_PREPS and _DIRECTION_BEFORE.search(m.string[:m.start()]):
+            dative_lead = False
         if not num[0].isupper() and dative_lead:
             return m.group(0)
         return f"{lead}{ws}{num} \\glspl{{{key}}}"
@@ -2450,6 +2609,11 @@ class _LeadMatch:
     whitespace) from a pattern "(lead)(ws)(word) \\glslink{key}{text}"."""
     def __init__(self, m):
         self._m = m
+    @property
+    def string(self):
+        return self._m.string
+    def start(self):
+        return self._m.start()
     def group(self, i=0):
         m = self._m
         return (m.group(0), m.group(1), m.group(3), m.group(4), m.group(5), m.group(2))[i]
@@ -2498,7 +2662,17 @@ def _inflect_adjectives(translated, table, lang):
             return m.group(0)
         a = art.lower(); g = row.get("gender", "")
         pm = _POSSESSIVE.fullmatch(a)
-        if a in _WEAK or a in ("einer", "keiner", "ihrer", "seiner", "unserer", "welcher"):
+        # "die" after a comma is a relative pronoun, and the name after it a
+        # bare predicate or object with no article of its own: "Merkmale,
+        # die \glspl{gaussrv} sind" is "Gaußsche Zufallsvariablen", the
+        # strong form, not "die Gaußschen" (samplesize, issue #71, finding 6)
+        am = re.search(r"(?<![\w-])" + re.escape(art) + r"(?![\w-])", m.group(0))
+        head = translated[:m.start()] + (m.group(0)[:am.start()] if am else "")
+        if a in ("die", "der", "das") and re.search(r",\s*$", head):
+            end = "e" if plural else {"m": "er", "f": "e", "n": "es"}.get(g, "")
+            if not end:
+                return m.group(0)
+        elif a in _WEAK or a in ("einer", "keiner", "ihrer", "seiner", "unserer", "welcher"):
             end = _WEAK.get(a, "en")
         elif a in ("der", "dieser", "jeder"):
             end = "e" if (g == "m" and not plural) else "en"
@@ -2539,7 +2713,22 @@ def _inflect_adjectives(translated, table, lang):
         if cmd[0] == "G":
             text = text[:1].upper() + text[1:]
         return _rebuild(m, art, between, f"\\glslink{{{key}}}{{{prefix}{text}}}")
-    return _LINK_PAT.sub(fix, translated)
+    out = _LINK_PAT.sub(fix, translated)
+
+    # the same after the fact, for a cache that already carries the weak
+    # form as a link: ", die \glslink{gaussrv}{Gaußschen Zufallsvariablen}
+    # sind" goes back to the bare plural call when the text differs from the
+    # table's plural only by that ending (so --rerepair reaches it)
+    def rel_link(m):
+        lead, key, text = m.group(1), m.group(2), m.group(3)
+        row = table.get(key)
+        plural = (row or {}).get(f"plural_{lang}") or ""
+        tw, pw = text.split(), plural.split()
+        if (plural and text != plural and len(tw) == len(pw)
+                and all(t == w or (w.endswith("e") and t == w + "n") for t, w in zip(tw, pw))):
+            return f"{lead}\\glspl{{{key}}}"
+        return m.group(0)
+    return re.sub(r"(,\s*die\s+)\\glslink\{([\w-]+)\}\{([^{}]+)\}", rel_link, out)
 
 # ------------------------------------------------------------ grammar pass
 # LanguageTool, run locally (Java; the language_tool_python package fetches
@@ -3440,17 +3629,26 @@ PIPELINE = [
     ("repair:compound", ["_fix_compounds"],
      "Ein Bindestrich-Kompositum auf einem mehrwortigen Begriff („\\gls{ml}-Methode“) wird zu "
      "Kopfnomen plus Genitiv des Begriffs („Methode des maschinellen Lernens“)."),
-    ("repair:echo", ["_fold_echo"],
+    ("repair:echo", ["_fold_echo", "_fold_distant_echo"],
      "Ein verlinkter Begriff, den das deutsche Kompositum schon enthält und den das Modell in "
      "eine Klammer oder hinter „als“ gestellt hat („der EM (als iterativer Algorithmus)“, „den "
      "Funktionswert (Funktion)“), wird dem Wort zugeschlagen, das ihn enthält: „der "
      "EM-Algorithmus“, „den Funktionswert“; der Schlüssel bleibt als unsichtbarer Verweis "
-     "\\glslink{algorithm}{} erhalten, Text hinter dem Begriff in der Klammer bleibt im Satz."),
+     "\\glslink{algorithm}{} erhalten, Text hinter dem Begriff in der Klammer bleibt im Satz; "
+     "steht die Klammer am Ende des Satzteils statt neben dem Kompositum („der EM-Algorithmus ist "
+     "der Weg, der diesen Schritt umgeht (Algorithmus)“), wird sie ebenso dem Kompositum "
+     "desselben Satzes zugeschlagen."),
     ("repair:adjkeys", ["_inflect_adjective_keys"],
      "Ein Adjektiv, das selbst ein verlinkter Begriff ist, erhält zwischen Artikel und "
      "verlinktem Substantiv seine Endung und das Substantiv seinen Fall: „eines "
      "zusammenhängenden Graphen“ für „eines \\gls{connected} \\gls{graph}“, das „eines "
-     "zusammenhängend Graph“ setzte."),
+     "zusammenhängend Graph“ setzte; ein mehrwortiges Adjektiv ohne Artikel vor einem "
+     "verlinkten Plural erhält die starke Endung -e, nach einer Dativpräposition -en, nach "
+     "einem Substantiv den Genitiv -er, und beim ersten Vorkommen seine Abkürzung "
+     "(„unabhängig und identisch verteilte (u.i.v.) Zufallsvariablen“ für „\\gls{iid} "
+     "\\glspl{rv}“, das „verteilt (u.i.v.) Zufallsvariablen“ setzte); ein solcher Verweis, den "
+     "das Modell nach einem Substantiv schon schwach gebeugt hat („Realisierungen unabhängig und "
+     "identisch verteilten Zufallsvariablen“), wird zum Genitiv „verteilter“."),
     ("repair:cases", ["_inflect_cases", "_inflect_nested_phrase"],
      "Genitiv und Dativ Plural, die ein \\gls nicht setzen kann, werden aus der Tabelle als "
      "\\glslink geschrieben; ein Zahlwort trägt keinen Fall, ein Quantor nach die/der ist "
@@ -3473,7 +3671,10 @@ PIPELINE = [
      "Datenpunkte“ nach der Panel-Marke einer Bildunterschrift, „Die drei Datenpunkte“ mit "
      "großem Artikel, „durch alle drei Datenpunkte“ nach einer Akkusativpräposition oder "
      "nach alle/beide/sämtliche, auch wenn der Verweis einen Bindestrich-Vorsatz trägt, „für die "
-     "beiden Temperatur-Merkmale“); vor einem "
+     "beiden Temperatur-Merkmale“); nach einer Wechselpräposition entscheidet das regierende "
+     "Wort: nach Reduktion, Abbildung, Projektion, Einschränkung, Erweiterung, Einbettung, "
+     "Zerlegung, Aufteilung, Transformation und ihren Partizipien steht der Akkusativ "
+     "(„Reduktion auf zwei Merkmale“, nicht „Merkmalen“), sonst bleibt der Dativ; vor einem "
      "Partizip, das den Dativ regiert, wird ein Plural ohne Artikel Dativ („verschiedenen "
      "Clustern zugeordnet“)."),
     ("repair:prepplural", ["_inflect_prepositional_plural"],
@@ -3495,7 +3696,11 @@ PIPELINE = [
      "Mischmodell“, „der Künstlichen Intelligenz“); nach einem Possessivartikel gilt die "
      "gemischte Deklination („seine euklidischen Abstände“, „seine empirische Verteilung“); nach "
      "alle/beide die schwache („alle linearen Abbildungen“), nach den unbestimmten Quantoren "
-     "viele/einige/mehrere/wenige die starke („viele gelabelte Datenpunkte“)."),
+     "viele/einige/mehrere/wenige die starke („viele gelabelte Datenpunkte“); nach einem "
+     "„die“, „der“ oder „das“ hinter einem Komma, einem Relativpronomen, steht der Name als "
+     "Prädikat oder Objekt ohne eigenen Artikel und erhält die starke Endung („Merkmale, die "
+     "Gaußsche Zufallsvariablen sind“, nicht „Gaußschen“), auch nachträglich für einen schon "
+     "gebeugten Verweis."),
     ("repair:glued", ["_fold_glued_call", "_strip_glued"],
      "Eine Endung, die das Modell an einen Verweis geklebt hat, wird in die Form der Tabelle "
      "überführt: „\\glspl{vector}n“ (gesetzt „Vektorenn“) wird zum Dativ Plural, ein "
@@ -3512,7 +3717,7 @@ PIPELINE = [
      "jedes Arrays enthält“; nur nach einem großgeschriebenen Kopfnomen („die Skalierung jedes "
      "Merkmals“) oder einer Genitivpräposition bleibt der Genitiv."),
     ("repair:glue", ["_glue_compounds"],
-     "Sieben Komposita auf einem einwortigen Begriff werden ein deutsches Wort: ein deutscher "
+     "Acht Komposita auf einem einwortigen Begriff werden ein deutsches Wort: ein deutscher "
      "Vorsatz aus einer festen Liste („Einheits-\\gls{matrix}“ zu „Einheitsmatrix“; „Gram-Matrix“ "
      "behält den Bindestrich), ein Kopfnomen nach -ung, -heit, -keit, -schaft, -ion oder -tät "
      "oder nach einem der Wörter Gradientenabstieg und Training mit Fugen-s "
@@ -3528,7 +3733,10 @@ PIPELINE = [
      "„GewichtsVektor“, jetzt „Gewichtsvektor“ mit beiden Verweisen), und ein Femininum auf -e, "
      "dessen Plural ein -n anhängt, mit diesem -n als Fugenelement („\\gls{hypothesis}-Abbildung“ "
      "zu „Hypothesenabbildung“), nach einer festen Liste solcher Namen, denn „Ausgabe-Text“ ist "
-     "„Ausgabetext“ und „Vektor-Raum“ bleibt; ein gebeugtes erstes Glied, das zugleich die "
+     "„Ausgabetext“ und „Vektor-Raum“ bleibt, und dasselbe Femininum als erstes Glied eines "
+     "Bindestrich-Kompositums, das den Bindestrich behält („\\gls{sample}-\\gls{covmtx}“ gesetzt "
+     "„Stichprobe-Kovarianzmatrix“, jetzt „Stichproben-Kovarianzmatrix“ wie der Name des "
+     "Eintrags); ein gebeugtes erstes Glied, das zugleich die "
      "Fugenform ist („Trainings-Datenpunkt“), bleibt ebenfalls."),
     ("repair:renamed", ["_reset_renamed_links"],
      "Ein \\glslink, der noch einen von der Tabelle zurückgezogenen Namen trägt („hochdimensionalen "
@@ -3569,11 +3777,18 @@ PIPELINE = [
      "„sich verhalten auf“ mit dem Dativ). Weiter wird "
      "„lineare Methode der kleinsten Quadrate“, die das Modell für das englische „linear least "
      "squares“ bildet, zu „lineare Ausgleichsrechnung“, dem Namen der deutschen Numerik-Lehrbücher."),
+    ("repair:projmatrix", ["_fix_projection_matrix"],
+     "„Die orthogonale Matrix der Projektion“, die das Modell für „the orthogonal projection "
+     "matrix“ bildet, nennt eine orthogonale Matrix, was eine Projektion vom Rang d' nicht ist; "
+     "das Adjektiv wandert zur Projektion: „die Matrix der orthogonalen Projektion“."),
     ("repair:spelling", ["_fix_spellings"],
      "Das Adjektiv zu einem Namen schreibt das Modell mit Bindestrich („der Gauß-sche Kernel“), "
      "der Duden ohne („Gaußsche“, mit jeder Endung); und „anhand der“ nach einem Komma vor einem "
      "Artikel ist ein Relativanschluss im Genitiv („die Metrik, anhand derer die Segmentierung "
-     "bewertet wird“), während „anhand der Kurve“ eine Präpositionalphrase ist und bleibt."),
+     "bewertet wird“), während „anhand der Kurve“ eine Präpositionalphrase ist und bleibt; "
+     "zwei zusammengelaufene Wörter, „derecht zwischen $0$ und $1$“ für „which lies strictly "
+     "between“, werden „der echt“, und „Faktorenanalye“, das dem Modell auch beim zweiten "
+     "Übersetzen unterläuft, „Faktorenanalyse“."),
     ("repair:echo-adjective", ["_drop_echoed_adjective"],
      "Ein Adjektiv, das der Name des Begriffs schon trägt und das das Modell davor noch einmal "
      "schreibt („die partiellen partiellen Ableitungen“ für „the partial derivatives“), fällt "
@@ -3715,6 +3930,7 @@ PIPELINE_EXAMPLES = {
     'repair:glue': ('des Null-\\glslink{vector}{Vektors}', 'des \\glslink{vector}{Nullvektors}'),
     'repair:acronym': ('die \\glslink{lime}{lokalen interpretierbaren Erklärungen} zeigen', 'die \\gls{lime} zeigen'),
     'repair:calques': ('der Verlust auf einem \\gls{datapoint}', 'der Verlust für einen \\gls{datapoint}'),
+    'repair:projmatrix': ('die orthogonale \\gls{matrix} der \\gls{projection} auf den', 'die \\gls{matrix} der orthogonalen \\gls{projection} auf den'),
     'repair:spelling': ('der Gauß-sche Kernel', 'der Gaußsche Kernel'),
     'repair:echo-adjective': ('die partiellen \\glspl{partialderivative}', 'die \\glspl{partialderivative}'),
     'repair:figure-abbrev': ('Wie der Angriff aus Fig.~\\ref{fig_x} besser wird', 'Wie der Angriff aus Abb.~\\ref{fig_x} besser wird'),

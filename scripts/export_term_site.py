@@ -370,7 +370,8 @@ CSS = """
          padding: 3rem 1.5rem; line-height: 1.65; }
   h1 { font-size: 1.8rem; margin-bottom: .25rem; }
   h2 { font-size: 1.15rem; margin-top: 2.2rem; }
-  .sub { color: #888; margin-top: 0; }
+  .sub { color: #666; margin-top: 0; }
+  .sub a { text-decoration: underline; text-underline-offset: .15em; }
   /* funding appears under the h1 on the landing page and inside the footer on
      every other page, so it carries its own colour and size. rem, not em, so
      it does not compound against the footer's own .85rem */
@@ -391,8 +392,8 @@ CSS = """
     gap: .9rem; }
   .fundlogos img { height: 34px; width: auto; display: block; }
   .funding a { color: inherit; }
-  .updated { color: #888; font-size: .85rem; margin: 0 0 .6rem; }
-  .readiness { color: #888; font-size: .85rem; margin: 0 0 .6rem; }
+  .updated { color: #666; font-size: .85rem; margin: 0 0 .6rem; }
+  .readiness { color: #666; font-size: .85rem; margin: 0 0 .6rem; }
   .readiness b { color: #555; font-weight: 600; }
   /* linters page: rule table and one card per checker */
   .lintrules { border-top: 1px solid rgba(128,128,128,.25); font-size: .92rem; }
@@ -502,7 +503,7 @@ CSS = """
   a.btn.demo { background: rgba(20,140,90,.14); font-weight: 600; }
   .toolrow .minor { color: #888; font-size: .85rem; }
   .chips { margin: .3rem 0 1rem; font-size: .9rem; line-height: 2; }
-  .chips .lbl { color: #888; margin-right: .3rem; }
+  .chips .lbl { color: #666; margin-right: .3rem; }
   a.chip { display: inline-block; padding: 0 .55rem; margin: 0 .15rem .15rem 0;
     border-radius: 999px; border: 1px solid rgba(128,128,128,.4);
     text-decoration: none; line-height: 1.6; }
@@ -2201,7 +2202,7 @@ def page(title, body, extra_head="", footer_funding=True):
             f'<meta name="viewport" content="width=device-width, initial-scale=1">\n'
             f"{ICON_LINKS}"
             f"<title>{html.escape(title)}</title>\n{extra_head}"
-            f"<style>{CSS}</style>\n{COUNTER}</head>\n<body>\n{body}\n"
+            f"<style>{CSS}</style>\n{COUNTER}</head>\n<body>\n<main>\n{body}\n</main>\n"
             f"{footer_html(funding=footer_funding)}\n"
             f"</body>\n</html>\n")
 
@@ -4379,7 +4380,7 @@ def page_de(title, body, extra_head=""):
             f'<meta name="viewport" content="width=device-width, initial-scale=1">\n'
             f"{ICON_LINKS}"
             f"<title>{html.escape(title)}</title>\n{extra_head}"
-            f"<style>{CSS}</style>\n{CSS_DE}{COUNTER}</head>\n<body>\n{body}\n"
+            f"<style>{CSS}</style>\n{CSS_DE}{COUNTER}</head>\n<body>\n<main>\n{body}\n</main>\n"
             f"{footer_html_de()}\n</body>\n</html>\n")
 
 
@@ -5176,8 +5177,14 @@ def term_page_html_de(key, entry, conv, entries, preview, n_en, n_de):
         parts.append("<h2>Definition</h2>")
     parts.append(body_html)
     if syn:
+        # the model may gloss a synonym, "Gewichtsabbau (engl.\ \emph{weight
+        # decay})", and the English line never carries markup, so the two
+        # commands it uses are rendered rather than escaped (ridgeregression,
+        # issue #69, finding 9)
+        syn_html = re.sub(r"\\emph\{([^{}]*)\}", r"<em>\1</em>", html.escape(syn))
+        syn_html = re.sub(r"\\(?=[ ,.])", "", syn_html)
         parts.append(f'<p class="synsee"><strong>Synonyme:</strong> '
-                     f"{html.escape(syn)}.</p>")
+                     f"{syn_html}.</p>")
     if see:
         conv2 = re.sub(r"\\[Gg]ls(?:pl)?\{([\w-]+)\}", lambda m: (
             f'<a href="{m.group(1)}.html">'
@@ -7242,17 +7249,21 @@ def sitemap(published, demo_keys=(), pdf_keys=(), md_keys=()):
             f"{SITE_URL}/for-instructors.html",
             f"{SITE_URL}/mcp.html",
             f"{SITE_URL}/demos.html",
-            f"{SITE_URL}/start-here.html",
-            f"{SITE_URL}/llms-full.txt"] + \
+            f"{SITE_URL}/start-here.html"] + \
         [f"{SITE_URL}/terms/{k}.html"
                                for _, k in published] + \
         [f"{SITE_URL}/terms/{k}-demo.html"
-                               for _, k in published if k in demo_keys] + \
-        [f"{SITE_URL}/terms/{k}.pdf"
-                               for _, k in published if k in pdf_keys] + \
-        [f"{SITE_URL}/terms/{k}.md"
-                               for _, k in published if k in md_keys]
-    # llms-full.txt and the per-term .md ARE listed, as of 2026-11-08, at the
+                               for _, k in published if k in demo_keys]
+    # HTML pages only, as of 2026-12-18. The first reading through the
+    # Search Console API (scripts/search_console.py, report of that day)
+    # showed the per-term PDFs drawing 13,199 impressions against 42,796 for
+    # the pages and outranking their own page for 26 of 148 terms, the .md
+    # files drawing nothing measurable, and 49 of 306 term pages unknown to
+    # Google. The PDFs and .md stay published and linked from every page,
+    # and nginx now sends a canonical Link header on them that names the
+    # page; the sitemap no longer invites a crawl of 307 copies. pdf_keys
+    # and md_keys are kept in the signature so the call site is unchanged.
+    # llms-full.txt and the per-term .md WERE listed, from 2026-11-08, at the
     # author's instruction: both were written for machine readers on
     # 2026-10-27 and neither was reachable from anything a crawler follows,
     # so in the 48 days to 2026-11-07 each drew fewer than twelve hits while
@@ -7719,9 +7730,15 @@ def main():
     # property https://dictionaryofml.org/. Generated by the build so no
     # redeploy can drop it — Search Console re-checks it and unverifies
     # the property when the file disappears.
-    open(os.path.join(args.build_dir, "googleb86b15ad74da6f5c.html"), "w",
-         encoding="utf-8").write(
-        "google-site-verification: googleb86b15ad74da6f5c.html")
+    # Two tokens: the author's (googleb86b...) and, since 2026-12-18, the
+    # one of the service account dictml-search-console@fl2027 that
+    # scripts/search_console.py reads the property with (verified through
+    # the Site Verification API, since the UI cannot invite a mailbox-less
+    # account). Dropping either file unverifies that owner.
+    for token_file in ("googleb86b15ad74da6f5c.html",
+                       "googleb8350a7006aace4a.html"):
+        open(os.path.join(args.build_dir, token_file), "w",
+             encoding="utf-8").write(f"google-site-verification: {token_file}")
     demo_keys = {fn[:-len("-demo.html")] for fn in os.listdir(terms_dir)
                  if fn.endswith("-demo.html")}
     source_keys = {fn[:-len(".tex")] for fn in os.listdir(terms_dir)
