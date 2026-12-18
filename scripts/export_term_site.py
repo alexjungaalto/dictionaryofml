@@ -1497,10 +1497,15 @@ def listen_js():
 (function () {
   var buttons = document.querySelectorAll("button.listen");
   if (!buttons.length) { return; }
-  if (!("speechSynthesis" in window)) {
-    Array.prototype.forEach.call(buttons, function (b) { b.hidden = true; });
-    return;
+  /* A button with data-audio plays that recording (the author's own reading
+     of the summary, post-processed); the browser voice is the fallback. */
+  var canSpeak = ("speechSynthesis" in window);
+  if (!canSpeak) {
+    Array.prototype.forEach.call(buttons, function (b) {
+      if (!b.getAttribute("data-audio")) { b.hidden = true; }
+    });
   }
+  var player = null;
   var SKIP = "figure,figcaption,pre,table,.refs,.chips,.toolrow,.synsee," +
              ".sub,.updated,.readiness,.search,.demopreview,.demotag," +
              ".benennung,script,style";
@@ -1564,7 +1569,8 @@ def listen_js():
   }
 
   function stop(btn) {
-    window.speechSynthesis.cancel();
+    if (canSpeak) { window.speechSynthesis.cancel(); }
+    if (player) { player.pause(); player.currentTime = 0; }
     if (speaking) {
       speaking.textContent = speaking.getAttribute("data-idle");
       speaking.setAttribute("aria-pressed", "false");
@@ -1588,14 +1594,31 @@ def listen_js():
     })();
   }
 
+  function playRecording(btn, url) {
+    if (!player) { player = new Audio(); player.preload = "none"; }
+    player.src = url;
+    btn.setAttribute("data-idle", btn.textContent);
+    btn.textContent = "Stop";
+    btn.setAttribute("aria-pressed", "true");
+    speaking = btn;
+    player.onended = function () { stop(btn); };
+    player.onerror = function () { stop(btn); };
+    player.play();
+  }
+
   Array.prototype.forEach.call(buttons, function (btn) {
     btn.addEventListener("click", function () {
-      var s = window.speechSynthesis;
-      if (s.speaking || s.pending) {
+      var busy = (canSpeak && (window.speechSynthesis.speaking ||
+                               window.speechSynthesis.pending)) ||
+                 (player && !player.paused);
+      if (busy) {
         var was = speaking;
         stop(btn);
         if (was === btn) { return; }   /* same button: it was a Stop */
       }
+      var url = btn.getAttribute("data-audio");
+      if (url) { playRecording(btn, url); return; }
+      if (!canSpeak) { return; }
       var blocks = btn.getAttribute("data-scope") === "entry"
         ? entryText()
         : [btn.getAttribute("data-spoken") || ""];
@@ -1603,7 +1626,8 @@ def listen_js():
     });
   });
   window.addEventListener("pagehide", function () {
-    window.speechSynthesis.cancel();
+    if (canSpeak) { window.speechSynthesis.cancel(); }
+    if (player) { player.pause(); }
   });
 })();
 """
@@ -3398,14 +3422,24 @@ def term_page_html(key, entry, conv, entries, preview=None):
                  f'expanded">Markdown</a>')
     spoken_abstract = (spoken_tex(entry.get("abstract") or "", entries)
                        if (entry.get("abstract") or "").strip() else "")
+    audio = abstract_audio(key, conv.terms_dir)
+    # the author's own post-processed reading, when it exists, is what the
+    # Listen button plays (author's rule, 2026-12-18); the browser voice
+    # reads the summary otherwise, and the synthesized recording stays in
+    # the player below the tool row with its disclosure
+    own_reading = (f' data-audio="{vsrc(audio)}"'
+                   if audio and human_voiceover(key) else "")
     if spoken_abstract:
         # the visible entry point the feature needs: the two machine-reader
         # surfaces added on 2026-10-27 drew almost no traffic in 48 days
         # because nothing a reader follows pointed at them
         tools.append(f'<button class="btn listen" type="button" '
                      f'aria-pressed="false" data-scope="abstract" '
-                     f'title="Read the summary aloud, mathematics included" '
-                     f'data-spoken="{html.escape(spoken_abstract)}">'
+                     + (f'title="Play the summary, read by the author"'
+                        if own_reading else
+                        f'title="Read the summary aloud, mathematics included"')
+                     + own_reading
+                     + f' data-spoken="{html.escape(spoken_abstract)}">'
                      f'Listen</button>')
         # the whole entry is read from the page, not from an attribute: the
         # aria-label of every math span already carries its spoken form, so
@@ -3417,7 +3451,6 @@ def term_page_html(key, entry, conv, entries, preview=None):
     tools.append('<a class="btn" href="#cite">Cite this entry</a>')
     tools.append(clips_html(key, lecture_clips().get(key, [])))
     parts.append('<div class="toolrow">' + "\n".join(t for t in tools if t) + "</div>")
-    audio = abstract_audio(key, conv.terms_dir)
     if audio:
         parts.append(audio_player_html(key, audio))
     see_keys = [k for k in re.findall(r"\\[Gg]ls(?:pl)?\{([\w-]+)\}", see or "")
