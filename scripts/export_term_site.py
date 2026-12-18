@@ -7598,6 +7598,16 @@ def term_needs_rebuild(key, terms_dir):
 
     if not os.path.exists(pdf) or any(not os.path.exists(p) for p in outputs):
         return True
+    # A synthesized abstract (speech/<key>.m4a, scripts/speak_abstracts.py)
+    # is page content too: the player appears only when the page is rebuilt
+    # after the file exists, and the first deploy after the first recording
+    # rebuilt nothing (2026-12-18).
+    audio_src = os.path.join(SPEECH_DIR, f"{key}.m4a")
+    page_path = os.path.join(terms_dir, f"{key}.html")
+    if os.path.exists(audio_src) and (
+            not os.path.exists(os.path.join(terms_dir, f"{key}-abstract.m4a"))
+            or os.path.getmtime(audio_src) > os.path.getmtime(page_path)):
+        return True
 
     # The Springer DOI of a term is page content that comes from
     # assets/springer_entries.json, not from the term's own artifacts, so a
