@@ -375,7 +375,7 @@ CSS = """
   /* funding appears under the h1 on the landing page and inside the footer on
      every other page, so it carries its own colour and size. rem, not em, so
      it does not compound against the footer's own .85rem */
-  .funding { color: #888; font-size: .85rem; margin: .6rem 0 1rem;
+  .funding { color: #666; font-size: .85rem; margin: .6rem 0 1rem;
     line-height: 1.45; }
   /* landing page: acknowledgement text left, funder logos right. Both are
      flex items that wrap, so on a phone the logos drop below the text
@@ -554,7 +554,8 @@ CSS = """
   ol.path > li { margin: 1.1rem 0; }
   ol.path .stage { font-weight: 600; }
   ol.path .note { color: #888; font-size: .9rem; margin: .1rem 0 .3rem; }
-  footer { margin-top: 3rem; font-size: .85rem; color: #888;
+  footer a { text-decoration: underline; text-underline-offset: .15em; }
+  footer { margin-top: 3rem; font-size: .85rem; color: #666;
            border-top: 1px solid #ddd; padding-top: 1rem; }
   @media (prefers-color-scheme: dark) { figure img, .demogrid img {
     background: #fff; padding: 6px; border-radius: 4px; }
@@ -1792,6 +1793,12 @@ class MathJaxPrerender:
                                      stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                      text=True, encoding="utf-8", bufsize=1)
 
+    def script_version(self):
+        """Hash of the renderer itself: a change to how it labels or
+        structures the SVG must not be served from the old cache."""
+        with open(self.SCRIPT, "rb") as fh:
+            return hashlib.sha1(fh.read()).hexdigest()[:10]
+
     def _give_up(self, why):
         self.disabled = True
         print(f"warning: MathJax pre-rendering off ({why}); pages keep the "
@@ -1803,8 +1810,8 @@ class MathJaxPrerender:
         self._start()
         if self.disabled:
             return None
-        key = hashlib.sha1((mathjax_config_version() + "\n" + fragment)
-                           .encode("utf-8")).hexdigest()
+        key = hashlib.sha1((mathjax_config_version() + "\n" + self.script_version()
+                            + "\n" + fragment).encode("utf-8")).hexdigest()
         cache = os.path.join(self.CACHE_DIR, key + ".json")
         if os.path.exists(cache):
             with open(cache, encoding="utf-8") as fh:
