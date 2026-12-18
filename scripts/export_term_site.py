@@ -503,6 +503,9 @@ CSS = """
   button.btn[aria-pressed="true"] { border-color: currentColor; font-weight: 600; }
   a.btn.demo { background: rgba(20,140,90,.14); font-weight: 600; }
   .toolrow .minor { color: #888; font-size: .85rem; }
+  figure.abstractaudio { margin: .6rem 0 1rem; }
+  figure.abstractaudio audio { display: block; width: 100%; max-width: 32rem; }
+  figure.abstractaudio figcaption { margin-top: .3rem; }
   .chips { margin: .3rem 0 1rem; font-size: .9rem; line-height: 2; }
   .chips .lbl { color: #666; margin-right: .3rem; }
   a.chip { display: inline-block; padding: 0 .55rem; margin: 0 .15rem .15rem 0;
@@ -1728,6 +1731,114 @@ def vsrc(name):
     return f"{name}?v={v}" if v else name
 
 
+# ------------------------------------------------------ read-aloud audio
+SPEECH_DIR = os.path.join(ROOT, "speech")
+PODCAST_URL = "/podcast.xml"
+_SPEECH_MANIFEST = None
+
+
+def speech_manifest():
+    """speech/abstracts.json, written by scripts/speak_abstracts.py: per key
+    the duration, size and date of the synthesized abstract."""
+    global _SPEECH_MANIFEST
+    if _SPEECH_MANIFEST is None:
+        p = os.path.join(SPEECH_DIR, "abstracts.json")
+        try:
+            with open(p, encoding="utf-8") as fh:
+                _SPEECH_MANIFEST = json.load(fh)
+        except (OSError, ValueError):
+            _SPEECH_MANIFEST = {}
+    return _SPEECH_MANIFEST
+
+
+def abstract_audio(key, terms_dir):
+    """Publish speech/<key>.m4a as terms/<key>-abstract.m4a and return its
+    file name, or None when the abstract has not been synthesized. The
+    audio covers the abstract only (author's decision, 2026-12-18) and is
+    produced offline by scripts/speak_abstracts.py; a missing file is not
+    an error, the page simply has no player yet."""
+    src = os.path.join(SPEECH_DIR, f"{key}.m4a")
+    if not os.path.exists(src):
+        return None
+    name = f"{key}-abstract.m4a"
+    dst = os.path.join(terms_dir, name)
+    if not os.path.exists(dst) or os.path.getmtime(dst) < os.path.getmtime(src):
+        shutil.copy2(src, dst)
+    remember_version(name, dst)
+    return name
+
+
+def audio_player_html(key, audio):
+    secs = (speech_manifest().get(key) or {}).get("seconds")
+    length = (f"{int(round(secs / 60))} min" if secs and secs >= 90
+              else f"{int(round(secs))} s" if secs else "")
+    length = f" ({length})" if length else ""
+    return (f'<figure class="abstractaudio">'
+            f'<audio controls preload="none" src="{vsrc(audio)}"></audio>'
+            f'<figcaption>The summary read aloud{length}, in a synthetic voice '
+            f'cloned from the author\'s lecture recordings and watermarked as '
+            f'such. <a href="{PODCAST_URL}">All summaries as a podcast feed</a>'
+            f'</figcaption></figure>')
+
+
+def rfc2822(iso_date):
+    d = date.fromisoformat(iso_date)
+    return d.strftime("%a, %d %b %Y 00:00:00 +0000")
+
+
+def podcast_feed(published, entries, terms_dir):
+    """RSS 2.0 with the iTunes namespace: one item per entry whose abstract
+    has been synthesized, enclosure the m4a, description the entry's first
+    sentence, link the term page. The disclosure that the voice is
+    synthetic sits in the channel description and in every item."""
+    dates, newest = term_lastmod()
+    manifest = speech_manifest()
+    items = []
+    for _name, key in published:
+        audio = abstract_audio(key, terms_dir)
+        if not audio:
+            continue
+        rec = manifest.get(key, {})
+        name = html.escape(strip_abbr(entries[key].get("name") or key))
+        url = f"{SITE_URL}/terms/{key}.html"
+        enclosure = f"{SITE_URL}/terms/{audio}"
+        size = rec.get("bytes") or os.path.getsize(os.path.join(terms_dir, audio))
+        secs = rec.get("seconds")
+        desc = html.escape(one_liner(key, entries))
+        items.append(
+            "  <item>\n"
+            f"    <title>{name}</title>\n"
+            f"    <link>{url}</link>\n"
+            f"    <guid isPermaLink=\"false\">{enclosure}</guid>\n"
+            f"    <pubDate>{rfc2822(rec.get('made') or dates.get(key) or newest)}</pubDate>\n"
+            f"    <description>{desc} Synthetic voice, cloned from the "
+            f"author's lecture recordings. Full entry: {url}</description>\n"
+            f"    <enclosure url=\"{enclosure}\" length=\"{size}\" type=\"audio/mp4\"/>\n"
+            + (f"    <itunes:duration>{int(secs)}</itunes:duration>\n" if secs else "")
+            + "    <itunes:explicit>false</itunes:explicit>\n"
+            "  </item>")
+    channel_desc = ("The one-paragraph summaries of the Dictionary of Applied "
+                    "Machine Learning (dictionaryofml.org), read aloud. The voice "
+                    "is synthetic: a clone of the author's voice from his lecture "
+                    "recordings, with the generator's watermark left in. Every "
+                    "episode links the full entry, with its figure, demo and "
+                    "citations.")
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" '
+            'xmlns:atom="http://www.w3.org/2005/Atom">\n<channel>\n'
+            '  <title>Dictionary of Applied Machine Learning: the summaries, read aloud</title>\n'
+            f'  <link>{SITE_URL}/</link>\n'
+            f'  <atom:link href="{SITE_URL}{PODCAST_URL}" rel="self" type="application/rss+xml"/>\n'
+            f'  <description>{channel_desc}</description>\n'
+            '  <language>en</language>\n'
+            '  <itunes:author>Alexander Jung</itunes:author>\n'
+            f'  <itunes:summary>{channel_desc}</itunes:summary>\n'
+            '  <itunes:explicit>false</itunes:explicit>\n'
+            '  <itunes:category text="Education"/>\n'
+            f'  <itunes:image href="{SITE_URL}/apple-touch-icon.png"/>\n'
+            + "\n".join(items) + "\n</channel>\n</rss>\n"), len(items)
+
+
 # --------------------------------------------------------- LaTeX -> HTML core
 DISPLAY_ENVS = r"equation\*?|align\*?|eqnarray\*?|gather\*?"
 # anchor/file prefix per float kind. Each kind carries its own counter,
@@ -2318,7 +2429,9 @@ class Converter:
 # quarter of whose visitors read on iOS. The drawing is the main ML picture,
 # three data points and a hypothesis line (assets/favicon.svg, .ico, .png).
 ICON_FILES = ("favicon.svg", "favicon.ico", "apple-touch-icon.png")
-ICON_LINKS = ('<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n'
+ICON_LINKS = ('<link rel="alternate" type="application/rss+xml" '
+              'title="The summaries, read aloud" href="/podcast.xml">\n'
+              '<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n'
               '<link rel="icon" href="/favicon.ico" sizes="32x32">\n'
               '<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n')
 
@@ -3276,6 +3389,9 @@ def term_page_html(key, entry, conv, entries, preview=None):
     tools.append('<a class="btn" href="#cite">Cite this entry</a>')
     tools.append(clips_html(key, lecture_clips().get(key, [])))
     parts.append('<div class="toolrow">' + "\n".join(t for t in tools if t) + "</div>")
+    audio = abstract_audio(key, conv.terms_dir)
+    if audio:
+        parts.append(audio_player_html(key, audio))
     see_keys = [k for k in re.findall(r"\\[Gg]ls(?:pl)?\{([\w-]+)\}", see or "")
                 if k in conv.published]
     if see_keys:
@@ -7890,6 +8006,10 @@ def main():
     open(os.path.join(args.build_dir, "sitemap.xml"), "w",
          encoding="utf-8").write(sitemap(published, demo_keys, pdf_keys,
                                          md_keys))
+    feed, n_audio = podcast_feed(published, entries, terms_dir)
+    open(os.path.join(args.build_dir, "podcast.xml"), "w",
+         encoding="utf-8").write(feed)
+    print(f"read-aloud: {n_audio} abstract(s) with audio -> podcast.xml")
     open(os.path.join(args.build_dir, "for-instructors.html"), "w",
          encoding="utf-8").write(instructors_page(len(published)))
     open(os.path.join(args.build_dir, "mcp.html"), "w",
