@@ -1751,13 +1751,25 @@ def speech_manifest():
     return _SPEECH_MANIFEST
 
 
+VOICEOVER_DIR = os.path.join(ROOT, "voiceover")
+
+
+def human_voiceover(key):
+    """voiceover/<key>/final.m4a, the author's own reading of the abstract
+    (scripts/teleprompter.py, then scripts/postprocess_voiceover.py), or
+    None. A human reading outranks the synthesized one."""
+    p = os.path.join(VOICEOVER_DIR, key, "final.m4a")
+    return p if os.path.exists(p) else None
+
+
 def abstract_audio(key, terms_dir):
-    """Publish speech/<key>.m4a as terms/<key>-abstract.m4a and return its
-    file name, or None when the abstract has not been synthesized. The
-    audio covers the abstract only (author's decision, 2026-12-18) and is
-    produced offline by scripts/speak_abstracts.py; a missing file is not
-    an error, the page simply has no player yet."""
-    src = os.path.join(SPEECH_DIR, f"{key}.m4a")
+    """Publish the entry's read-aloud abstract as terms/<key>-abstract.m4a
+    and return its file name, or None when there is none. The author's own
+    reading (voiceover/<key>/final.m4a) comes first, the synthesized one
+    (speech/<key>.m4a, scripts/speak_abstracts.py) otherwise. The audio
+    covers the abstract only (author's decision, 2026-12-18); a missing
+    file is not an error, the page simply has no player yet."""
+    src = human_voiceover(key) or os.path.join(SPEECH_DIR, f"{key}.m4a")
     if not os.path.exists(src):
         return None
     name = f"{key}-abstract.m4a"
@@ -1768,16 +1780,30 @@ def abstract_audio(key, terms_dir):
     return name
 
 
+def audio_seconds(key):
+    """Duration of the entry's published abstract audio, from the human
+    take's report or the synthesis manifest."""
+    if human_voiceover(key):
+        try:
+            with open(os.path.join(VOICEOVER_DIR, key, "final.json"), encoding="utf-8") as fh:
+                return json.load(fh).get("seconds")
+        except (OSError, ValueError):
+            return None
+    return (speech_manifest().get(key) or {}).get("seconds")
+
+
 def audio_player_html(key, audio):
-    secs = (speech_manifest().get(key) or {}).get("seconds")
+    secs = audio_seconds(key)
     length = (f"{int(round(secs / 60))} min" if secs and secs >= 90
               else f"{int(round(secs))} s" if secs else "")
     length = f" ({length})" if length else ""
+    voice = ("read by the author" if human_voiceover(key) else
+             "in a synthetic voice cloned from the author\'s lecture recordings "
+             "and watermarked as such")
     return (f'<figure class="abstractaudio">'
             f'<audio controls preload="none" src="{vsrc(audio)}"></audio>'
-            f'<figcaption>The summary read aloud{length}, in a synthetic voice '
-            f'cloned from the author\'s lecture recordings and watermarked as '
-            f'such. <a href="{PODCAST_URL}">All summaries as a podcast feed</a>'
+            f'<figcaption>The summary read aloud{length}, {voice}. '
+            f'<a href="{PODCAST_URL}">All summaries as a podcast feed</a>'
             f'</figcaption></figure>')
 
 
@@ -1798,21 +1824,23 @@ def podcast_feed(published, entries, terms_dir):
         audio = abstract_audio(key, terms_dir)
         if not audio:
             continue
-        rec = manifest.get(key, {})
+        rec = {} if human_voiceover(key) else manifest.get(key, {})
+        human = bool(human_voiceover(key))
         name = html.escape(strip_abbr(entries[key].get("name") or key))
         url = f"{SITE_URL}/terms/{key}.html"
         enclosure = f"{SITE_URL}/terms/{audio}"
         size = rec.get("bytes") or os.path.getsize(os.path.join(terms_dir, audio))
-        secs = rec.get("seconds")
+        secs = audio_seconds(key)
         desc = html.escape(one_liner(key, entries))
+        voice = ("Read by the author." if human else
+                 "Synthetic voice, cloned from the author's lecture recordings.")
         items.append(
             "  <item>\n"
             f"    <title>{name}</title>\n"
             f"    <link>{url}</link>\n"
             f"    <guid isPermaLink=\"false\">{enclosure}</guid>\n"
             f"    <pubDate>{rfc2822(rec.get('made') or dates.get(key) or newest)}</pubDate>\n"
-            f"    <description>{desc} Synthetic voice, cloned from the "
-            f"author's lecture recordings. Full entry: {url}</description>\n"
+            f"    <description>{desc} {voice} Full entry: {url}</description>\n"
             f"    <enclosure url=\"{enclosure}\" length=\"{size}\" type=\"audio/mp4\"/>\n"
             + (f"    <itunes:duration>{int(secs)}</itunes:duration>\n" if secs else "")
             + "    <itunes:explicit>false</itunes:explicit>\n"
@@ -7602,7 +7630,7 @@ def term_needs_rebuild(key, terms_dir):
     # is page content too: the player appears only when the page is rebuilt
     # after the file exists, and the first deploy after the first recording
     # rebuilt nothing (2026-12-18).
-    audio_src = os.path.join(SPEECH_DIR, f"{key}.m4a")
+    audio_src = human_voiceover(key) or os.path.join(SPEECH_DIR, f"{key}.m4a")
     page_path = os.path.join(terms_dir, f"{key}.html")
     if os.path.exists(audio_src) and (
             not os.path.exists(os.path.join(terms_dir, f"{key}-abstract.m4a"))
