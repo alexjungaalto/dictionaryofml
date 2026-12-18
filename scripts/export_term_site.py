@@ -435,8 +435,9 @@ CSS = """
   figure { margin: 1.6rem 0; text-align: center; }
   figure img { max-width: 100%; height: auto; }
   figure.wide { overflow-x: auto; }
-  figcaption { font-size: .85rem; color: #777; text-align: left;
+  figcaption { font-size: .85rem; color: #666; text-align: left;
                margin-top: .5rem; }
+  figcaption a { text-decoration: underline; text-underline-offset: .15em; }
   object.pdf { width: 100%; height: 70vh; border: 1px solid #ccc;
                margin-top: 1rem; }
   pre.cite { background: rgba(128,128,128,.12); padding: .8rem 1rem;
@@ -459,8 +460,8 @@ CSS = """
     white-space: nowrap;
     font: 600 .72rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
     padding: .1rem .45rem; border: 1px solid rgba(128,128,128,.45);
-    border-radius: .3rem; text-decoration: none; opacity: .85; }
-  a.demotag:hover { opacity: 1; border-color: currentColor; }
+    border-radius: .3rem; text-decoration: none; }
+  a.demotag:hover { border-color: currentColor; }
   /* no margin to sit in on a narrow screen: fall back to a line of its own */
   @media (max-width: 62rem) {
     p.hasdemo { position: static; }
