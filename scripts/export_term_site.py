@@ -1735,6 +1735,136 @@ DISPLAY_ENVS = r"equation\*?|align\*?|eqnarray\*?|gather\*?"
 FLOAT_ANCHOR = {"figure": "fig", "table": "tab", "algorithm": "alg"}
 
 
+class MathJaxPrerender:
+    """Render every formula of a page to SVG at build time, through
+    scripts/mathjax_prerender.mjs (mathjax-full under node, the same macro
+    table and delimiters the browser config carries).
+
+    Before 2026-12-18 every page loaded 515 KB of MathJax from a CDN and
+    typeset itself in the browser: 420 ms of main-thread blocking and 5.7 s
+    to interactive on a term page (Lighthouse, mobile), and a crawler that
+    runs no JavaScript read raw TeX. Pre-rendered, a page carries its
+    formulas as inline SVG (about 45 KB gzipped for a 150-formula page
+    against 12 KB plus the script), needs no MathJax at all, and reads the
+    same to every client. One node process serves the whole build over
+    stdin/stdout; results are cached under termsite/.mjxcache by the hash
+    of the fragment and the config, so an unchanged page costs nothing on
+    the next build.
+
+    If node or the package is missing the page falls back to the browser
+    scripts, once with a warning, so a build never fails on this."""
+
+    SCRIPT = os.path.join(ROOT, "scripts", "mathjax_prerender.mjs")
+    PKG_DIR = os.path.join(ROOT, "scripts", "mathjax")
+    CACHE_DIR = os.path.join(BUILD_DIR, ".mjxcache")
+
+    def __init__(self):
+        self.proc = None
+        self.disabled = False
+        self.seq = 0
+        self.rendered = 0
+        self.cached = 0
+
+    def _start(self):
+        if self.proc is not None or self.disabled:
+            return
+        node = shutil.which("node")
+        if node is None:
+            self._give_up("node is not installed")
+            return
+        if not os.path.isdir(os.path.join(self.PKG_DIR, "node_modules", "mathjax-full")):
+            npm = shutil.which("npm")
+            if npm is None:
+                self._give_up("npm is not installed and scripts/mathjax/node_modules is missing")
+                return
+            print("installing mathjax-full for the pre-renderer (scripts/mathjax)...",
+                  file=sys.stderr)
+            r = subprocess.run([npm, "install", "--silent", "--no-audit", "--no-fund"],
+                               cwd=self.PKG_DIR, capture_output=True, text=True)
+            if r.returncode != 0:
+                self._give_up("npm install failed: " + r.stderr.strip()[:300])
+                return
+        os.makedirs(self.CACHE_DIR, exist_ok=True)
+        cfg = os.path.join(self.CACHE_DIR, "mathjax-config.js")
+        with open(cfg, "w", encoding="utf-8") as fh:
+            fh.write(mathjax_config_js())
+        self.proc = subprocess.Popen([node, self.SCRIPT, cfg], stdin=subprocess.PIPE,
+                                     stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                     text=True, encoding="utf-8", bufsize=1)
+
+    def _give_up(self, why):
+        self.disabled = True
+        print(f"warning: MathJax pre-rendering off ({why}); pages keep the "
+              "browser-side MathJax scripts", file=sys.stderr)
+
+    def render(self, fragment):
+        """(html, head) with the formulas of the fragment as inline SVG and
+        the stylesheet they need, or None when pre-rendering is off."""
+        self._start()
+        if self.disabled:
+            return None
+        key = hashlib.sha1((mathjax_config_version() + "\n" + fragment)
+                           .encode("utf-8")).hexdigest()
+        cache = os.path.join(self.CACHE_DIR, key + ".json")
+        if os.path.exists(cache):
+            with open(cache, encoding="utf-8") as fh:
+                out = json.load(fh)
+            self.cached += 1
+            return out["html"], out["head"]
+        self.seq += 1
+        try:
+            self.proc.stdin.write(json.dumps({"id": self.seq, "html": fragment}) + "\n")
+            self.proc.stdin.flush()
+            line = self.proc.stdout.readline()
+        except (BrokenPipeError, OSError) as e:
+            self._give_up(f"the renderer died: {e}")
+            return None
+        if not line:
+            err = self.proc.stderr.read()[:300] if self.proc.stderr else ""
+            self._give_up("the renderer answered nothing: " + err)
+            return None
+        out = json.loads(line)
+        if out.get("error"):
+            print("warning: MathJax pre-rendering failed on one page: "
+                  + out["error"][:200], file=sys.stderr)
+            return None
+        for e in out.get("errors", []):
+            print(f"warning: MathJax error in a formula: {e}", file=sys.stderr)
+        with open(cache, "w", encoding="utf-8") as fh:
+            json.dump({"html": out["html"], "head": out["head"]}, fh)
+        self.rendered += 1
+        return out["html"], out["head"]
+
+    def close(self):
+        if self.proc is not None:
+            try:
+                self.proc.stdin.close()
+                self.proc.wait(timeout=10)
+            except Exception:                                  # noqa: BLE001
+                self.proc.kill()
+            self.proc = None
+
+
+PRERENDER = MathJaxPrerender()
+import atexit  # noqa: E402
+atexit.register(PRERENDER.close)
+
+
+def prerender_math(body, extra_head):
+    """If the head asks for MathJax, typeset the body now and drop the
+    request: returns (body, extra_head) with the formulas as SVG and the
+    MathJax stylesheet in place of the two script tags. Pages without math
+    pass through untouched."""
+    scripts = mathjax_head()
+    if scripts not in extra_head:
+        return body, extra_head
+    out = PRERENDER.render(body)
+    if out is None:
+        return body, extra_head
+    html_out, head_out = out
+    return html_out, extra_head.replace(scripts, head_out + "\n")
+
+
 def mathjax_fix(t):
     """Normalize TeX constructs MathJax cannot parse. MathJax has no starred
     \\hspace/\\vspace — the star is read as the argument and renders the
@@ -2199,6 +2329,7 @@ def page(title, body, extra_head="", footer_funding=True):
     """footer_funding=False for a page that already carries the funding
     acknowledgement in its body -- the landing page prints it under the title,
     and printing it in the footer as well would show it twice."""
+    body, extra_head = prerender_math(body, extra_head)
     return (f'<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
             f'<meta name="viewport" content="width=device-width, initial-scale=1">\n'
             f"{ICON_LINKS}"
@@ -4377,6 +4508,7 @@ CSS_DE = ("<style>p.benennung{font-size:.92em;color:#444;margin-top:1.4em}"
 def page_de(title, body, extra_head=""):
     """page() with lang="de" and the German footer; same CSS, icons and
     counter, so the two editions look like one site."""
+    body, extra_head = prerender_math(body, extra_head)
     return (f'<!DOCTYPE html>\n<html lang="de">\n<head>\n<meta charset="utf-8">\n'
             f'<meta name="viewport" content="width=device-width, initial-scale=1">\n'
             f"{ICON_LINKS}"
@@ -7798,7 +7930,8 @@ def main():
           f"index lists {len(published)} term(s)  ->  {args.build_dir}/")
 
     if args.deploy:
-        cmd = ["rsync", "-av", "--exclude=.figcache", args.build_dir + "/",
+        cmd = ["rsync", "-av", "--exclude=.figcache", "--exclude=.mjxcache",
+               args.build_dir + "/",
                f"{SSH_HOST}:{REMOTE_ROOT}/"]
         print("deploying:", " ".join(cmd))
         subprocess.run(cmd, check=True)
