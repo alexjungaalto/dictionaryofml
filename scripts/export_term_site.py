@@ -2044,6 +2044,107 @@ def mathjax_fix(t):
     return re.sub(r"\\(hspace|vspace)\*", r"\\\1", t)
 
 
+# ----------------------------------------------------------------- alt texts
+# A figure's alt text lives inside its environment as \alttext{...}, next to
+# the \caption, and the macro prints nothing in the book and the per-term PDF
+# (assets/ml_macros.tex; relay issue #101, author's design 2026-12-18). The
+# build reads it here for the <img alt> of the term page (English and
+# German), the image of the Markdown export, the `figure_alts` list of
+# terms.json and, for the demo preview, its twin ALT_TEXT in
+# pythondemos/<key>.py. A figure without one keeps the placeholder the site
+# emitted before, so the roll-out breaks nothing. The macro is stripped from
+# a float before anything else reads it: its words must never reach the
+# caption or the compiled SVG.
+_ALTTEXT_OPEN = re.compile(r"\\alttext\s*\{")
+
+
+def alttext_of(figtex):
+    r"""The \alttext{...} argument of a float as plain words, or ''.
+
+    TeX's own typography is undone (``quotes'', ~, \%, \&, \_) and the
+    whitespace collapsed; anything else the author wrote stays, since
+    check_figures ALTTEX is the screen for TeX in an alt text."""
+    m = _ALTTEXT_OPEN.search(figtex)
+    if not m:
+        return ""
+    body, _end = _brace_group(figtex, m.end() - 1)
+    t = body or ""
+    t = re.sub(r"``|''", '"', t).replace("~", " ")
+    t = t.replace("\\%", "%").replace("\\&", "&").replace("\\_", "_")
+    return re.sub(r"\s+", " ", t).strip()
+
+
+def strip_alttext(figtex):
+    r"""The float's source without its \alttext{...} macro(s)."""
+    while True:
+        m = _ALTTEXT_OPEN.search(figtex)
+        if not m:
+            return figtex
+        body, end = _brace_group(figtex, m.end() - 1)
+        if body is None:                       # unbalanced: leave it alone
+            return figtex
+        figtex = figtex[:m.start()] + figtex[end:]
+
+
+def float_alt_records(key, entry):
+    r"""[{"figure": "Figure 1", "svg": url, "alt": text}] for every float of
+    the entry that carries an \alttext, in the order the page numbers them
+    (per kind, abstract first, as term_markdown and the page do); [] when no
+    float has one, so a terms.json record changes only once an alt text is
+    written."""
+    out, counts = [], {}
+    text = ((entry.get("abstract") or "") + "\n"
+            + (entry.get("description") or ""))
+    for fm in re.finditer(r"\\begin\{(figure|table|algorithm)\}.*?\\end\{\1\}",
+                          text, re.S):
+        kind = fm.group(1)
+        counts[kind] = counts.get(kind, 0) + 1
+        alt = alttext_of(fm.group(0))
+        if alt:
+            word = {"figure": "Figure", "table": "Table",
+                    "algorithm": "Algorithm"}[kind]
+            out.append({"figure": f"{word} {counts[kind]}",
+                        "svg": f"{SITE_URL}/terms/fig/{key}-"
+                               f"{FLOAT_ANCHOR[kind]}{counts[kind]}.svg",
+                        "alt": alt})
+    return out
+
+
+_DEMO_ALT = {}
+
+
+def demo_alt_text(key):
+    """The module constant ALT_TEXT of pythondemos/<key>.py, or ''.
+
+    Read from the source with ast, never by running the demo: the build
+    must not execute a script to learn what its figure shows. A plain
+    string constant at module level (implicit concatenation included,
+    which ast folds) is the one shape read; whitespace is collapsed."""
+    if key in _DEMO_ALT:
+        return _DEMO_ALT[key]
+    import ast
+    text = ""
+    path = os.path.join(PYDEMOS, f"{key}.py")
+    try:
+        tree = ast.parse(open(path, encoding="utf-8").read())
+    except (OSError, SyntaxError):
+        tree = None
+    for node in (tree.body if tree else ()):
+        if isinstance(node, ast.Assign):
+            targets, value = node.targets, node.value
+        elif isinstance(node, ast.AnnAssign):
+            targets, value = [node.target], node.value
+        else:
+            continue
+        if any(isinstance(t, ast.Name) and t.id == "ALT_TEXT"
+               for t in targets) \
+                and isinstance(value, ast.Constant) \
+                and isinstance(value.value, str):
+            text = re.sub(r"\s+", " ", value.value).strip()
+    _DEMO_ALT[key] = text
+    return text
+
+
 def strip_caption_heading(text):
     r"""Drop the hand-set heading of the book's Roman-numbered table style.
 
@@ -2411,6 +2512,11 @@ class Converter:
 
     def figure_html(self, figtex, kind, num, labels, eqlabels=None):
         env = self.float_names[kind]
+        # the alt text first, then the float without it: nothing below may
+        # see the macro's words (relay #101). A German figure carries the
+        # translated \alttext, so the German page gets a German alt.
+        alt_text = alttext_of(figtex)
+        figtex = strip_alttext(figtex)
         cap = field(figtex, r"caption\s*") or ""
         # \caption*{} too: the Roman-numbered table style hand-sets its
         # heading inside a starred caption ("\scshape TABLE \thetable \\
@@ -2449,15 +2555,15 @@ class Converter:
         try:
             fig_sha = compile_figure(inner, out_svg)
         except Exception as err:
-            alt = (self.fig_fallback(self.key, kind, num)
-                   if self.fig_fallback else None)
-            if alt is None:
+            en_fig = (self.fig_fallback(self.key, kind, num)
+                      if self.fig_fallback else None)
+            if en_fig is None:
                 raise
             print(f"WARNING: {self.key} {kind} {num} did not compile from "
                   f"this translation ({err}); using the English figure",
                   file=sys.stderr)
-            alt_inner, _alt_cap = self.float_inner(alt)
-            fig_sha = compile_figure(alt_inner, out_svg)
+            en_inner, _en_cap = self.float_inner(strip_alttext(en_fig))
+            fig_sha = compile_figure(en_inner, out_svg)
 
         # caption through the same prose pipeline (math re-protected);
         # this runs after the page-level math restore, so restore locally
@@ -2468,9 +2574,13 @@ class Converter:
         cap_html = re.sub("\u0000M(\\d+)\u0000",
                           lambda m: html.escape(self.mstore[int(m.group(1))],
                                                 quote=False), cap_html)
+        # the author's alt text where the figure has one, else the
+        # placeholder every figure carried before relay #101
+        alt_attr = (html.escape(alt_text, quote=True) if alt_text
+                    else f"{env} {num} {self.alt_of} {self.key}")
         return (f'<figure id="{FLOAT_ANCHOR[kind]}-{num}">'
                 f'<img src="{svg_rel}?v={fig_sha}" '
-                f'alt="{env} {num} {self.alt_of} {self.key}" loading="lazy">'
+                f'alt="{alt_attr}" loading="lazy">'
                 f"<figcaption>{env} {num}: {cap_html}</figcaption></figure>")
 
 
@@ -3468,10 +3578,14 @@ def term_page_html(key, entry, conv, entries, preview=None):
         # the demo's output figure, on the term page itself: demo pages
         # drew 70% of the term-page traffic in Sept-Oct 2026, and the figure
         # is the one thing a competing glossary cannot show
+        # the demo's ALT_TEXT where the script declares one (relay #101),
+        # else the placeholder
+        demo_alt = demo_alt_text(key) or (f"Figure produced by the Python "
+                                          f"demo of the entry {detex_meta(name)}")
         parts.append(
             f'<figure class="demopreview"><a href="{key}-demo.html">'
-            f'<img src="{vsrc(preview)}" loading="lazy" alt="Figure produced by '
-            f'the Python demo of the entry {html.escape(detex_meta(name))}">'
+            f'<img src="{vsrc(preview)}" loading="lazy" '
+            f'alt="{html.escape(demo_alt, quote=True)}">'
             f'</a><figcaption>Figure written by the entry\'s Python demo '
             f'<code>{key}.py</code>, which recomputes what the entry states: '
             f'<a href="{key}-demo.html">the script block by block</a> · '
@@ -4227,9 +4341,10 @@ def demo_page_html(key, name, info, preview=None):
     def figure_html(tag=None):
         where = (f"the block <code>{html.escape(tag)}</code> writes when the "
                  f"script runs" if tag else "the script writes when it runs")
-        return (f'<figure><img src="{vsrc(preview)}" alt="Preview figure '
-                f'produced by {key}.py"><figcaption>The preview figure '
-                f"{where}</figcaption></figure>")
+        alt = demo_alt_text(key) or f"Preview figure produced by {key}.py"
+        return (f'<figure><img src="{vsrc(preview)}" '
+                f'alt="{html.escape(alt, quote=True)}"><figcaption>The '
+                f"preview figure {where}</figcaption></figure>")
 
     if preview and not figblock:
         parts.append(figure_html())
@@ -5468,8 +5583,18 @@ def term_page_html_de(key, entry, conv, entries, preview, n_en, n_de):
                  f'ist">Englische Fassung</a>')
     tools.append('<a class="btn" href="#cite">Zitieren</a>')
     parts.append('<div class="toolrow">' + "\n".join(tools) + "</div>")
-    see_keys = [k for k in re.findall(r"\\[Gg]ls(?:pl)?\{([\w-]+)\}", see or "")
-                if k in conv.published]
+    # the chip row follows the ENGLISH See-also block, the authority on the
+    # cross-references: a translation that returns one of them as a bare
+    # word ("Eigenwert" for \gls{eigenvalue}, spectraldecomp, companion
+    # issue #102) would otherwise lose its chip while the list at the end
+    # of the entry still names the term
+    see_src = see or ""
+    en_entry = (getattr(conv, "fig_entries", None) or {}).get(key)
+    if en_entry:
+        _b, _s, see_en = split_syn_seealso(en_entry.get("description", ""))
+        see_src = see_en or see_src
+    see_keys = [k for k in re.findall(r"\\[Gg]ls(?:pl)?\{([\w-]+)\}", see_src)
+                if k in conv.published and k in entries]
     if see_keys:
         chips = " ".join(
             f'<a class="chip" href="{k}.html">'
@@ -5480,10 +5605,14 @@ def term_page_html_de(key, entry, conv, entries, preview, n_en, n_de):
     if abstract_html:
         parts.append(f'<div class="lead">{abstract_html}</div>')
     if preview:
+        # the demo's ALT_TEXT is English and shared (the demo page is), so
+        # the German page carries it too rather than the placeholder
+        demo_alt = demo_alt_text(key) or (f"Abbildung der Python-Demo zum "
+                                          f"Eintrag {detex_meta(name)}")
         parts.append(
             f'<figure class="demopreview"><a href="{SITE_URL}/terms/{key}-demo.html">'
-            f'<img src="{SITE_URL}/terms/{vsrc(preview)}" loading="lazy" alt="Abbildung '
-            f'der Python-Demo zum Eintrag {html.escape(detex_meta(name))}">'
+            f'<img src="{SITE_URL}/terms/{vsrc(preview)}" loading="lazy" '
+            f'alt="{html.escape(demo_alt, quote=True)}">'
             f'</a><figcaption>Abbildung aus der Python-Demo des Eintrags, '
             f'<code>{key}.py</code>, die nachrechnet, was der Eintrag '
             f'behauptet: <a href="{SITE_URL}/terms/{key}-demo.html">das Skript '
@@ -7025,7 +7154,11 @@ def term_markdown(key, entry, entries, published, demo_keys=(),
         store = []
         cap, cited = clean(caption_of(figtex), store)
         cap = restore(cap, store).replace("\n", " ")
-        img = (f"![{word} {num} of the entry {key}]"
+        # the \alttext as the image's text where the figure has one
+        # (relay #101), else the placeholder; a bracket would end the alt
+        alt = (alttext_of(figtex).replace("[", "(").replace("]", ")")
+               or f"{word} {num} of the entry {key}")
+        img = (f"![{alt}]"
                f"({SITE_URL}/terms/fig/{key}-{FLOAT_ANCHOR[kind]}{num}.svg)")
         return (f"\u0000MDP\u0000{img}\u0000MDP\u0000*{word} {num}: {cap}*"
                 f"\u0000MDP\u0000"), cited
@@ -7229,9 +7362,17 @@ def terms_json_doc(published, entries, demo_keys, source_keys=(),
             rec["springer_version"] = springer_version(k)
         if k in source_keys:
             rec["latex"] = f"{SITE_URL}/terms/{k}.tex"
+        # figures are not records of their own here (the description drops
+        # them), so their alt texts travel as a list in figure order; absent
+        # while no float of the entry carries an \alttext (relay #101)
+        alts = float_alt_records(k, entry)
+        if alts:
+            rec["figure_alts"] = alts
         if k in demo_keys:
             rec["demo"] = f"{SITE_URL}/terms/{k}.py"
             rec["notebook"] = f"{SITE_URL}/terms/{k}.ipynb"
+            if demo_alt_text(k):
+                rec["demo_alt"] = demo_alt_text(k)
         if terms_dir:
             sums = artifact_checksums(terms_dir, k)
             if sums:
@@ -7256,8 +7397,11 @@ def terms_json_doc(published, entries, demo_keys, source_keys=(),
                  "'markdown' field: the same entry with every math span "
                  "kept as LaTeX, the book's macros expanded to standard "
                  "LaTeX, floats as figure links and captions. Display math "
-                 "in the fields below is expanded the same way. The typeset "
-                 "PDF is the authoritative form of each entry.",
+                 "in the fields below is expanded the same way. Where the "
+                 "source carries alt texts, 'figure_alts' lists them per "
+                 "figure (number, SVG, text) and 'demo_alt' describes the "
+                 "demo's preview figure. The typeset PDF is the "
+                 "authoritative form of each entry.",
          "retrieved_format_docs": f"{SITE_URL}/llms.txt",
          # The curated reading orders of the Seminar-Baukasten, see
          # learning_paths(): an interface for the MCP server's path tools.
@@ -7296,8 +7440,10 @@ def demos_page(published, entries, previews, purposes):
             r"[^a-z0-9]", "", detex_meta(p[0]).lower())):
         if k not in purposes:
             continue
+        card_alt = html.escape(demo_alt_text(k) or f"Figure produced by {k}.py",
+                               quote=True)
         img = (f'<a href="terms/{k}-demo.html"><img src="terms/{vsrc(previews[k])}" '
-               f'loading="lazy" alt="Figure produced by {k}.py"></a>'
+               f'loading="lazy" alt="{card_alt}"></a>'
                if k in previews else "")
         purpose = purposes.get(k, "")
         first = re.split(r"(?<=[.!?])\s", purpose, 1)[0] if purpose else ""

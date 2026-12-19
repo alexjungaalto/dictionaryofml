@@ -697,7 +697,13 @@ _ATTR_ARTICLES = {"die", "der", "das", "diese", "jene", "alle", "welche", "eine"
                   "keine", "jede", "jeder", "jedes"}
 # adverbs that may stand between a preposition and the adjective of its phrase
 _ADVERBS_OK = {"bereits", "schon", "noch", "bisher", "bislang", "nur", "erst", "zuvor",
-               "ebenfalls", "jeweils"}
+               "ebenfalls", "jeweils",
+               # manner adverbs before a participle: "eines zufällig
+               # ausgewählten \gls{batch}" stayed in the nominative because
+               # "zufällig" is neither an adjective ending nor a numeral
+               # (stochGD caption, companion issue #106, finding 3)
+               "zufällig", "gleichmäßig", "unabhängig", "paarweise",
+               "stückweise", "lediglich", "ausschließlich"}
 # the plural quantifiers that are dative only when nothing marks the case
 # before them: "allen Merkmalen" is dative, "der beiden Merkmale" genitive
 # and "die beiden Merkmale" nominative or accusative -- the word BEFORE the
@@ -1886,6 +1892,36 @@ _MONTHS_DE = ("Januar", "Februar", "März", "April", "Mai", "Juni", "Juli",
               "August", "September", "Oktober", "November", "Dezember")
 
 
+_SEEALSO_CALL = r"\\[Gg]ls(?:pl|link)?\{([\w-]+)\}"
+
+
+def _fix_seealso_links(translated, english):
+    """The "Siehe auch" block is a list of cross-references and nothing
+    else, so it is taken from the English block whenever the model returns
+    a reference as a bare word: spectraldecomp's block came back with
+    "Eigenwert" for \\gls{eigenvalue} (companion issue #102, finding 8),
+    the guard let it pass because the key occurs in the body too, and the
+    page's chip row linked one term fewer. The English block must consist
+    of calls and separators alone, else nothing is touched; a German block
+    whose key sequence already matches is left as it is."""
+    if not english:
+        return translated
+    m_en = re.search(r"See also:\s*(.*?)\.\s*$", english, re.S)
+    m_de = re.search(r"(Siehe auch:\s*)(.*?)(\.\s*)$", translated, re.S)
+    if not m_en or not m_de:
+        return translated
+    body_en = m_en.group(1)
+    if re.sub(_SEEALSO_CALL, "", body_en).strip(" ,\n\t"):
+        return translated                       # not a pure list of calls
+    keys_en = re.findall(_SEEALSO_CALL, body_en)
+    keys_de = re.findall(_SEEALSO_CALL, m_de.group(2))
+    if keys_en == keys_de:
+        return translated
+    calls = re.findall(r"\\[Gg]ls(?:pl)?\{[\w-]+\}", body_en)
+    return (translated[:m_de.start(2)] + ", ".join(calls)
+            + translated[m_de.end(2):])
+
+
 def _fix_ordinals(translated, english):
     """The ordinal dot the model drops: the English "every $18$th day", "$20$
     January" and "September $28$" came back as "jeden $18$ Tag", "$20$
@@ -2119,6 +2155,7 @@ def _repair_all(text, table, lang, english=""):
     it (the ordinal dot); the English is never changed."""
     text = _fix_bogus_gls(text)
     text = _fix_retired_keys(text)
+    text = _fix_seealso_links(text, english)
     text = _restore_plural(text, english, table, lang)
     text = _reset_renamed_links(text, table, lang)
     text = _drop_echoed_adjective(text, table, lang)
@@ -3078,6 +3115,10 @@ term — and keep exactly one \\index call per source call.
 * Keep the demo file paths in \\addplot table[...] exactly as they are.
 * A \\TRBLOCK{{n}} token stands for a figure, algorithm or table that is \
 translated separately; copy every such token exactly where it is.
+* A segment named alttext.N is the alt text of a figure, the words a screen \
+reader speaks: plain words with no macro, no \\gls and no math; indices are \
+spoken ("x Index 1" for the English "x subscript 1"); keep its length and \
+its sentences.
 * File paths in \\texttt{{...}} and {{pythondemos/...}} are copied byte for byte, \
 underscores included.
 
@@ -3161,13 +3202,22 @@ def _protect(text):
     return pat.sub(take, text), blocks
 
 
-def _caption_span(block):
-    """(start, end) of the translatable part of \\caption{...}: the balanced
-    argument without a trailing \\label{...}."""
-    i = block.find("\\caption{")
+# The prose commands of a protected block whose argument the model
+# translates: the caption, and since relay issue #101 the figure's alt text
+# (\alttext{...}, next to the caption; assets/ml_macros.tex prints nothing
+# for it, the site build reads it as the <img alt>). The German page thus
+# gets a German alt text under its German caption, and the structural guard
+# accepts the body because the macro itself stays and only its words change.
+TEXT_CMDS = ("caption", "alttext")
+
+
+def _text_span(block, cmd):
+    """(start, end) of the translatable argument of the first \\<cmd>{...}
+    in the block: the balanced argument without a trailing \\label{...}."""
+    i = block.find("\\" + cmd + "{")
     if i < 0:
         return None
-    j = i + len("\\caption{")
+    j = i + len(cmd) + 2
     depth, k = 1, j
     while k < len(block) and depth:
         depth += {"{": 1, "}": -1}.get(block[k], 0)
@@ -3175,6 +3225,23 @@ def _caption_span(block):
     inner = block[j:k - 1]
     m = re.search(r"\s*\\label\{[^}]*\}\s*$", inner)
     return j, j + (m.start() if m else len(inner))
+
+
+def _caption_span(block):
+    """(start, end) of the translatable part of \\caption{...}."""
+    return _text_span(block, "caption")
+
+
+def _text_spans(block):
+    """[(cmd, start, end)] for every TEXT_CMDS argument of the block, in
+    DESCENDING start order, so that substituting them one after another
+    keeps the remaining offsets valid."""
+    spans = []
+    for cmd in TEXT_CMDS:
+        sp = _text_span(block, cmd)
+        if sp:
+            spans.append((cmd, sp[0], sp[1]))
+    return sorted(spans, key=lambda x: -x[1])
 
 
 def _chunk(prose, limit=CHUNK):
@@ -3199,9 +3266,8 @@ def _segments(english):
     for n, chunk in enumerate(_chunk(prose)):
         segs.append((f"description.{n}", chunk))
     for b, blk in enumerate(blocks):
-        sp = _caption_span(blk)
-        if sp:
-            segs.append((f"caption.{b}", blk[sp[0]:sp[1]]))
+        for cmd, s0, s1 in reversed(_text_spans(blk)):     # document order
+            segs.append((f"{cmd}.{b}", blk[s0:s1]))
     return segs, prose, blocks
 
 
@@ -3315,12 +3381,13 @@ def translate(key, english, row, lang, base_url, api_key, model, dry_run,
     if dry_run:
         return None
     # reassemble: prose chunks, then the blocks with translated captions
+    # and alt texts (last span first, so the earlier offsets stay valid)
     desc = "".join(got[f"description.{n}"]
                    for n in range(len([s for s in segs if s[0].startswith("description.")])))
     for b, blk in enumerate(blocks):
-        sp = _caption_span(blk)
-        if sp and f"caption.{b}" in got:
-            blk = blk[:sp[0]] + got[f"caption.{b}"] + blk[sp[1]:]
+        for cmd, s0, s1 in _text_spans(blk):
+            if f"{cmd}.{b}" in got:
+                blk = blk[:s0] + got[f"{cmd}.{b}"] + blk[s1:]
         ph = PLACEHOLDER % b
         if ph not in desc:
             print(f"    ! placeholder for block {b} lost in the translation")
@@ -3522,17 +3589,21 @@ def reader_pass(key, english, german, table, lang, base_url, api_key, model):
         # addition inside a caption ("im Vergleich zu seinem Merkmalsvektor",
         # logreg, issue #54, finding 10) is invisible to the structural guard
         # and was invisible to the reader while the figures were placeholders.
+        # The alt text of a figure (\alttext, relay #101) is read the same
+        # way, as its own segment against the English alt text.
         en_blocks = _protect(english.get(f, ""))[1]
         for b, blk in enumerate(blocks):
-            span = _caption_span(blk)
-            en_span = _caption_span(en_blocks[b]) if b < len(en_blocks) else None
+          for cmd, s0, s1 in _text_spans(blk):            # last span first
+            span = (s0, s1)
+            en_span = _text_span(en_blocks[b], cmd) if b < len(en_blocks) else None
+            what = "caption" if cmd == "caption" else "alt text"
             if span and en_span:
                 cap, en_cap = blk[span[0]:span[1]], en_blocks[b][en_span[0]:en_span[1]]
-                user = (f"Entry key: {key}. Field: {f}, figure caption {b + 1}.\n{glossary}\n"
+                user = (f"Entry key: {key}. Field: {f}, figure {what} {b + 1}.\n{glossary}\n"
                         f"=== GERMAN (review this) ===\n{cap}\n\n"
                         f"=== ENGLISH (the source) ===\n{en_cap}\n")
                 v = llm_call(base_url, api_key, model, READER_SYSTEM, user, "german_reader",
-                             READER_SCHEMA, tag=f"reader:{lang}:{key}:caption{b + 1}")
+                             READER_SCHEMA, tag=f"reader:{lang}:{key}:{cmd}{b + 1}")
                 if v and isinstance(v.get("findings"), list):
                     for fd in v["findings"]:
                         q = fd.get("quote", "").replace("\\\\", "\\")
@@ -3544,21 +3615,21 @@ def reader_pass(key, english, german, table, lang, base_url, api_key, model):
                         hits = list(re.finditer(pat, cap))
                         if kind not in READER_APPLIES or len(hits) != 1 \
                                 or not _small_edit(q, r, table, lang) or _noop_link(q, r, table, lang):
-                            findings.append(f"reader/{kind} (caption {b + 1}): '{q}' -> '{r}' ({fd.get('note', '')})")
+                            findings.append(f"reader/{kind} ({what} {b + 1}): '{q}' -> '{r}' ({fd.get('note', '')})")
                             continue
                         m = hits[0]
                         trial = cap[:m.start()] + r + cap[m.end():]
                         if signature(trial) != signature(cap):
-                            findings.append(f"reader/{kind} not applied (structure, caption {b + 1}): '{q}' -> '{r}'")
+                            findings.append(f"reader/{kind} not applied (structure, {what} {b + 1}): '{q}' -> '{r}'")
                             continue
                         if (_repair_all(trial, table, lang) != trial
                                 and _repair_all(cap, table, lang) == cap):
-                            findings.append(f"reader/{kind} not applied (table contradicts it, caption {b + 1}): '{q}' -> '{r}'")
+                            findings.append(f"reader/{kind} not applied (table contradicts it, {what} {b + 1}): '{q}' -> '{r}'")
                             continue
                         cap = trial
-                        print(f"    reader/{kind} (caption {b + 1}): '{q}' -> '{r}'")
+                        print(f"    reader/{kind} ({what} {b + 1}): '{q}' -> '{r}'")
                 blk = blk[:span[0]] + cap + blk[span[1]:]
-            prose = prose.replace(PLACEHOLDER % b, blk, 1)
+          prose = prose.replace(PLACEHOLDER % b, blk, 1)
         # the deterministic repairs have the last word: a reader edit that
         # contradicts the table ("aus diesen \\glspl{datapoint}", sobolevspace,
         # 2026-12-03) is re-inflected here
@@ -3588,7 +3659,8 @@ PIPELINE = [
      "Label), trägt in der Tabelle den Status „english“, und der Kasten zur Benennung sagt es."),
     ("protect", [],
      "Abbildungen, Algorithmus-Boxen und Tabellen werden durch Platzhalter ersetzt; nur ihre "
-     "Bildunterschriften gehen in den Auftrag, die Blöcke kommen unverändert zurück."),
+     "Bildunterschriften und die Alternativtexte der Abbildungen (\\alttext, die Wörter, die ein "
+     "Bildschirmleser vorliest) gehen in den Auftrag, die Blöcke kommen unverändert zurück."),
     ("chunk", [],
      "Die Prosa wird an Absatzgrenzen in Abschnitte von höchstens {CHUNK} Zeichen geteilt; ein "
      "Auftrag an das Modell fasst höchstens {CALL} Zeichen und {GLS_PER_CALL} Querverweise, "
@@ -3606,6 +3678,11 @@ PIPELINE = [
      "hat), eine Zahl ohne Dollarzeichen (2024 für $2024$), ein zweiter \\index-Eintrag, ein "
      "als \\_ geschriebener Unterstrich in einem Dateipfad, ein aus zwei bekannten Befehlen "
      "zusammengezogener Befehl (\\glspllink für \\glslink)."),
+    ("repair:seealso", ["_fix_seealso_links"],
+     "Der Block „Siehe auch“ besteht nur aus Querverweisen und wird aus dem englischen Block "
+     "übernommen, sobald das Modell einen Verweis als bloßes Wort zurückgibt („Eigenwert“ für "
+     "\\gls{eigenvalue}); sonst verlinkt die Zeile der Querverweise am Seitenanfang einen "
+     "Begriff weniger."),
     ("repair:plural", ["_restore_plural"],
      "Ein Plural des Englischen, den das Modell als Singular zurückgibt („Der Modellparameter "
      "werden gelernt“ für „The \\glspl{modelparam} are learned“), wird wieder \\glspl, und ein "
@@ -3913,6 +3990,7 @@ PIPELINE_EXAMPLES = {
     'repair:linkgen': ('eines \\glslink{softclustering}{weichen Clustering} ein', 'eines \\glslink{softclustering}{weichen Clusterings} ein'),
     'repair:adverbadj': ('auf ein grob Fehlgemessenes \\gls{label} reagiert', 'auf ein grob fehlgemessenes \\gls{label} reagiert'),
     'takebacks': ('die \\glspllink{outcome}{Ergebnissen} eines Versuchs', 'die \\glslink{outcome}{Ergebnissen} eines Versuchs'),
+    'repair:seealso': ('Siehe auch: \\gls{evd}, Eigenwert, \\gls{psd}.', 'Siehe auch: \\gls{evd}, \\gls{eigenvalue}, \\gls{psd}.', 'See also: \\gls{evd}, \\gls{eigenvalue}, \\gls{psd}.'),
     'repair:plural': ('Der \\gls{modelparam} werden gelernt', 'Die \\glspl{modelparam} werden gelernt', 'The \\glspl{modelparam} are learned'),
     'repair:article': ('einen \\gls{probability}', 'eine \\gls{probability}'),
     'repair:relpron': ('die \\gls{finetuning}, das einen kleinen Datensatz verwendet', 'die \\gls{finetuning}, die einen kleinen Datensatz verwendet'),
