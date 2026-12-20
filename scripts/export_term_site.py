@@ -4562,7 +4562,8 @@ def method_page(conv, build_dir):
   reference list resolved from the shared bibliography — and skips entries
   whose source has not changed, so a revision rebuilds one PDF. This site
   is produced by <code>export_term_site.py</code>, which converts the same
-  LaTeX to HTML: prose and links directly, mathematics for MathJax,
+  LaTeX to HTML: prose and links directly, mathematics typeset to SVG at
+  build time by MathJax so that no script runs in the reader's browser,
   figures compiled by LuaLaTeX into SVG and cached by content, and the
   reference list into a numbered bibliography with DOIs. The same run
   writes the retrieval surfaces — <code>llms.txt</code>, a JSON export of
@@ -4586,6 +4587,18 @@ def method_page(conv, build_dir):
   Every revision of an entry is one commit that names the term, so the
   history of a definition is one search of the log, and reviews arrive as
   annotated PDFs whose marks are extracted and answered one by one.</p>
+  <p>The same source also speaks. A script turns an entry's abstract into
+  the words a reader would say, every abbreviation spelled out and every
+  formula read as words, and a text-to-speech model synthesizes it in the
+  author's voice, cloned from eighteen seconds of a published lecture
+  recording; the audio opens with a spoken disclosure that the voice is
+  synthetic, and the generator's watermark is left in place so that a
+  cloned voice of a named person stays detectable. The synthesis runs on
+  the Triton cluster of Aalto Science-IT as a separate job, never as part
+  of the build, which publishes whatever audio exists: the player under
+  the entry's tool row and the podcast feed. Where the author has read an
+  abstract himself, that recording replaces the synthesized one and the
+  page says so.</p>
 
   <h2>How an entry is shaped</h2>
   <p>Every entry follows the same four beats, in order. It opens on a
