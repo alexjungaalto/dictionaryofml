@@ -160,8 +160,8 @@ INSTRUCTIONS = (
 
 # Keep version in step with server.json: with no version the SDK reports its
 # own package version in serverInfo, so clients saw 1.30.0 where the registry
-# entry says 1.1.0.
-server = Server("dictionaryofml", version="1.1.0", instructions=INSTRUCTIONS,
+# entry says 1.1.0. 1.2.0 adds the prompts below.
+server = Server("dictionaryofml", version="1.2.0", instructions=INSTRUCTIONS,
                 website_url="https://dictionaryofml.org")
 
 
@@ -206,6 +206,123 @@ async def read_resource(uri):
     if t is None:
         raise ValueError(f"no such term: {key}")
     return fmt(t, full=True)
+
+
+@server.list_prompts()
+async def list_prompts():
+    """Prompts are the third surface after tools and resources, and the one a
+    person sees: a client lists them in its own prompt picker, so a reader who
+    has never typed a tool name can still reach the dictionary. Each prompt
+    below fills itself from the published export, so what the model receives
+    is the entry text and not an instruction to go and find it."""
+    return [
+        types.Prompt(
+            name="define_for_a_lecture",
+            description="Explain one dictionary term for a given audience, "
+                        "from the published entry: its definition, notation, "
+                        "the neighbouring terms it is confused with, and "
+                        "where the method fails.",
+            arguments=[
+                types.PromptArgument(
+                    name="term", required=True,
+                    description="Term name or key, e.g. 'overfitting' or "
+                                "'featuremtx'."),
+                types.PromptArgument(
+                    name="audience", required=False,
+                    description="Who the explanation is for, e.g. "
+                                "'first-year students', 'a seminar of "
+                                "practitioners'. Default: first-year "
+                                "students."),
+            ]),
+        types.Prompt(
+            name="reading_path",
+            description="Build a session or course outline from the "
+                        "author's curated reading order for a topic, with "
+                        "the entries in the order to read them.",
+            arguments=[
+                types.PromptArgument(
+                    name="topic", required=True,
+                    description="Topic of the reading order, e.g. "
+                                "'clustering', 'explainability'. Any value "
+                                "lists the available orders when none "
+                                "matches."),
+            ]),
+        types.Prompt(
+            name="check_terminology",
+            description="Check a passage against the dictionary's usage: "
+                        "terms used for a second meaning, a symbol that "
+                        "names two things, and claims the entries state "
+                        "differently.",
+            arguments=[
+                types.PromptArgument(
+                    name="text", required=True,
+                    description="The passage to check."),
+            ]),
+    ]
+
+
+@server.get_prompt()
+async def get_prompt(name, arguments):
+    args = arguments or {}
+    doc = load_terms()
+    if name == "define_for_a_lecture":
+        term = (args.get("term") or "").strip()
+        if not term:
+            raise ValueError("define_for_a_lecture needs a term")
+        t, exact = resolve_detail(doc, term)
+        if t is None:
+            raise ValueError(f"no entry for {term!r}; call search_terms to "
+                             f"find the published name")
+        audience = (args.get("audience") or "first-year students").strip()
+        note = "" if exact else (
+            f"\n(No entry is named {term!r}. The closest published entry "
+            f"follows; say so before using it.)\n")
+        text = (
+            f"Explain the following dictionary entry to {audience}.{note}\n\n"
+            f"{fmt(t, full=True)}\n\n"
+            "Keep the dictionary's definition and notation exactly as they "
+            "stand, including which symbol names what. Open with the problem "
+            "the term answers, then the definition, then one worked example, "
+            "and close with where the method fails and what to use instead. "
+            "Name the neighbouring terms a reader confuses it with, and call "
+            "get_related_terms if you need their definitions. Cite the entry "
+            f"by its page, {t['url']}.")
+    elif name == "reading_path":
+        topic = (args.get("topic") or "").strip()
+        if not topic:
+            raise ValueError("reading_path needs a topic")
+        text = (
+            f"Here is the curated reading order for {topic!r} from the "
+            f"Dictionary of Applied Machine Learning.\n\n"
+            f"{learning_path_text(doc, topic=topic)}\n\n"
+            "Turn it into an outline for teaching the topic in this order: "
+            "one line per entry saying what it adds and what it assumes from "
+            "the entries before it. Keep the order as given, since it is the "
+            "author's. Call lookup_term for any entry whose definition you "
+            "need in full, and do not add terms the order does not name.")
+    elif name == "check_terminology":
+        text_in = (args.get("text") or "").strip()
+        if not text_in:
+            raise ValueError("check_terminology needs a text")
+        text = (
+            "Check the passage below against the Dictionary of Applied "
+            "Machine Learning.\n\n"
+            "For every machine-learning term it uses, call search_terms or "
+            "lookup_term and compare the passage's usage with the published "
+            "entry. Report, per finding: the sentence, the entry it "
+            "conflicts with, and the smallest rewrite that fixes it. The "
+            "dictionary's own rules are that one word names one concept and "
+            "one symbol one meaning ('model' is the hypothesis space, never "
+            "the trained predictor), that a claim about generalization names "
+            "what it quantifies over, and that a property fits its object (a "
+            "hypothesis space has a size, a hypothesis does not). Report "
+            "nothing where the passage and the entry agree.\n\n"
+            f"---\n{text_in}\n---")
+    else:
+        raise ValueError(f"no such prompt: {name}")
+    return types.GetPromptResult(
+        messages=[types.PromptMessage(
+            role="user", content=types.TextContent(type="text", text=text))])
 
 
 @server.list_tools()
@@ -452,14 +569,24 @@ def learning_path_text(doc, topic=None, term_list=None):
     if not q:
         return ("Name a topic. Available: "
                 + "; ".join(f"{p['id']} ({p.get('topic') or p['title']})" for p in paths))
-    best, best_score = None, 0.0
+    # A bare similarity score must not qualify a path, only rank one. The
+    # curated orders are the Baukasten sections, so a topic the author has
+    # not curated (clustering, say) matches none of them -- but
+    # SequenceMatcher put "clustering" at 0.438 against "Reinforcement
+    # Learning" on their shared letters, over the old 0.4 floor, and the tool
+    # answered a clustering question with the RL reading order. A wrong
+    # reading order reads as authoritative, so acceptance now needs the id,
+    # a containment hit, or a ratio high enough to be a spelling variant.
+    best, best_score, best_hit = None, 0.0, False
     for p in paths:
         hay = " ".join([p["id"], p["title"], p.get("topic", ""), p.get("audience", "")]).lower()
-        score = 3 * (q == p["id"]) + 2 * (q in hay) \
-            + SequenceMatcher(None, q, (p.get("topic") or p["title"]).lower()).ratio()
+        ratio = SequenceMatcher(
+            None, q, (p.get("topic") or p["title"]).lower()).ratio()
+        score = 3 * (q == p["id"]) + 2 * (q in hay) + ratio
         if score > best_score:
             best, best_score = p, score
-    if best is None or best_score < 0.4:
+            best_hit = q == p["id"] or q in hay or ratio >= 0.65
+    if best is None or not best_hit:
         return ("No reading order matches "
                 f"{topic!r}. Available: "
                 + "; ".join(f"{p['id']} ({p.get('topic') or p['title']})" for p in paths))

@@ -144,6 +144,30 @@ SITE_URL = "https://dictionaryofml.org"
 # The MCP endpoint served from the same host (unit dictml-mcp.service on the
 # box, proxied by the site's own vhost, so the site certificate covers it).
 MCP_URL = f"{SITE_URL}/mcp"
+# The name the server carries in the official MCP registry
+# (registry.modelcontextprotocol.io), published from the companion repo's
+# server.json. Named on /mcp.html and in the JSON-LD there, so a crawler that
+# finds either side can tie it to the other.
+MCP_REGISTRY_NAME = "org.dictionaryofml/dictionary"
+# Bumped to 1.2.0 with the prompts capability of the companion
+# mcp/server.py (2026-12-20). The registry stores one record per
+# version, so a change to server.json needs the bump to publish.
+MCP_SERVER_VERSION = "1.2.0"
+# One description, four places: the registry record (companion server.json),
+# /.well-known/mcp.json, the JSON-LD of /mcp.html, and terms.json. Directory
+# search is a keyword match over this string, so it names what a reader would
+# search for (glossary, definition, notation, symbols, teaching) rather than
+# only what the tools are called. Keep it in step with server.json by hand:
+# nothing syncs the companion repo's copy.
+MCP_DESCRIPTION = (
+    "Machine-learning glossary and notation reference: look up the precise "
+    "definition of an ML term and the symbols it uses, search the entries, "
+    "follow their cross-references and citations, and get the curated "
+    "reading orders for teaching a topic. The open course edition of the "
+    "Dictionary of Applied Machine Learning (dictionaryofml.org), maintained "
+    "by Alexander Jung at Aalto University. Read-only, no account.")
+MCP_TOOLS = ("list_all_terms", "lookup_term", "search_terms",
+             "get_related_terms", "list_learning_paths", "get_learning_path")
 # Domain proof for the MCP registry: the registry fetches this record from
 # /.well-known/mcp-registry-auth and checks that a publish was signed by the
 # matching private key, which is root-only on the box
@@ -4432,7 +4456,7 @@ def home_jsonld():
             f"{json.dumps(graph)}</script>\n")
 
 
-def index_page(published, demo_keys=()):
+def index_page(published, demo_keys=(), topics=()):
     # letters-only collation matches the book glossary's sort={kmeans}:
     # "kernel method" < "k-means", the hyphen does not sort the term first
     demo_keys = set(demo_keys)
@@ -4449,6 +4473,12 @@ def index_page(published, demo_keys=()):
     de_nav = (f' · <a href="{GERMAN_DIR}/" hreflang="de" title="die '
               f'deutsche Ausgabe, {len(GERMAN_KEYS)} übersetzte '
               f'Einträge">Deutsch</a>' if GERMAN_KEYS else "")
+    # The glossary hubs, largest first (topic_pages() sorts them), so the
+    # index is not the only page from which a term page is reachable. Empty
+    # when a build writes no hubs, and the row disappears with it.
+    topic_nav = ('  <p class="sub">By glossary: ' + " · ".join(
+        f'<a href="{fn}" title="{n} terms">{html.escape(title)}</a>'
+        for fn, title, n, _html in topics) + "</p>\n") if topics else ""
     body = f"""  <h1>Dictionary of Applied Machine Learning</h1>
   <div class="fundrow">
 {funding_html()}
@@ -4459,7 +4489,7 @@ def index_page(published, demo_keys=()):
   <span class="demomark-note"><code>py</code> marks a term whose demo runs in
   the browser via Colab</span>.</p>
 {search_html("")}
-  <p class="sub"><a href="start-here.html">Start here</a> ·
+{topic_nav}  <p class="sub"><a href="start-here.html">Start here</a> ·
   <a href="demos.html">Demos</a> ·
   <a href="how-it-is-made.html">How this book is built</a> ·
   <a href="symbols.html">List of symbols</a> ·
@@ -7298,9 +7328,12 @@ def llms_txt(published, entries, demo_keys):
         f"{MCP_URL} — read-only, no authentication. Six tools: "
         f"list_all_terms, lookup_term, search_terms, get_related_terms, "
         f"list_learning_paths (the author's curated reading orders per "
-        f"topic and audience), get_learning_path. "
+        f"topic and audience), get_learning_path. Three prompts: "
+        f"define_for_a_lecture, reading_path, check_terminology. "
         f"Add it as a custom connector, or "
         f"`claude mcp add --transport http dictionaryofml {MCP_URL}`. "
+        f"Named {MCP_REGISTRY_NAME} in the Model Context Protocol registry; "
+        f"the same record is served at {SITE_URL}/.well-known/mcp.json. "
         f"Documented at {SITE_URL}/mcp.html",
         "",
         "## Terms",
@@ -7423,9 +7456,8 @@ def terms_json_doc(published, entries, demo_keys, source_keys=(),
          "mcp": {"url": MCP_URL,
                  "transport": "streamable-http",
                  "authentication": "none",
-                 "tools": ["list_all_terms", "lookup_term", "search_terms",
-                           "get_related_terms", "list_learning_paths",
-                           "get_learning_path"],
+                 "registry_name": MCP_REGISTRY_NAME,
+                 "tools": list(MCP_TOOLS),
                  "docs": f"{SITE_URL}/mcp.html"},
          "terms": terms},
         indent=1, ensure_ascii=False)
@@ -7491,6 +7523,135 @@ def demos_page(published, entries, previews, purposes):
 
 
 START_PATH = os.path.join(ASSETS_DIR, "startpath.json")
+
+
+def glossary_titles():
+    """{glossary type: printed title} from the master document's
+    \\newglossary* lines, which is where the nine glossaries are named. Read
+    rather than copied: a glossary renamed in the book renames its hub page
+    on the next build."""
+    src = open(MASTER_TEX, encoding="utf-8").read()
+    return {m.group(1): m.group(2).strip() for m in
+            re.finditer(r"\\newglossary\*\{(\w+)\}\{([^}]+)\}", src)}
+
+
+def chapter_glossary():
+    """{chapter file: glossary type}. An entry names its glossary in its
+    `type=` field, and every entry of a chapter names the same one, so the
+    chapter's type is read off its entries. chapter_ml_core.tex names none:
+    those entries fall into the book's default glossary, the Basic Terms."""
+    out = {}
+    for ch in CHAPTER_GLOB:
+        src = open(os.path.join(ROOT, ch), encoding="utf-8").read()
+        types = set(re.findall(r"\btype=(\w+)", src))
+        out[ch] = types.pop() if len(types) == 1 else "basic"
+    return out
+
+
+def topic_slug(title):
+    return re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-") + ".html"
+
+
+def topic_pages(published, entries, demo_keys=(), chapter_of=None):
+    """One hub page per glossary: every published term of that glossary with
+    its one-sentence definition.
+
+    The landing page is a flat A-Z of every published term, so the only
+    structure a crawler could see was the alphabet, and a term page was
+    reachable only from it. The Search Console reading of 2026-12-18 found
+    49 term pages unknown to Google, among them the head terms (linear
+    regression, SVM, supervised learning, generalization, SVD), while the
+    long tail was indexed: an authority and structure problem, not a crawl
+    path one. A hub per glossary gives each term a second internal link from
+    a page about its topic, and gives the site nine pages that answer a
+    topical query ("explainability terms", "mathematics of machine
+    learning") rather than a single-term one.
+
+    The German edition has no hubs: its pages are machine translations whose
+    own indexing is the open question of the day (94 of 153 never shown), so
+    nothing here links into it."""
+    chapter_of = chapter_of or key_chapter()
+    titles, by_type = glossary_titles(), chapter_glossary()
+    demo_keys = set(demo_keys)
+    groups = {}
+    for n, k in published:
+        ch = chapter_of.get(k)
+        if ch is None:
+            continue
+        groups.setdefault(by_type.get(ch, "basic"), []).append((n, k))
+    # A glossary with a handful of published terms does not make a page worth
+    # crawling: the published set has one federated-learning term and two each
+    # of theory and regulation, and a four-link page is what Search Console
+    # files under "Crawled - currently not indexed" while spending the budget
+    # the term pages need. Those terms keep the index and their own
+    # cross-references. The floor is published terms, not entries, so a
+    # glossary crosses it when enough of its entries are published.
+    MIN_HUB = 5
+    small = {t: len(ts) for t, ts in groups.items() if len(ts) < MIN_HUB}
+    if small:
+        print("glossary hubs: no page for "
+              + ", ".join(f"{titles.get(t, t)} ({n} published)"
+                          for t, n in sorted(small.items(), key=lambda p: -p[1]))
+              + f" — under {MIN_HUB} published terms", file=sys.stderr)
+    groups = {t: ts for t, ts in groups.items() if len(ts) >= MIN_HUB}
+    pages = []
+    for gtype, terms in groups.items():
+        title = titles.get(gtype, gtype)
+        fn = topic_slug(title)
+        items = "\n".join(
+            f'    <li><a href="terms/{k}.html">{name_html(title_name(entries[k], k))}</a>'
+            + (f' <a class="demomark" href="terms/{k}-demo.html" '
+               f'title="Python demo">py</a>' if k in demo_keys else "")
+            + f' — {html.escape(one_liner(k, entries))}</li>'
+            for n, k in sorted(terms, key=lambda p: p[1]))
+        others = " ·\n  ".join(
+            f'<a href="{topic_slug(titles.get(t, t))}">'
+            f'{html.escape(titles.get(t, t))}</a>'
+            for t in sorted(groups) if t != gtype)
+        body = f"""  <p class="sub"><a href="{SITE_URL}/">Dictionary of Applied
+  Machine Learning</a></p>
+  <h1>{html.escape(title)}</h1>
+  <p class="lead">The {len(terms)} published entries of the
+  {html.escape(title)} glossary, each with the first sentence of its
+  definition. Every entry links its typeset PDF and, where it has one, the
+  Python script that recomputes what it states.</p>
+  <ul class="index">
+{items}
+  </ul>
+  <p class="sub">Other glossaries: {others}</p>
+  <p class="sub"><a href="start-here.html">Start here</a> is a reading path
+  through the basics; the <a href="{SITE_URL}/">full index</a> lists every
+  published term.</p>"""
+        desc = (f"{title} in the Dictionary of Applied Machine Learning: "
+                f"{len(terms)} terms, each defined in one sentence and "
+                f"linked to its full entry, typeset PDF and Python demo.")
+        crumbs = {"@context": "https://schema.org",
+                  "@type": "BreadcrumbList",
+                  "itemListElement": [
+                      {"@type": "ListItem", "position": 1,
+                       "name": "Dictionary of Applied Machine Learning",
+                       "item": f"{SITE_URL}/"},
+                      {"@type": "ListItem", "position": 2, "name": title,
+                       "item": f"{SITE_URL}/{fn}"}]}
+        collection = {"@context": "https://schema.org",
+                      "@type": "CollectionPage",
+                      "name": f"{title} — Dictionary of Applied ML",
+                      "url": f"{SITE_URL}/{fn}",
+                      "isPartOf": {"@id": f"{SITE_URL}/#website"},
+                      "about": {"@id": f"{SITE_URL}/#book"},
+                      "inLanguage": "en",
+                      "license": "https://creativecommons.org/licenses/by/4.0/"}
+        head = (f'<link rel="canonical" href="{SITE_URL}/{fn}">\n'
+                f'<meta name="description" content="{desc}">\n'
+                + og_html(f"{title} — Dictionary of Applied ML", desc,
+                          f"{SITE_URL}/{fn}", kind="website")
+                + f'<script type="application/ld+json">'
+                  f'{json.dumps(crumbs, ensure_ascii=False)}</script>\n'
+                + f'<script type="application/ld+json">'
+                  f'{json.dumps(collection, ensure_ascii=False)}</script>\n')
+        pages.append((fn, title, len(terms),
+                      page(f"{title} — Dictionary of Applied ML", body, head)))
+    return sorted(pages, key=lambda p: -p[2])
 
 
 def startpath_page(published_keys, entries, demo_keys):
@@ -7640,7 +7801,12 @@ def mcp_page(n_terms):
   The server is read-only and needs no account: it serves the same
   {n_terms} published entries as this site.</p>
   <h2>Endpoint</h2>
-  <p><code>{MCP_URL}</code> &mdash; streamable HTTP, no authentication.</p>
+  <p><code>{MCP_URL}</code> &mdash; streamable HTTP, no authentication.
+  In the official
+  <a href="https://registry.modelcontextprotocol.io">Model Context Protocol
+  registry</a> the server is named
+  <code>{MCP_REGISTRY_NAME}</code>, and the same record is served here as
+  <a href="{SITE_URL}/.well-known/mcp.json">/.well-known/mcp.json</a>.</p>
   <h2>Connecting</h2>
   <p>In a client that takes a URL (claude.ai and other assistants that
   support custom connectors), add the address above. In Claude Code:</p>
@@ -7669,12 +7835,65 @@ def mcp_page(n_terms):
     desc = (f"MCP server for the Dictionary of Applied Machine Learning: "
             f"{n_terms} entries in your AI assistant over the Model Context "
             f"Protocol, read-only and without an account.")
+    # A WebAPI node, not just a page: the registry record and this page are
+    # the two sides a crawler can land on, and "identifier" is what ties them
+    # together. featureList carries the tool names, which is what a directory
+    # search matches on.
+    ld = {"@context": "https://schema.org",
+          "@type": ["WebAPI", "SoftwareApplication"],
+          "@id": f"{MCP_URL}#api",
+          "name": "Dictionary of Applied Machine Learning MCP server",
+          "identifier": MCP_REGISTRY_NAME,
+          "softwareVersion": MCP_SERVER_VERSION,
+          "applicationCategory": "DeveloperApplication",
+          "description": MCP_DESCRIPTION,
+          "url": f"{SITE_URL}/mcp.html",
+          "documentation": f"{SITE_URL}/mcp.html",
+          "serviceType": "Model Context Protocol (streamable HTTP)",
+          "endpointUrl": MCP_URL,
+          "featureList": list(MCP_TOOLS),
+          "isAccessibleForFree": True,
+          "license": "https://creativecommons.org/licenses/by/4.0/",
+          "provider": {"@type": "Person", "@id": ORCID, "name": AUTHOR},
+          "about": {"@id": f"{SITE_URL}/#book"},
+          "sameAs": [f"{SITE_URL}/.well-known/mcp.json",
+                     f"https://registry.modelcontextprotocol.io/v0/servers"
+                     f"?search={MCP_REGISTRY_NAME}"]}
     head = (f'<link rel="canonical" href="{SITE_URL}/mcp.html">\n'
             f'<meta name="description" content="{desc}">\n'
             + og_html("MCP server — Dictionary of Applied ML", desc,
-                      f"{SITE_URL}/mcp.html", kind="website"))
+                      f"{SITE_URL}/mcp.html", kind="website")
+            + f'<script type="application/ld+json">'
+              f'{json.dumps(ld, ensure_ascii=False)}</script>\n')
     return page("MCP server — Dictionary of Applied Machine Learning",
                 body, head)
+
+
+def mcp_record():
+    """/.well-known/mcp.json — the registry record, served from the domain.
+
+    Not required by the protocol: a client reaches the server through its URL
+    and a directory through registry.modelcontextprotocol.io. It exists
+    because some directory crawlers probe the path, and because a record on
+    the domain itself is the one copy that cannot go stale against the
+    endpoint it describes. Same shape as the companion repo's server.json,
+    which is what `mcp-publisher` sends to the registry; keep the two in step
+    (MCP_DESCRIPTION is the shared text)."""
+    return json.dumps(
+        {"$schema": "https://static.modelcontextprotocol.io/schemas/"
+                    "2025-12-11/server.schema.json",
+         "name": MCP_REGISTRY_NAME,
+         "title": "Dictionary of Applied Machine Learning",
+         "description": MCP_DESCRIPTION,
+         "version": MCP_SERVER_VERSION,
+         "websiteUrl": SITE_URL,
+         "icons": [{"src": f"{SITE_URL}/apple-touch-icon.png",
+                    "mimeType": "image/png", "sizes": ["180x180"]},
+                   {"src": f"{SITE_URL}/favicon.svg",
+                    "mimeType": "image/svg+xml", "sizes": ["any"]}],
+         "repository": {"url": COMPANION_URL, "source": "github"},
+         "remotes": [{"type": "streamable-http", "url": MCP_URL}]},
+        indent=1, ensure_ascii=False) + "\n"
 
 
 def term_lastmod():
@@ -7715,7 +7934,7 @@ def term_lastmod():
     return dates, newest
 
 
-def sitemap(published, demo_keys=(), pdf_keys=(), md_keys=()):
+def sitemap(published, demo_keys=(), pdf_keys=(), md_keys=(), topics=()):
     demo_keys, pdf_keys = set(demo_keys), set(pdf_keys)
     md_keys = set(md_keys)
     urls = [f"{SITE_URL}/", f"{SITE_URL}/how-it-is-made.html",
@@ -7726,6 +7945,7 @@ def sitemap(published, demo_keys=(), pdf_keys=(), md_keys=()):
             f"{SITE_URL}/mcp.html",
             f"{SITE_URL}/demos.html",
             f"{SITE_URL}/start-here.html"] + \
+        [f"{SITE_URL}/{fn}" for fn in topics] + \
         [f"{SITE_URL}/terms/{k}.html"
                                for _, k in published] + \
         [f"{SITE_URL}/terms/{k}-demo.html"
@@ -8120,8 +8340,16 @@ def main():
               f"this run and no longer indexed; delete them here and on the "
               f"server to retire them: {', '.join(orphans)}", file=sys.stderr)
 
+    # One hub page per glossary, written before the index so its nav can
+    # name them, and collected for the sitemap below.
+    topics = topic_pages(published, entries, with_demo)
+    for fn, title, n_terms, page_html in topics:
+        open(os.path.join(args.build_dir, fn), "w",
+             encoding="utf-8").write(page_html)
+    print(f"glossary hubs: {len(topics)} page(s) -> "
+          + ", ".join(f"{fn} ({n})" for fn, _t, n, _h in topics))
     open(os.path.join(args.build_dir, "index.html"), "w",
-         encoding="utf-8").write(index_page(published, with_demo))
+         encoding="utf-8").write(index_page(published, with_demo, topics))
     # search.json feeds the search box on every page: key, plain name and
     # the abstract's first sentence, nothing else, so it stays small
     search = []
@@ -8235,7 +8463,8 @@ def main():
                if fn.endswith(".md")}
     open(os.path.join(args.build_dir, "sitemap.xml"), "w",
          encoding="utf-8").write(sitemap(published, demo_keys, pdf_keys,
-                                         md_keys))
+                                         md_keys,
+                                         [fn for fn, _t, _n, _h in topics]))
     feed, n_audio = podcast_feed(published, entries, terms_dir)
     open(os.path.join(args.build_dir, "podcast.xml"), "w",
          encoding="utf-8").write(feed)
@@ -8248,6 +8477,8 @@ def main():
     os.makedirs(wk, exist_ok=True)
     open(os.path.join(wk, "mcp-registry-auth"), "w",
          encoding="utf-8").write(MCP_REGISTRY_PROOF + "\n")
+    open(os.path.join(wk, "mcp.json"), "w",
+         encoding="utf-8").write(mcp_record())
     if MCPTRY_VERIFY:
         open(os.path.join(wk, "mcptry-verify.txt"), "w",
              encoding="utf-8").write(MCPTRY_VERIFY + "\n")
