@@ -153,13 +153,20 @@ MCP_REGISTRY_NAME = "org.dictionaryofml/dictionary"
 # mcp/server.py (2026-12-20). The registry stores one record per
 # version, so a change to server.json needs the bump to publish.
 MCP_SERVER_VERSION = "1.2.0"
-# One description, four places: the registry record (companion server.json),
-# /.well-known/mcp.json, the JSON-LD of /mcp.html, and terms.json. Directory
-# search is a keyword match over this string, so it names what a reader would
-# search for (glossary, definition, notation, symbols, teaching) rather than
-# only what the tools are called. Keep it in step with server.json by hand:
-# nothing syncs the companion repo's copy.
-MCP_DESCRIPTION = (
+# The registry record's description, which it caps at 100 characters
+# (`mcp-publisher validate` answers 422 past that, which is how a 406-character
+# first attempt was caught before publishing). Directory search is a keyword
+# match over this one string, so within the budget it names what a reader
+# searches for -- glossary, definitions, notation, symbols, cross-references --
+# and leaves the name to `title` and the domain to `websiteUrl`. It goes to the
+# registry record (companion server.json), /.well-known/mcp.json and
+# terms.json. Keep it in step with server.json by hand: nothing syncs the
+# companion repo's copy.
+MCP_DESCRIPTION = ("Machine-learning glossary: definitions, notation, "
+                   "symbols, cross-references, reading orders.")
+# The same server described at length, where no cap applies: the JSON-LD of
+# /mcp.html, which is what a crawler reads.
+MCP_ABOUT = (
     "Machine-learning glossary and notation reference: look up the precise "
     "definition of an ML term and the symbols it uses, search the entries, "
     "follow their cross-references and citations, and get the curated "
@@ -276,8 +283,12 @@ def _load_springer_entries():
     out = {}
     for key, rec in data.get("entries", {}).items():
         if rec.get("registered"):
+            # (doi, version, title, pages, date) -- the last three are what
+            # the published record says about itself, carried so the page can
+            # describe the same work in the same words; see scholar_head.
             out[key] = (f"{work}_{rec['number']}-{rec['version']}",
-                        rec["version"])
+                        rec["version"], rec.get("title"), rec.get("pages"),
+                        rec.get("published"))
     return out
 
 
@@ -288,6 +299,21 @@ SPRINGER_DOIS = {k: v[0] for k, v in SPRINGER_ENTRIES.items()}
 def springer_doi(key):
     """The DOI of the entry's published version at SpringerLink, or None."""
     return SPRINGER_DOIS.get(key)
+
+
+def springer_record(key):
+    """{title, pages, date} of the published version, empty when unpublished.
+
+    Scholar merges two records of one work by what they say about it, so for
+    a registered entry the page's citation_* tags repeat SpringerLink's own
+    title, page range and date rather than the course edition's. The visible
+    page keeps the house spelling: the lower-case name is this dictionary's
+    style, "Dataset" is how the publisher set it, and only the metadata has
+    to agree with the publisher."""
+    rec = SPRINGER_ENTRIES.get(key)
+    if not rec:
+        return {}
+    return {"title": rec[2], "pages": rec[3], "date": rec[4]}
 
 
 def artifact_checksums(terms_dir, key):
@@ -331,6 +357,11 @@ def springer_version(key):
 # is duplicated there), the mldict notation package, and the MCP server.
 COMPANION_REPO = "alexjungaalto/dictionaryofml"
 COMPANION_URL = f"https://github.com/{COMPANION_REPO}"
+# Raw file host, for the one place a URL must resolve to the file itself
+# rather than to its GitHub page: the `uv run <url>` install line of
+# mcp.html. It cannot be a path on this site, since nginx proxies every
+# /mcp* prefix to the MCP service.
+COMPANION_RAW = f"https://raw.githubusercontent.com/{COMPANION_REPO}/main"
 # The translation scripts the German method page names. sync_companion.py
 # mirrors them into the companion's scripts/ folder, so the page can link
 # each name to a file a reader can open (author's request, 2026-12-03).
@@ -3112,7 +3143,7 @@ def og_html(title, desc, url, image=None, kind="article"):
 
 
 def scholar_head(title, *, pdf_url=None, journal=None, isbn=None, doi=None,
-                 year=PUB_YEAR):
+                 year=PUB_YEAR, pages=None):
     """Google Scholar 'Highwire' citation_* meta tags. Scholar crawls these to
     index a page and link it as a source, so they are what makes
     dictionaryofml.org appear on the dictionary's Scholar record. Scholar
@@ -3147,6 +3178,17 @@ def scholar_head(title, *, pdf_url=None, journal=None, isbn=None, doi=None,
         tags.append(f'<meta name="citation_isbn" content="{isbn}">')
     if doi:
         tags.append(f'<meta name="citation_doi" content="{doi}">')
+    if pages:
+        # "1-3" as SpringerLink and Crossref carry it. Scholar reads the pair
+        # and shows it beside the venue, which is how a merged record is
+        # recognisable on a profile ("Dictionary of Applied ML, 1-3").
+        first, _, last = str(pages).partition("-")
+        if first:
+            tags.append('<meta name="citation_firstpage" '
+                        f'content="{html.escape(first)}">')
+        if last:
+            tags.append('<meta name="citation_lastpage" '
+                        f'content="{html.escape(last)}">')
     if pdf_url:
         tags.append(f'<meta name="citation_pdf_url" content="{pdf_url}">')
     return "\n".join(tags) + "\n"
@@ -3179,6 +3221,7 @@ def meta_and_ld(key, name, abstract_text):
                                "name": SPRINGER_BOOK,
                                "url": SITE_URL}}
     published = springer_doi(key)
+    springer = springer_record(key)
     if published:
         # the machine-readable statement that the page here and the entry at
         # SpringerLink are one work, so a crawler consolidates them instead
@@ -3211,11 +3254,14 @@ def meta_and_ld(key, name, abstract_text):
             + (f'<link rel="alternate" type="text/html" '
                f'title="Published version (SpringerLink)" '
                f'href="https://doi.org/{published}">\n' if published else "")
-            + scholar_head(name, pdf_url=f"{SITE_URL}/terms/{key}.pdf",
+            + scholar_head(springer.get("title") or name,
+                           pdf_url=f"{SITE_URL}/terms/{key}.pdf",
                            journal=SPRINGER_BOOK,
                            isbn=SPRINGER_ISBN if published else ISBN,
                            doi=published,
-                           year=SPRINGER_YEAR if published else PUB_YEAR)
+                           year=(springer.get("date") or SPRINGER_YEAR)
+                           if published else PUB_YEAR,
+                           pages=springer.get("pages"))
             + og_html(f"{name} — Dictionary of Applied ML", abstract_text,
                       f"{SITE_URL}/terms/{key}.html", term_og_image(key))
             + f'<script type="application/ld+json">{json.dumps(ld)}</script>\n'
@@ -7811,8 +7857,17 @@ def mcp_page(n_terms):
   <p>In a client that takes a URL (claude.ai and other assistants that
   support custom connectors), add the address above. In Claude Code:</p>
   <pre><code>claude mcp add --transport http dictionaryofml {MCP_URL}</code></pre>
-  <p>To run it on your own machine instead, over stdio, see the
-  <a href="{COMPANION_URL}/tree/main/mcp">companion repository</a>.</p>
+  <p>To run it on your own machine instead, over stdio, there is nothing to
+  install either: the server carries its dependencies as inline script
+  metadata (<a href="https://peps.python.org/pep-0723/">PEP&nbsp;723</a>), so
+  <a href="https://docs.astral.sh/uv/">uv</a> resolves them into an ephemeral
+  environment and runs the published file.</p>
+  <pre><code>claude mcp add --scope user dictionaryofml -- \\
+  uv run {COMPANION_RAW}/mcp/server.py</code></pre>
+  <p>That URL tracks the companion repository's main branch, so the client
+  starts the current version; point it at a tag or a checkout to pin one. The
+  <a href="{COMPANION_URL}/tree/main/mcp">companion repository</a> carries the
+  same lines for other clients.</p>
   <h2>Tools</h2>
   <ul>
     <li><code>list_all_terms</code> &mdash; every term, name and key.</li>
@@ -7826,6 +7881,19 @@ def mcp_page(n_terms):
       definitions.</li>
     <li><code>get_related_terms</code> &mdash; the entry's cross-references,
       with their abstracts.</li>
+  </ul>
+  <h2>Prompts</h2>
+  <p>A client lists these in its own prompt picker. Each one fills itself from
+  the published entries, so the model receives the text and not an instruction
+  to go and find it.</p>
+  <ul>
+    <li><code>define_for_a_lecture</code> &mdash; one entry explained for a
+      given audience, its definition and notation kept as they stand.</li>
+    <li><code>reading_path</code> &mdash; a teaching outline built from the
+      curated reading order for a topic.</li>
+    <li><code>check_terminology</code> &mdash; a passage checked against the
+      entries: one word per concept, one meaning per symbol, and properties
+      that fit their object.</li>
   </ul>
   <h2>Without a client</h2>
   <p>The same content is a plain file:
@@ -7846,7 +7914,7 @@ def mcp_page(n_terms):
           "identifier": MCP_REGISTRY_NAME,
           "softwareVersion": MCP_SERVER_VERSION,
           "applicationCategory": "DeveloperApplication",
-          "description": MCP_DESCRIPTION,
+          "description": MCP_ABOUT,
           "url": f"{SITE_URL}/mcp.html",
           "documentation": f"{SITE_URL}/mcp.html",
           "serviceType": "Model Context Protocol (streamable HTTP)",
@@ -7932,6 +8000,43 @@ def term_lastmod():
             if re.fullmatch(r"[A-Za-z0-9]+", key):
                 dates.setdefault(key, date)       # log is newest-first
     return dates, newest
+
+
+def sitemap_pdfs(published, pdf_keys=()):
+    """The per-term PDFs, in a sitemap of their own (2026-12-20).
+
+    They came out of sitemap.xml on 2026-12-18, when the first Search Console
+    reading showed them drawing 13,199 impressions against 42,796 for the
+    pages and outranking their own page for 26 of 148 terms. That fixed web
+    search and broke the other channel: the PDF is what citation_pdf_url
+    names, so it is the file Google Scholar indexes, and with no sitemap the
+    only path to it is a link on the page. Scholar has 5 of the 21 Springer
+    entries and about 30 course-edition pages after eight months, while 49
+    term pages are unknown to Google at all.
+
+    Its own file, not rows back in sitemap.xml, for three reasons: Search
+    Console reports submitted and indexed counts per sitemap, so the gain in
+    Scholar coverage and the cost in web-search cannibalisation can be read
+    separately; withdrawing it is deleting one Sitemap line; and the page
+    sitemap keeps saying what it said. English only -- the German PDFs are
+    machine translations of the English entries, which is not what Scholar
+    should be fed, and listing them would double the crawl for nothing. The
+    canonical Link header nginx sends on every PDF still names the page, so a
+    searcher who lands on a file is pointed back at the entry.
+    """
+    pdf_keys = set(pdf_keys)
+    dates, newest = term_lastmod()
+    rows = []
+    for _name, key in published:
+        if key not in pdf_keys:
+            continue
+        d = dates.get(key) or newest
+        rows.append(f"  <url><loc>{SITE_URL}/terms/{key}.pdf</loc>"
+                    + (f"<lastmod>{d}</lastmod>" if d else "")
+                    + "</url>")
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            + "\n".join(rows) + "\n</urlset>\n")
 
 
 def sitemap(published, demo_keys=(), pdf_keys=(), md_keys=(), topics=()):
@@ -8439,6 +8544,9 @@ def main():
         "# The MCP endpoint is for MCP clients, which do not read robots.txt.\n"
         "User-agent: *\nAllow: /\n" + endpoint_disallow +
         f"\nSitemap: {SITE_URL}/sitemap.xml\n"
+        # The per-term PDFs, listed apart from the pages since 2026-12-20 so
+        # Search Console reports their crawl separately; see sitemap_pdfs().
+        f"Sitemap: {SITE_URL}/sitemap-pdfs.xml\n"
         f"Sitemap: {SITE_URL}/{GERMAN_DIR}/sitemap.xml\n")
     # Google Search Console ownership proof (HTML-file method) for the
     # property https://dictionaryofml.org/. Generated by the build so no
@@ -8465,6 +8573,10 @@ def main():
          encoding="utf-8").write(sitemap(published, demo_keys, pdf_keys,
                                          md_keys,
                                          [fn for fn, _t, _n, _h in topics]))
+    open(os.path.join(args.build_dir, "sitemap-pdfs.xml"), "w",
+         encoding="utf-8").write(sitemap_pdfs(published, pdf_keys))
+    print(f"sitemap-pdfs.xml: {len([k for _n, k in published if k in pdf_keys])}"
+          f" per-term PDF(s) listed for Scholar")
     feed, n_audio = podcast_feed(published, entries, terms_dir)
     open(os.path.join(args.build_dir, "podcast.xml"), "w",
          encoding="utf-8").write(feed)
