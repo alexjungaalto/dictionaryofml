@@ -50,14 +50,25 @@ under the pinned pair.
 
 ## MCP server
 
+Hosted, nothing to install:
+
 ```bash
-pip install -r mcp/requirements.txt
-claude mcp add --scope user dictionaryofml -- python /path/to/mcp/server.py
+claude mcp add --transport http dictionaryofml https://dictionaryofml.org/mcp
+```
+
+Or locally over stdio. The server carries its dependencies as inline script
+metadata ([PEP 723](https://peps.python.org/pep-0723/)), so `uv run` needs
+neither a checkout nor an install:
+
+```bash
+claude mcp add --scope user dictionaryofml -- \
+  uv run https://raw.githubusercontent.com/alexjungaalto/dictionaryofml/main/mcp/server.py
 ```
 
 Tools: `list_all_terms`, `lookup_term`, `search_terms`,
-`get_related_terms`, `list_learning_paths`, `get_learning_path`. Content is fetched from the site's terms.json and
-cached for a day.
+`get_related_terms`, `list_learning_paths`, `get_learning_path`. Prompts:
+`define_for_a_lecture`, `reading_path`, `check_terminology`. Content is
+fetched from the site's terms.json and cached for a day.
 
 ## Citing
 

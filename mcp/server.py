@@ -1,3 +1,15 @@
+# /// script
+# requires-python = ">=3.10"
+# dependencies = [
+#     "mcp>=1.0,<2",
+#     "uvicorn",
+# ]
+# ///
+# Inline script metadata (PEP 723), so the server runs with no install and no
+# package of its own: `uv run <this file or its URL>` resolves the two
+# dependencies into an ephemeral environment. The pins are the ones
+# requirements.txt carries and for the same reason -- mcp 2.x dropped the
+# low-level Server.list_tools()/call_tool() decorators this server is built on.
 """
 Dictionary of Applied Machine Learning — MCP server.
 
@@ -19,12 +31,15 @@ same JSON-RPC messages either way.
                       phone) can reach it. Served at /mcp.
 
 Usage:
-    pip install -r requirements.txt
-    python server.py                      # stdio
-    python server.py --http [--host H] [--port P]
+    uv run server.py                      # stdio, no install (PEP 723 above)
+    uv run server.py --http [--host H] [--port P]
 
-Register with Claude Code:
-    claude mcp add --scope user dictionaryofml -- python /path/to/server.py
+    pip install -r requirements.txt       # the same, without uv
+    python server.py
+
+Register with Claude Code, from the published copy and with no checkout:
+    claude mcp add --scope user dictionaryofml -- uv run \\
+      https://raw.githubusercontent.com/alexjungaalto/dictionaryofml/main/mcp/server.py
 """
 
 import json
