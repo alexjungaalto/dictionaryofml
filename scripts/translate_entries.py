@@ -52,6 +52,13 @@ Not done yet (the next steps, in order)
   headings and no babel; HEADINGS below is where that gets fixed.
 * DeepL for abstracts, per the plan. The abstract is the retrieval snippet
   and deserves the better translator; the hook is translate_abstract().
+
+Translation memory (2026-12-20). translations/<lang>/memory.json keeps the
+accepted answer for every English segment, keyed by the segment's text and
+the German names it links; a retranslation sends only the changed segments
+to the model and reuses the rest byte for byte. Written on acceptance only;
+--force retranslates every segment and overwrites it, --no-memory ignores
+it. See load_memory, segment_hash and the "memory" step of PIPELINE.
 """
 from __future__ import annotations
 
@@ -3031,6 +3038,66 @@ def cache_path(lang, key):
     return os.path.join(TRANSLATIONS, lang, f"{key}.tex")
 
 
+# ------------------------------------------------- the translation memory
+# One translated segment per English segment, keyed by the hash of the
+# segment's text and of the German names it links (author's decision,
+# 2026-12-20): a revision of one paragraph then retranslates that paragraph
+# and reuses every other one byte for byte, so the German text of an entry
+# no longer changes wholesale when one English sentence does, a diff of the
+# cache shows the paragraph that changed, and the structural guard rolls
+# the dice over one paragraph instead of the whole entry. The memory holds
+# the model's answer after the math is restored and before the repairs,
+# so the repairs run on reused text exactly as on fresh text. It is
+# written only when the entry's translation was accepted, and read unless
+# --force or --no-memory says otherwise. The record names the model that
+# produced a segment; the hash does not include it, so a model change
+# touches only the paragraphs that change afterwards (a deliberate full
+# retranslation is --force --all).
+MEMORY_VERSION = 1
+
+
+def memory_path(lang):
+    return os.path.join(TRANSLATIONS, lang, "memory.json")
+
+
+def load_memory(lang):
+    try:
+        with open(memory_path(lang), encoding="utf-8") as fh:
+            return json.load(fh).get("segments", {})
+    except (OSError, ValueError):
+        return {}
+
+
+def save_memory(lang, segments):
+    os.makedirs(os.path.join(TRANSLATIONS, lang), exist_ok=True)
+    with open(memory_path(lang), "w", encoding="utf-8") as fh:
+        json.dump({"_about": "translation memory of scripts/translate_entries.py: "
+                             "one model answer per English segment, keyed by the "
+                             "segment and the linked names; never hand-edit",
+                   "version": MEMORY_VERSION, "segments": segments},
+                  fh, ensure_ascii=False, indent=0, sort_keys=True)
+        fh.write("\n")
+
+
+def _segment_glossary(text, table, lang):
+    """The German name, gender, plural and genitive of every term the
+    segment links, in one line per key: part of the memory key, since a
+    renamed term must retranslate the paragraphs that use it."""
+    keys = sorted(set(re.findall(r"\\[Gg]ls(?:pl)?\{([\w-]+)\}", text)))
+    lines = []
+    for k in keys:
+        r = table.get(k) or {}
+        lines.append(f"{k}={r.get(f'name_{lang}', '')}|{r.get('gender', '')}|"
+                     f"{r.get(f'plural_{lang}', '')}|{r.get('genitive_de', '')}")
+    return "\n".join(lines)
+
+
+def segment_hash(text, table, lang):
+    norm = re.sub(r"\s+", " ", text).strip()
+    payload = f"{MEMORY_VERSION}\n{lang}\n{norm}\n{_segment_glossary(text, table, lang)}"
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
 def read_cache(lang, key):
     """Return (source_hash, fields) of the cached translation, or (None, {})."""
     path = cache_path(lang, key)
@@ -3321,7 +3388,7 @@ def _linked_glossary(english, table, lang):
 
 
 def translate(key, english, row, lang, base_url, api_key, model, dry_run,
-              feedback=""):
+              feedback="", memory=None, use_memory=True):
     """Return {'abstract':…, 'description':…} in the target language.
 
     The exchange is delimited plain text, not JSON: the payload is LaTeX,
@@ -3338,10 +3405,23 @@ def translate(key, english, row, lang, base_url, api_key, model, dry_run,
         plural=row.get(f"plural_{lang}", "") or "(regular)",
         note=row.get("note", "") or "(none)") + _linked_glossary(english, load_term_table(lang), lang) + feedback
     segs, prose, blocks = _segments(english)
-    # group the segments into requests of at most CALL characters and
-    # GLS_PER_CALL \gls calls, whichever limit comes first
+    table = load_term_table(lang)
+    hashes = {name: segment_hash(text, table, lang) for name, text in segs}
+    got, new = {}, {}
+    if memory and use_memory and not dry_run:
+        for name, text in segs:
+            rec = memory.get(hashes[name])
+            if rec and rec.get("de"):
+                got[name] = rec["de"]
+        if got:
+            print(f"    {key}: {len(got)} of {len(segs)} segment(s) from the "
+                  f"translation memory")
+    # group the segments the memory did not supply into requests of at most
+    # CALL characters and GLS_PER_CALL \gls calls, whichever limit comes first
     batches, cur, size, links = [], [], 0, 0
     for name, text in segs:
+        if name in got:
+            continue
         n_gls = len(re.findall(r"\\[Gg]ls(?:pl)?\{", text))
         if cur and (size + len(text) > CALL or links + n_gls > GLS_PER_CALL):
             batches.append(cur)
@@ -3352,8 +3432,7 @@ def translate(key, english, row, lang, base_url, api_key, model, dry_run,
     if cur:
         batches.append(cur)
     if not dry_run and len(batches) > 1:
-        print(f"    {key}: {len(segs)} segment(s) in {len(batches)} request(s)")
-    got = {}
+        print(f"    {key}: {len(segs) - len(got)} segment(s) in {len(batches)} request(s)")
     for batch in batches:
         body = "".join(f"<<<SEGMENT {n}>>>\n{x}\n" for n, x in batch) + "<<<END>>>\n"
         user = header + body
@@ -3378,6 +3457,8 @@ def translate(key, english, row, lang, base_url, api_key, model, dry_run,
             tr = _unescape_paths(tr)
             tr = _restore_math(x, tr)
             got[n] = tr
+            new[hashes[n]] = {"de": tr, "key": key, "segment": n, "model": model,
+                              "date": datetime.date.today().isoformat()}
     if dry_run:
         return None
     # reassemble: prose chunks, then the blocks with translated captions
@@ -3393,7 +3474,8 @@ def translate(key, english, row, lang, base_url, api_key, model, dry_run,
             print(f"    ! placeholder for block {b} lost in the translation")
             return None
         desc = desc.replace(ph, blk, 1)
-    return {"abstract": got.get("abstract", ""), "description": desc}
+    return {"abstract": got.get("abstract", ""), "description": desc,
+            "_memory_new": new}
 
 
 READER_SYSTEM = """You are a careful reviewer of German text that was machine-translated from English.
@@ -3665,6 +3747,14 @@ PIPELINE = [
      "Die Prosa wird an Absatzgrenzen in Abschnitte von höchstens {CHUNK} Zeichen geteilt; ein "
      "Auftrag an das Modell fasst höchstens {CALL} Zeichen und {GLS_PER_CALL} Querverweise, "
      "nie wird ein Satz geteilt."),
+    ("memory", ["--no-memory", "--force"],
+     "Ein Übersetzungsspeicher (translations/de/memory.json) bewahrt zu jedem englischen "
+     "Abschnitt die angenommene Übersetzung, geschlüsselt nach dem Abschnitt und den Namen der "
+     "darin verlinkten Begriffe. Wird ein Eintrag nach einer Änderung neu übersetzt, geht nur "
+     "der geänderte Abschnitt an das Modell; jeder andere kommt Zeichen für Zeichen aus dem "
+     "Speicher, sodass sich der deutsche Text nicht an anderer Stelle mitverändert. "
+     "--force übersetzt jeden Abschnitt neu und überschreibt den Speicher, --no-memory liest "
+     "ihn nicht."),
     ("translate", ["--model", "--retry-model", "--base-url", "--api-key", "--dry-run"],
      "Ein Sprachmodell übersetzt jeden Auftrag; jeder Auftrag nennt alle verlinkten Begriffe mit "
      "Genus, Plural und Genitiv. Nach einer Ablehnung bekommt ein zweiter Versuch die Befunde als "
@@ -4477,7 +4567,10 @@ def main():
                          "rejects (a structural slip or an article against the "
                          "table's gender), leaving the rest alone")
     ap.add_argument("--force", action="store_true",
-                    help="retranslate even when the cache is current")
+                    help="retranslate even when the cache is current, every "
+                         "segment fresh from the model (the memory is rewritten)")
+    ap.add_argument("--no-memory", action="store_true",
+                    help="do not reuse segments from translations/<lang>/memory.json")
     ap.add_argument("--compile", action="store_true",
                     help="also compile each translated entry standalone")
     ap.add_argument("--dry-run", action="store_true",
@@ -4641,6 +4734,7 @@ def main():
         return 0
     # key -> English name, for a surplus link to a key the table lacks
     names_en = {k: (v.get("name") or k) for k, v in entries.items()}
+    memory = load_memory(lang)
     for key in keys:
         english = entries[key]
         row = table.get(key, {})
@@ -4720,7 +4814,9 @@ def main():
             used_model = (args.retry_model or args.model) if attempt else args.model
             try:
                 out = translate(key, english, row, lang, args.base_url, api_key,
-                                used_model, args.dry_run, feedback=feedback)
+                                used_model, args.dry_run, feedback=feedback,
+                                memory=memory,
+                                use_memory=not (args.force or args.no_memory))
             except SystemExit as exc:
                 # llm_call exits the process on a gateway error; one 502 on
                 # onlinelearning ended run 4 of 2026-11-25 with 50 entries
@@ -4731,6 +4827,7 @@ def main():
                 break
             if args.dry_run or not out:
                 break
+            memory_new = out.pop("_memory_new", {})
             for f in PROSE_FIELDS:
                 if out.get(f):
                     out[f] = re.sub(r"\\\((.*?)\\\)", r"$\1$", out[f], flags=re.S)
@@ -4818,8 +4915,12 @@ def main():
 
         write_cache(lang, key, fields, order, src, used_model
                     + (f"\n%% grammar-open: {len(open_grammar)}" if open_grammar else ""))
+        if memory_new:
+            memory.update(memory_new)
+            save_memory(lang, memory)
         print(f"{key}: translated -> "
-              f"{os.path.relpath(cache_path(lang, key), REPO)}")
+              f"{os.path.relpath(cache_path(lang, key), REPO)}"
+              + (f" ({len(memory_new)} segment(s) added to the memory)" if memory_new else ""))
     return rc
 
 
