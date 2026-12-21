@@ -9776,7 +9776,7 @@
    "notebook": "https://dictionaryofml.org/terms/lda.ipynb",
    "sha256": {
     "lda.ipynb": "e570a62968d25197d8f0b096d487da7bc464fe1721f114864b1a2e1fe7b0a81d",
-    "lda.md": "44318858ebab199ba25dec266cbf00c11e28ba87efea0db71c8ed02b00514783",
+    "lda.md": "9bcfab325bf4391d9ae1bc2d12c8403a1cf27e9e592f8b4e8def80a9f2c88e20",
     "lda.py": "ed5f7789c97f331f849012cca08297c0073e7f4b7a57fc2a2426196e1174d9db",
     "lda.tex": "ab1f437eb431be67ccb1d2f6e70a670a0a6be23c8997aa9ad6922ba99e4cf036"
    }
