@@ -886,6 +886,10 @@ def spoken_tex(tex, entries):
     parts.append(out[pos:])
     text = "".join(parts)
     text = re.sub(r"\s+([,.;:)])", r"\1", text)
+    # "$k$-means" put a space where the compound binds: the span becomes a
+    # word and the hyphen belongs to it, "k -means" (author, 2026-12-21).
+    # A minus never reaches here as a hyphen, it is the word "minus".
+    text = re.sub(r"(?<=\w)\s+-(?=\w)", "-", text)
     text = re.sub(r"\(\s+", "(", text)
     return re.sub(r"\s{2,}", " ", text).strip()
 
