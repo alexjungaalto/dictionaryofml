@@ -880,7 +880,25 @@ def _speech_forms():
     return _SPEECH
 
 
+_GLOSSARY = None
+
+
 def glossary_entries():
+    """Every \newglossaryentry of the chapter files, parsed once a build.
+
+    The parse walks all nine chapter files, so it is not free, and it was
+    being repeated per published entry once the spoken script started
+    asking for it: a full build went from minutes to 80 of them
+    (2026-12-21). The chapter files do not change while a build runs, so
+    one parse is one parse. Callers read the dict and never write to it.
+    """
+    global _GLOSSARY
+    if _GLOSSARY is None:
+        _GLOSSARY = _parse_glossary_entries()
+    return _GLOSSARY
+
+
+def _parse_glossary_entries():
     entries = {}
     for ch in CHAPTER_GLOB:
         src = open(os.path.join(ROOT, ch), encoding="utf-8").read()
