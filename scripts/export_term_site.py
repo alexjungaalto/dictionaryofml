@@ -779,6 +779,21 @@ def field(body, fname):
 _SPOKEN_MARK = re.compile(r"@@SPK(\d+)@@")
 
 
+# words after which a following "the ..." is not an apposition but the
+# object or the subject itself: a preposition, a conjunction, an auxiliary,
+# a determiner, or the "Let" that opens a definition
+_NO_APPOSITION = {
+    "of", "for", "by", "with", "to", "in", "on", "at", "from", "into", "onto",
+    "over", "under", "between", "among", "against", "about", "across",
+    "through", "within", "without", "than", "as", "and", "or", "but", "nor",
+    "that", "which", "where", "when", "while", "if", "let", "be", "is", "are",
+    "was", "were", "been", "being", "gives", "give", "yields", "returns",
+    "the", "a", "an", "its", "their", "his", "her", "our", "your", "this",
+    "these", "those", "both", "each", "every", "all", "any", "some", "no",
+    "not", "then", "so", "thus", "hence", "also", "only", "just", "up",
+}
+
+
 def spoken_tex(tex, entries):
     """plain_tex, with the mathematics read as words instead of symbols.
 
@@ -856,9 +871,16 @@ def spoken_tex(tex, entries):
             parts.append(", " + m2.group(2) + m2.group(3))
             continue
         # an apposition that does add something ("the model $\\hypospace$")
-        # is spoken as one, with the comma a reader would pause on
-        if parts and re.search(r"[A-Za-z]$", "".join(parts).rstrip()) and \
-                re.match(r"^(?:the|a|an)\s", phrase):
+        # is spoken as one, with the comma a reader would pause on. Only
+        # after a noun, though: the symbol is the subject or an object after
+        # a function word just as often, and the comma then breaks the
+        # sentence. "Let $\\truelabel$ be a real-valued \\gls{rv}" was
+        # spoken "Let, the label be ...", and "the variance of
+        # $\\truelabel$" as "the variance of, the label" (1765 places over
+        # the published entries, author, 2026-12-21).
+        tail = re.search(r"([A-Za-z]+)\s*$", "".join(parts).rstrip())
+        if (parts and tail and tail.group(1).lower() not in _NO_APPOSITION
+                and re.match(r"^(?:the|a|an)\s", phrase)):
             parts.append(", ")
         parts.append(phrase)
     parts.append(out[pos:])
