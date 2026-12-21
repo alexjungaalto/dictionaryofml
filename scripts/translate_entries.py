@@ -1420,9 +1420,24 @@ def _case_commands(translated, table, lang):
     def to_command(m):
         key, txt = m.group(1), m.group(2)
         row = table.get(key) or {}
+        name = (row.get("name_de") or "").strip()
+        plural = (row.get("plural_de") or "").strip()
+        datpl = (row.get("datpl_de") or "").strip()
+        gen = (row.get("genitive_de") or "").strip()
         for field, which in (("genitive_de", "gen"), ("datpl_de", "datpl")):
             form = (row.get(field) or "").strip()
-            if not form or form == (row.get("name_de") or ""):
+            if not form or form == name:
+                continue
+            # only a form unique to that case may be renamed into a case
+            # command. "Zufallsvariablen" is the plural AND the dative
+            # plural of a feminine, and the model writes it as the oblique
+            # singular too, so calling it a dative plural would be a label
+            # the text does not support: variance came back with ten of
+            # them (2026-12-21). An ambiguous form keeps its \\glslink,
+            # where the text itself carries the word.
+            if which == "gen" and gen in (plural, datpl):
+                continue
+            if which == "datpl" and datpl == plural:
                 continue
             if txt == form:
                 return f"\\gls{which}{{{key}}}"
@@ -1430,6 +1445,27 @@ def _case_commands(translated, table, lang):
                 return f"\\Gls{which}{{{key}}}"
         return m.group(0)
     translated = re.sub(r"\\glslink\{([\w-]+)\}\{([^{}]*)\}", to_command, translated)
+
+    def to_link(m):
+        """The reverse, for a cache migrated before the ambiguity rule: a
+        case command whose form is not unique to that case says more than
+        the text supports, so it goes back to a link that carries the word
+        itself."""
+        cmd, key = m.group(1), m.group(2)
+        row = table.get(key) or {}
+        name = (row.get("name_de") or "").strip()
+        plural = (row.get("plural_de") or "").strip()
+        datpl = (row.get("datpl_de") or "").strip()
+        gen = (row.get("genitive_de") or "").strip()
+        want_gen = cmd.lower().endswith("gen")
+        form = gen if want_gen else datpl
+        ambiguous = (gen in (plural, datpl)) if want_gen else (datpl == plural)
+        if not form or not ambiguous:
+            return m.group(0)
+        if cmd[0] == "G":
+            form = form[:1].upper() + form[1:]
+        return f"\\glslink{{{key}}}{{{form}}}"
+    translated = re.sub(r"\\([Gg]lsgen|[Gg]lsdatpl)\{([\w-]+)\}", to_link, translated)
 
     def unlicensed(m):
         before = re.findall(r"[A-Za-zÄÖÜäöüß]+", translated[max(0, m.start() - 40):m.start()])
