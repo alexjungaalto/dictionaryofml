@@ -3588,9 +3588,12 @@ article belongs OUTSIDE a \\glslink, never inside its braces.
 
 For each defect give `quote`, an EXACT substring of the German source, at most twelve words, containing the whole
 word or phrase to change (never cut a \\gls{...} or $...$ in half), and `replacement`, the corrected substring. The
-replacement must keep every \\gls, \\glslink, \\cite..., $...$ and macro exactly, with one exception: a \\gls{key}
-or \\glspl{key} may become \\glslink{key}{inflected German name} when the sentence needs a case the nominative
-cannot give, and a \\glslink{key}{...} may have its text re-inflected. Never rewrite for style, never change
+replacement must keep every \\gls, \\glslink, \\glsgen, \\glsdatpl, \\cite..., $...$ and macro exactly, with one
+exception: a \\gls{key} may become \\glsgen{key} and a \\glspl{key} may become \\glsdatpl{key} when the sentence
+needs the genitive singular or the dative plural, and either may go back to \\gls{key} or \\glspl{key} when the
+case is wrong. \\glsgen and \\glsdatpl are commands of this edition: they print the genitive and the dative
+plural from the entry's own fields, so never write the inflected form into the text yourself, and never report
+them as unknown macros. Never rewrite for style, never change
 terminology, never translate a citation, never touch mathematics. If nothing is wrong, return an empty list."""
 
 READER_SCHEMA = {
@@ -4422,6 +4425,32 @@ def _bib_citation(key):
     return ", ".join(bits)
 
 
+def _publishable_tail(tail):
+    """Is what a source "writes" a name, or the author's tally?
+
+    The note is shorthand written for the author, and the box publishes
+    only what reads as evidence. A tail that counts occurrences
+    ("schwache Klassifikatoren (8), ... Basislerner 0", "Kern 0 uses",
+    "Stützvektormaschine 6 to 1") or that records a decision
+    ("Alternative: schwacher Lerner (m)") is not evidence a reader can
+    use, and it published raw English inside a German sentence on four
+    pages (author's proofreading of baselearner, 2026-12-21). The name
+    itself stays, so the box still says which article was consulted.
+    """
+    tail = (tail or "").strip()
+    if not tail:
+        return False
+    if re.search(r"[Aa]lternative:", tail):
+        return False
+    if re.search(r"\(\d+\)", tail):                     # "(8)", a count
+        return False
+    if re.search(r"(?<![\w-])\d+\s+(?:uses|to\s+\d+)\b", tail):
+        return False
+    if re.search(r"[A-Za-zÄÖÜäöüß]\s+\d+(?![\d./-])", tail):   # "Basislerner 0"
+        return False
+    return True
+
+
 def benennung_lines(row):
     """(name, status, source lines) behind the German name of a term, from
     the term table's note — the English shorthand written for the author,
@@ -4469,12 +4498,19 @@ def benennung_lines(row):
             continue
         m = re.match(r"de\.wikipedia (?:article|title) '([^']+)'(.*)", seg)
         if m:
-            add(f"de.wikipedia: Artikel „{m.group(1)}“" + (" " + m.group(2).strip() if m.group(2).strip() else "")); continue
+            tail = m.group(2).strip()
+            if tail and not _publishable_tail(tail):
+                _UNPUBLISHED.append((row.get("key", "?"), tail))
+                tail = ""
+            add(f"de.wikipedia: Artikel „{m.group(1)}“" + (" " + tail if tail else "")); continue
         # the shorthand forms of the same evidence: "de.wikipedia 'Bestärkendes
         # Lernen'", "... 'Autoencoder' writes Decoder", "... 'Titel': Aktion"
         m = re.match(r"de\.wikipedia '([^']+)'(?:\s*(?:writes|:)\s*'?([^']+?)'?)?\s*$", seg)
         if m:
-            add(f"de.wikipedia: Artikel „{m.group(1)}“" + (f", schreibt „{m.group(2).strip()}“" if m.group(2) else "")); continue
+            tail = m.group(2) if m.group(2) and _publishable_tail(m.group(2)) else ""
+            if m.group(2) and not tail:
+                _UNPUBLISHED.append((row.get("key", "?"), m.group(2).strip()))
+            add(f"de.wikipedia: Artikel „{m.group(1)}“" + (f", schreibt „{tail.strip()}“" if tail else "")); continue
         # a DIN clause given by number alone, "DIN EN ISO/IEC 22989:2024-09 3.1 KI 'künstliche Intelligenz'"
         m = re.match(r"DIN EN ISO/IEC 22989:2024-09 ([\d.]+)\s+(?:[A-ZÄÖÜ][\w-]*\s+)?'([^']+)'(.*)", seg)
         if m:
@@ -4507,10 +4543,29 @@ def benennung_lines(row):
             continue
         m = re.match(r"alternatives?: (.+)", seg)
         if m:
-            alts = [re.sub(r"\s*\(.*?\)\s*$", "", a).strip() for a in m.group(1).split(",")]
-            add("Alternativen: " + ", ".join(a for a in alts if a)); continue
-        m = re.match(r"Fraunhofer IAIS 2018 (.+)", seg)
+            # a parenthetical holds the author's aside and may itself carry
+            # commas ("Kodierer (de.wikipedia redirect target for 'Encoder';
+            # Doell, Kruse, Vorlesung Neuronale Netze, Univ. Magdeburg)"), so
+            # it goes before the split, not after it
+            body = re.sub(r"\([^()]*(?:\([^()]*\)[^()]*)*\)?", "", m.group(1))
+            alts = []
+            for a in body.split(","):
+                a = re.sub(r"\s*\(.*$", "", a)
+                a = re.sub(r"\s+(?:for|in|as|used|per)\s+.*$", "", a)   # an English aside
+                a = a.strip().strip("'\"")
+                if a and _publishable_tail(a):
+                    alts.append(a)
+                elif a:
+                    _UNPUBLISHED.append((row.get("key", "?"), a))
+            if alts:
+                add("Alternativen: " + ", ".join(alts))
+            continue
+        m = re.match(r"Fraunhofer IAIS 2018 (?:writes\s+)?(.+)", seg)
         if m:
+            if not _publishable_tail(m.group(1)):
+                _UNPUBLISHED.append((row.get("key", "?"), seg))
+                add("Fraunhofer IAIS, Leitfaden Maschinelles Lernen (2018)")
+                continue
             add("Fraunhofer IAIS, Leitfaden Maschinelles Lernen (2018): " + m.group(1)); continue
         if re.match(r"((?:[A-ZÄÖÜ][\wäöüß]+(?: [A-Z]{2}| Stoch)? \d+(?:, |$))+)$", seg):
             scripts.append(seg); continue
@@ -4535,6 +4590,7 @@ def benennung_lines(row):
         # named on stderr once per build, so a line worth publishing can be
         # given a recognized form above.
         _UNPUBLISHED.append((row.get("key", "?"), seg))
+    scripts = [s for s in scripts if not re.search(r"(?<![\w-])0(?![\d])", s)]
     if scripts:
         add("Vorlesungsskripte, Vorkommen des Namens: " + ", ".join(scripts))
     return row["name_de"], row.get("status", ""), lines
