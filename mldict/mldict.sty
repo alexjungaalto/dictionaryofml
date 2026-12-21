@@ -139,6 +139,11 @@
 % macro, so it is out of that checker's scope. Enforcing this needs a
 % rule of its own, in check_math_style beside ALIASSCOPE and SIMPLEXDIM.
 \newcommand{\distof}[1]{\probdist^{(#1)}}   % P^(x), P^(y|x), P^(x,y)
+% the product measure of the #1-fold repetition of a probability space,
+% written like its sample space \samplespace^{(m)} and its triple
+% \probspacerep{m}. NOT \distof{m}: that superscript names the random
+% variable whose law is meant, and m is a sample size (relay #112)
+\newcommand{\probmeasurerep}[1]{\probdist^{(#1)}}
 \newcommand{\entropy}[1]{H\left(#1\right)}   % entropy of random variable #1
 \newcommand{\pdf}[2]{p^{(#1)}\left(#2\right)}   % probability density function
 \newcommand{\pmf}[2]{p^{(#1)}\left(#2\right)}   % probability mass function
