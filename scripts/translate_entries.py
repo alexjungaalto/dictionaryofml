@@ -4535,6 +4535,13 @@ def benennung_lines(row):
         m = re.match(r"de\.wikipedia (?:article|title) '([^']+)'(.*)", seg)
         if m:
             tail = m.group(2).strip()
+            # "(Stützvektormaschine redirects)" is evidence, and the box
+            # printed the English verb inside a German sentence (relay
+            # #108, finding 2)
+            red = re.fullmatch(r"\(([^()]+?)\s+redirects\)", tail)
+            if red:
+                add(f"de.wikipedia: Artikel „{m.group(1)}“, „{red.group(1)}“ "
+                    f"leitet dorthin weiter"); continue
             if tail and not _publishable_tail(tail):
                 _UNPUBLISHED.append((row.get("key", "?"), tail))
                 tail = ""

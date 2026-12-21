@@ -2971,6 +2971,36 @@ _MATH_DECORATIONS = {"widehat": "\u0302", "hat": "\u0302",
                      "vec": "\u20d7", "dot": "\u0307", "ddot": "\u0308"}
 
 
+_DECORATION_WORDS = {"overline": "bar", "bar": "bar", "widehat": "hat",
+                     "hat": "hat", "widetilde": "tilde", "tilde": "tilde",
+                     "vec": "vec", "dot": "dot", "ddot": "ddot"}
+
+
+def _functional_decoration(t, words=None):
+    """\\overline{\\innerprod{v}{u}} -> bar(⟨ v, u ⟩), for a decoration the
+    combining-mark pass cannot place because its argument is not a single
+    character. Dropping the command instead loses the only thing the bar
+    said, which is what published a false claim of conjugate symmetry."""
+    words = words or _DECORATION_WORDS
+    pat = re.compile(r"\\(" + "|".join(sorted(words, key=len, reverse=True))
+                     + r")\s*\{")
+    out, pos = [], 0
+    for m in pat.finditer(t):
+        if m.start() < pos:
+            continue
+        depth, i = 1, m.end()
+        while i < len(t) and depth:
+            depth += (t[i] == "{") - (t[i] == "}")
+            i += 1
+        if depth:
+            continue
+        out.append(t[pos:m.start()])
+        out.append(f"{words[m.group(1)]}({t[m.end():i - 1]})")
+        pos = i
+    out.append(t[pos:])
+    return "".join(out)
+
+
 def _decorate(m):
     """\\widehat{v} -> v̂ : the mark on the first character, NFC-composed
     where a precomposed form exists (â), left combining where none does
@@ -3100,6 +3130,11 @@ def detex_meta(s):
         # the end, so the argument balancing in between cannot mistake one
         # for a group either.
         t = tex.replace("\\{", "\x01").replace("\\}", "\x02")
+        # \\complexconjugate expands to \\overline, and from there the two
+        # meanings of the book's bar are indistinguishable. It is turned
+        # into a function call before the expansion, so the transliteration
+        # says conj(...) where the mathematics says a conjugate.
+        t = _functional_decoration(t, {"complexconjugate": "conj"})
         # One-argument book macros first: the leftover-command sweep below
         # drops the macro name and keeps its argument, so "$\covmtx{\featurevec}$"
         # (\mathbf{C}^{(\mathbf{x})}) was published as "x" and covmtx's
@@ -3184,6 +3219,17 @@ def detex_meta(s):
             t = re.sub(r"\{\s*\{([^{}]*)\}\s*\}", r"{\1}", t)
             t = re.sub(r"\\(widehat|hat|widetilde|tilde|overline|bar|vec|"
                        r"ddot|dot)\s*\{([^{}\\]*)\}", _decorate, t)
+            # A decoration whose argument is not a bare symbol has no
+            # character to carry the mark, and the leftover sweep below
+            # then deleted the command and kept the argument: the
+            # innerproduct record read "conjugate symmetry, ⟨u,v⟩ =
+            # ⟨v,u⟩", which is the REAL symmetry it is supposed to
+            # replace (relay #111, 2026-12-21). It becomes a function
+            # call instead, which says what the bar said. It runs after
+            # the loop, so a decorated Greek letter or macro ("\\widehat{
+            # \\mu}") has become a character by then and still gets its
+            # mark; only what cannot carry one becomes a call.
+        t = _functional_decoration(t)
         t = re.sub(r"\\[,;:!\s]", " ", t)     # spacing macros
         t = re.sub(r"\\[a-zA-Z]+\s*", "", t)  # leftover commands
         t = re.sub(r"[{}\\]", "", t)
