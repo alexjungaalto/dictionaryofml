@@ -1530,6 +1530,68 @@ LISTEN_URL = "/assets/listen.js"
 _LISTEN_VERSION = None
 
 
+_ENTRY_SPEECH = {}
+_ABBR_MAP = None
+
+
+def abbreviation_map(entries):
+    """The glossary's abbreviation table, built once per build."""
+    global _ABBR_MAP
+    if _ABBR_MAP is None:
+        import speaking_script
+        _ABBR_MAP = speaking_script.abbreviation_map(entries)
+    return _ABBR_MAP
+
+
+def abstract_speech(abstract, entries):
+    """The abstract as the words a reader would speak.
+
+    spoken_tex alone renders the field as the page prints it, so a later
+    use of an abbreviated term reaches the voice as "ERM" (30 of the 154
+    published abstracts, 2026-12-21). The recording of the same abstract
+    says "empirical risk minimization", because scripts/speak_abstracts.py
+    goes through scripts/speaking_script.py. The button now takes the same
+    route: one text, whichever way a reader listens.
+    """
+    if not (abstract or "").strip():
+        return ""
+    try:
+        import speaking_script as ss
+        return ss.tidy(ss.expand(ss.drop_citations(spoken_tex(abstract, entries)),
+                                 abbreviation_map(entries)))
+    except Exception as e:                                # noqa: BLE001
+        print(f"warning: abstract script fell back to the page form: {e}",
+              file=sys.stderr)
+        return spoken_tex(abstract, entries)
+
+
+def entry_speech(key):
+    """The whole entry as the words a reader would speak, or "" on failure.
+
+    The same script scripts/speaking_script.py writes for the synthesized
+    audio, which is the point: a listener must hear one text, whichever
+    button is pressed. Reading the rendered page instead (what this did
+    until 2026-12-21) speaks every abbreviation as the print shows it, so
+    the entry on the data point said "ML" aloud while its audio said
+    "machine learning". The script also drops the parenthesized citations
+    and speaks the synonyms and see-also lines as sentences.
+
+    German pages get nothing here and keep the DOM route: the script
+    generator is English-only.
+    """
+    if key not in _ENTRY_SPEECH:
+        text = ""
+        try:
+            import speaking_script
+            text = speaking_script.speaking_script(
+                key, site=sys.modules[__name__])
+        except Exception as e:                            # noqa: BLE001
+            print(f"warning: no spoken script for {key}: {e}",
+                  file=sys.stderr)
+        _ENTRY_SPEECH[key] = text
+    return _ENTRY_SPEECH[key]
+
+
 def listen_js():
     """The listen buttons: the browser's own voice, no audio file, no server.
 
@@ -1537,11 +1599,13 @@ def listen_js():
     attribute, built at export time by scripts/speech_forms.py, so the
     voice hears "the r-th feature vector" where a generic engine would
     say "bold x superscript open paren r close paren". The whole entry is
-    read from the page itself: every inline and displayed math span
-    carries that same spoken form as its aria-label, so the reader walks
-    the DOM, swaps each math span for its label, and skips what nobody
-    wants read aloud (figures, the demo tags, the reference list, the
-    BibTeX box).
+    read from its own data-spoken, the script of scripts/speaking_script.py,
+    so the button and the recording speak one text, abbreviations expanded
+    on every use. Where that attribute is absent, on a German page, the
+    reader falls back to walking the DOM: every math span carries its
+    spoken form as an aria-label, and what nobody wants read aloud
+    (figures, the demo tags, the reference list, the BibTeX box) is
+    skipped.
 
     One utterance per block, not one for the whole entry: Chrome stops a
     long utterance after about fifteen seconds, and a queue of blocks is
@@ -1601,6 +1665,15 @@ def listen_js():
     })(root);
     flush();
     return blocks;
+  }
+
+  function paragraphs(text) {
+    var out = [], parts = text.split("\n");
+    for (var i = 0; i < parts.length; i++) {
+      var t = parts[i].replace(/\s+/g, " ").trim();
+      if (t) { out.push(t); }
+    }
+    return out;
   }
 
   function entryText() {
@@ -1674,9 +1747,13 @@ def listen_js():
       var url = btn.getAttribute("data-audio");
       if (url) { playRecording(btn, url); return; }
       if (!canSpeak) { return; }
-      var blocks = btn.getAttribute("data-scope") === "entry"
-        ? entryText()
-        : [btn.getAttribute("data-spoken") || ""];
+      var blocks;
+      if (btn.getAttribute("data-scope") === "entry") {
+        var script = btn.getAttribute("data-spoken");
+        blocks = script ? paragraphs(script) : entryText();
+      } else {
+        blocks = [btn.getAttribute("data-spoken") || ""];
+      }
       if (blocks.length) { speak(btn, blocks); }
     });
   });
@@ -3600,8 +3677,7 @@ def term_page_html(key, entry, conv, entries, preview=None):
     tools.append(f'<a class="btn" href="{key}.md" title="this entry as '
                  f'Markdown: the prose with its math as LaTeX, macros '
                  f'expanded">Markdown</a>')
-    spoken_abstract = (spoken_tex(entry.get("abstract") or "", entries)
-                       if (entry.get("abstract") or "").strip() else "")
+    spoken_abstract = abstract_speech(entry.get("abstract") or "", entries)
     audio = abstract_audio(key, conv.terms_dir)
     # the author's own post-processed reading, when it exists, is what the
     # Listen button plays (author's rule, 2026-12-18); the browser voice
@@ -3621,13 +3697,19 @@ def term_page_html(key, entry, conv, entries, preview=None):
                      + own_reading
                      + f' data-spoken="{html.escape(spoken_abstract)}">'
                      f'Listen</button>')
-        # the whole entry is read from the page, not from an attribute: the
-        # aria-label of every math span already carries its spoken form, so
-        # this costs no bytes beyond the button itself
+        # the whole entry carries its spoken script, so the button and the
+        # recording say the same words; reading the page instead spoke
+        # every abbreviation as the print shows it (datapoint said "ML",
+        # 2026-12-21). A page without the attribute walks the DOM.
+        script = entry_speech(key)
         tools.append('<button class="btn listen" type="button" '
                      'aria-pressed="false" data-scope="entry" '
                      'title="Read the whole entry aloud, mathematics '
-                     'included">Listen to the entry</button>')
+                     'included"'
+                     + (' data-spoken="'
+                        + html.escape(script).replace("\n", "&#10;") + '"'
+                        if script else "")
+                     + '>Listen to the entry</button>')
     tools.append('<a class="btn" href="#cite">Cite this entry</a>')
     tools.append(clips_html(key, lecture_clips().get(key, [])))
     parts.append('<div class="toolrow">' + "\n".join(t for t in tools if t) + "</div>")
