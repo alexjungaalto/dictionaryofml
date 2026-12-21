@@ -174,6 +174,17 @@ def table_name_fields(row, lang, english):
     pl = plural or name
     fields["plural"] = pl
     fields["firstplural"] = f"{pl} ({abbr})" if abbr else pl
+    # The oblique forms travel with the entry, not with the running text
+    # (author's decision, 2026-12-21): user1 is the genitive singular and
+    # user2 the dative plural, and \glsgen / \glsdatpl render them. Before
+    # this the German spelled the form into a \glslink, so a model could
+    # invent an ending and a table change never reached the cache.
+    gen = (row.get(f"genitive_{lang}") or "").strip()
+    datpl = (row.get(f"datpl_{lang}") or "").strip()
+    if gen:
+        fields["user1"] = gen
+    if datpl:
+        fields["user2"] = datpl
     return fields
 
 
@@ -204,7 +215,12 @@ def _book_macros():
 
 BOOK_MACROS = _book_macros()
 
-GLS_CMDS = ("gls", "glspl", "Gls", "Glspl", "glsdisp", "glslink")
+GLS_CMDS = ("gls", "glspl", "Gls", "Glspl", "glsdisp", "glslink",
+             # the case commands of the German edition (2026-12-21):
+             # the form comes from the entry's user1/user2 field, which
+             # the term table fills, so no inflected form is ever spelled
+             # in the running text
+             "glsgen", "Glsgen", "glsdatpl", "Glsdatpl")
 CITE_CMDS = ("citep", "citet", "citealp", "citealt", "cite", "citeauthor")
 REF_CMDS = ("label", "ref", "eqref", "autoref", "pageref")
 
@@ -682,8 +698,20 @@ _WEAK = {"das": "e", "dem": "en", "den": "en", "des": "en", "diesem": "en", "die
          "keinem": "en", "keinen": "en", "keines": "en", "zum": "en", "vom": "en", "im": "en", "am": "en", "beim": "en"}
 
 
+# "während" is NOT here, and that is the point: it is a genitive
+# preposition ("während des Trainings") and a conjunction ("während
+# Boosting sie nacheinander trainiert"). In the prepositional reading a
+# genitive determiner stands between it and the noun and does the
+# licensing on its own, so the only occurrences this list would catch are
+# the conjunction ones, where the noun is the SUBJECT of the clause and
+# must stay nominative. It stood here until 2026-12-21 and turned
+# "\\gls{boosting} sie nacheinander trainiert" into
+# "\\glslink{boosting}{Boostings} sie nacheinander trainiert" on the
+# published baselearner page; the reader gate proposed the right fix and
+# the acceptance test refused it, because _repair_all would have undone
+# it (author's proofreading, 2026-12-21).
 _GEN_DET = ("des", "eines", "dieses", "jedes", "keines", "seines", "ihres", "unseres", "meines", "welches",
-            "trotz", "wegen", "während", "mittels", "anhand", "aufgrund", "innerhalb", "außerhalb", "statt", "anstelle")
+            "trotz", "wegen", "mittels", "anhand", "aufgrund", "innerhalb", "außerhalb", "statt", "anstelle")
 _DAT_SG_DET = ("dem", "einem", "diesem", "jedem", "keinem", "seinem", "ihrem", "unserem", "welchem", "zum", "vom", "im", "am", "beim")
 _ACC_SG_DET = ("den", "einen", "diesen", "jeden", "keinen", "seinen", "ihren", "unseren", "welchen")
 # a bare number word is NOT in this list: "zwei", "drei", "vier" stood here
@@ -1264,7 +1292,7 @@ def _rebuild(m, art, between, link):
 def _inflect_cases(translated, table, lang):
     """The oblique cases a \\gls cannot render, written as \\glslink from the
     table's genitive_de and datpl_de (de.wiktionary, 2026-11-26): "eines
-    \\gls{randomvector}" -> "eines \\glslink{randomvector}{Zufallsvektors}",
+    \\gls{randomvector}" -> "eines \\glsgen{randomvector}",
     "den \\glspl{datapoint}" -> "den \\glslink{datapoint}{Datenpunkten}", and
     a weak masculine noun (genitive = name + n/en: Gradient) in the
     accusative and dative singular, "den \\glslink{gradient}{Gradienten}".
@@ -1329,8 +1357,19 @@ def _inflect_cases(translated, table, lang):
         # a plural quantifier right after die/der is nominative, accusative
         # or genitive plural, never dative: leave the \glspl as it is
         if plural and a in _PL_QUANT:
-            before = translated[max(0, m.start() - 12):m.start() + len(m.group(1))]
-            if re.search(r"\b(die|der|diese|jene)\s+" + re.escape(art) + r"$", before):
+            # the window must end at the QUANTIFIER, which is rarely the
+            # first word of the match: with "die Summe der \\glspl{variance}
+            # der beiden \\glspl{feature}" it ended after "der" and the
+            # guard never fired, so a genitive plural went dative. It did no
+            # visible harm while a later pass undid the \\glslink; the case
+            # commands of 2026-12-21 are stable, so the guard has to be
+            # right.
+            det_at = m.start() + m.group(0).find(art)
+            before = translated[max(0, det_at - 12):det_at + len(art)]
+            # case-insensitively: "Die beiden \\glspl{eigenvalue} summieren
+            # sich" opens a sentence, and a capital D slipped past the guard
+            if re.search(r"\b(die|der|diese|jene)\s+" + re.escape(art) + r"$",
+                         before, re.IGNORECASE):
                 return m.group(0)
         form = None
         if plural:
@@ -1344,10 +1383,60 @@ def _inflect_cases(translated, table, lang):
                 form = gen
         if not form:
             return m.group(0)
+        # the case command carries the form from the entry's own field; a
+        # glued prefix ("Wetter-\\gls{dataset}") still needs a literal link
+        which = "gen" if form == gen else "datpl"
+        if not prefix:
+            out = ("Gls" if cmd[0] == "G" else "gls") + which
+            return _rebuild(m, art, between, f"\\{out}{{{key}}}")
         if cmd[0] == "G":
             form = form[:1].upper() + form[1:]
         return _rebuild(m, art, between, f"\\glslink{{{key}}}{{{prefix}{form}}}")
     return _LINK_PAT.sub(fix, translated)
+
+
+# a genitive form right after a subordinating conjunction is the SUBJECT of
+# that clause, never a genitive attribute: "während Boostings sie trainiert".
+# Coordinators are deliberately absent, since "des Hypothesenraums oder
+# Modells" keeps the genitive of the first conjunct (6 such places in the
+# caches, 2026-12-21).
+_SUBORD = {"während", "als", "wenn", "weil", "dass", "ob", "obwohl", "damit",
+           "sobald", "bevor", "nachdem", "falls", "solange", "indem", "sofern",
+           "wohingegen", "sodass"}
+
+
+def _case_commands(translated, table, lang):
+    """Two jobs, both about the case commands of the German edition.
+
+    First the migration: a \\glslink whose text is exactly the table's
+    genitive or dative plural becomes \\glsgen or \\glsdatpl, so the form
+    is looked up in the entry instead of standing in the text. Then the
+    audit the commands make possible: a genitive standing right after a
+    subordinating conjunction is a subject, so it goes back to \\gls.
+    """
+    if lang != "de":
+        return translated
+
+    def to_command(m):
+        key, txt = m.group(1), m.group(2)
+        row = table.get(key) or {}
+        for field, which in (("genitive_de", "gen"), ("datpl_de", "datpl")):
+            form = (row.get(field) or "").strip()
+            if not form or form == (row.get("name_de") or ""):
+                continue
+            if txt == form:
+                return f"\\gls{which}{{{key}}}"
+            if txt == form[:1].upper() + form[1:]:
+                return f"\\Gls{which}{{{key}}}"
+        return m.group(0)
+    translated = re.sub(r"\\glslink\{([\w-]+)\}\{([^{}]*)\}", to_command, translated)
+
+    def unlicensed(m):
+        before = re.findall(r"[A-Za-zÄÖÜäöüß]+", translated[max(0, m.start() - 40):m.start()])
+        if before and before[-1].lower() in _SUBORD:
+            return ("\\Gls" if m.group(1)[0] == "G" else "\\gls") + "{" + m.group(2) + "}"
+        return m.group(0)
+    return re.sub(r"\\([Gg]lsgen)\{([\w-]+)\}", unlicensed, translated)
 
 
 def _fix_bogus_gls(text):
@@ -2190,6 +2279,7 @@ def _repair_all(text, table, lang, english=""):
     text = _glue_compounds(text, table, lang)
     text = _reset_acronym_links(text, table, lang)
     text = _fix_link_genitive(text, table, lang)
+    text = _case_commands(text, table, lang)
     text = _fix_adverb_adjective_case(text)
     text = _fix_calques(text)
     text = _fix_projection_matrix(text)
@@ -3817,8 +3907,10 @@ PIPELINE = [
      "das Modell nach einem Substantiv schon schwach gebeugt hat („Realisierungen unabhängig und "
      "identisch verteilten Zufallsvariablen“), wird zum Genitiv „verteilter“."),
     ("repair:cases", ["_inflect_cases", "_inflect_nested_phrase"],
-     "Genitiv und Dativ Plural, die ein \\gls nicht setzen kann, werden aus der Tabelle als "
-     "\\glslink geschrieben; ein Zahlwort trägt keinen Fall, ein Quantor nach die/der ist "
+     "Genitiv und Dativ Plural, die ein \\gls nicht setzen kann, werden als \\glsgen und "
+     "\\glsdatpl gesetzt, deren Form aus den Feldern user1 und user2 des Eintrags kommt; nur "
+     "ein angeklebtes Präfix („Wetter-\\gls{dataset}“) braucht weiterhin ein \\glslink mit "
+     "ausgeschriebener Form. Ein Zahlwort trägt keinen Fall, ein Quantor nach die/der ist "
      "nicht Dativ, dieses/jedes ist Genitiv nur vor einem Maskulinum, ein Adverb zwischen "
      "Präposition und Adjektiv („aus bereits vorhandenen“) unterbricht die Phrase nicht, und "
      "ein Artikel vor der Präposition („die mit $2/m$ skalierten“) macht sie zum Attribut, "
@@ -3830,6 +3922,15 @@ PIPELINE = [
      "über die Phrase hinweg, auch wenn die Phrase einen eigenen Artikel, eine Formel oder "
      "einen Genitiv trägt („mit den aus den $365$ Tagen des Jahres 2023 gelernten "
      "Modellparametern“)."),
+    ("repair:casecmd", ["_case_commands"],
+     "Die Fallbefehle selbst: ein \\glslink, dessen Text genau der Genitiv oder der Dativ "
+     "Plural der Tabelle ist, wird zu \\glsgen oder \\glsdatpl, damit die Form im Eintrag "
+     "nachgeschlagen und nicht im Text buchstabiert wird; danach prüft derselbe Schritt, was "
+     "die Befehle überhaupt erst prüfbar machen: ein Genitiv unmittelbar nach einer "
+     "unterordnenden Konjunktion ist das Subjekt des Nebensatzes und wird wieder \\gls "
+     "(„während \\gls{boosting} sie nacheinander trainiert“, Korrekturlesen des Autors, "
+     "2026-12-21). Nebenordnende Konjunktionen stehen bewusst nicht in dieser Liste, da "
+     "„des Hypothesenraums oder Modells“ den Genitiv des ersten Glieds fortführt."),
     ("repair:bareplural", ["_inflect_bare_plural"],
      "Ein Adjektiv in der starken Endung -en vor einem Plural ohne Artikel ist Dativ "
      "(„auf ungelabelten Datenpunkten“); nach die/der plus Quantor oder Zahlwort („die vier“) "
@@ -4087,7 +4188,9 @@ PIPELINE_EXAMPLES = {
     'repair:compound': ('\\gls{ml}-Methode', 'Methode des \\glslink{ml}{maschinellen Lernens}'),
     'repair:echo': ('den Funktionswert (\\gls{function})', 'den \\glslink{function}{Funktionswert}'),
     'repair:adjkeys': ('eines \\gls{connected} \\gls{graph}', 'eines \\glslink{connected}{zusammenhängenden} \\glslink{graph}{Graphen}'),
-    'repair:cases': ('eines \\gls{randomvector}', 'eines \\glslink{randomvector}{Zufallsvektors}'),
+    'repair:cases': ('eines \\gls{randomvector}', 'eines \\glsgen{randomvector}'),
+    'repair:casecmd': ('während \\glslink{boosting}{Boostings} sie trainiert',
+                       'während \\gls{boosting} sie trainiert'),
     'repair:bareplural': ('auf ungelabelten \\glspl{datapoint}', 'auf ungelabelten \\glslink{datapoint}{Datenpunkten}'),
     'repair:prepplural': ('bei weniger als $d + 1$ \\glspl{datapoint}', 'bei weniger als $d + 1$ \\glslink{datapoint}{Datenpunkten}'),
     'repair:genart': ('von der Größe den \\glslink{margin}{Margins}', 'von der Größe des \\glslink{margin}{Margins}'),
@@ -4476,6 +4579,26 @@ def compile_check(key, fields, lang, bib_db, gls_lookup):
         # the Querverweise section empty and the See-also line inside the
         # definition of every German PDF until 2026-11-27
         f2 = dict(fields)
+        # The standalone export resolves the \\gls family in Python and does
+        # not load glossaries for the entry body, so the case commands are
+        # materialized here, from the same table the fields came from: the
+        # PDF shows the form, the cache keeps the command.
+        if lang == "de":
+            tbl = load_term_table(lang)
+
+            def _materialize(s):
+                def rep(m):
+                    cmd, k = m.group(1), m.group(2)
+                    field = "genitive_de" if cmd.lower().endswith("gen") else "datpl_de"
+                    row = tbl.get(k) or {}
+                    form = (row.get(field) or row.get(f"name_{lang}") or k)
+                    if cmd[0] == "G":
+                        form = form[:1].upper() + form[1:]
+                    return f"\\glslink{{{k}}}{{{form}}}"
+                return re.sub(r"\\([Gg]lsgen|[Gg]lsdatpl)\{([\w-]+)\}", rep, s)
+            for fld in ("description", "abstract", "name", "first", "text"):
+                if fld in f2:
+                    f2[fld] = _materialize(f2[fld])
         if "description" in f2:
             f2["description"] = (f2["description"].replace("Siehe auch:", "See also:")
                                  .replace("Synonyme:", "Synonyms:"))

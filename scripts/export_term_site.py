@@ -2505,6 +2505,24 @@ class Converter:
                     if k in self.published and k != self.key else txt)
         t = re.sub(r"\\glslink\{([\w-]+)\}\{([^{}]*)\}", glslink, t)
 
+        # \glsgen{key} and \glsdatpl{key}: the case commands of the German
+        # edition (2026-12-21). The genitive and the dative plural live in
+        # the entry's user1 and user2 fields, which the term table fills, so
+        # the running text names a case and never spells a form.
+        def glscase(m):
+            macro, k = m.group(1), m.group(2)
+            e = self.entries.get(k) or {}
+            self.seen.add(k)
+            field = "user1" if macro.lower().endswith("gen") else "user2"
+            txt = e.get(field) or e.get("text") or e.get("first") or k
+            if macro[0] == "G":
+                txt = txt[:1].upper() + txt[1:]
+            txt = self.protect(txt, self.mstore, r"(?<!\\)\$[^$]+\$", "M")
+            txt = html.escape(txt, quote=False)
+            return (f'<a href="{k}.html">{txt}</a>'
+                    if k in self.published and k != self.key else txt)
+        t = re.sub(r"\\([Gg]lsgen|[Gg]lsdatpl)\{([\w-]+)\}", glscase, t)
+
         # citations
         def cite(m):
             macro = m.group(1)
@@ -5073,8 +5091,11 @@ def german_translation_facts(n_published=None):
     n_links = 0
     for fn in pub_cache:
         with open(fn, encoding="utf-8") as fh:
+            src = fh.read()
             n_links += sum(1 for t in re.findall(r"\\glslink\{[^}]*\}\{([^}]*)\}",
-                                                 fh.read()) if t.strip())
+                                                 src) if t.strip())
+            # the case commands are inflected links too, since 2026-12-21
+            n_links += len(re.findall(r"\\[Gg]ls(?:gen|datpl)\{[^}]*\}", src))
     facts["n_links"] = n_links
     facts["n_pdf"] = sum(os.path.isfile(os.path.join(
         GERMAN_PDF_BUILD, os.path.basename(fn)[:-4] + ".pdf")) for fn in pub_cache)
