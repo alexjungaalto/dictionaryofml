@@ -1435,9 +1435,12 @@ def _case_commands(translated, table, lang):
             # the text does not support: variance came back with ten of
             # them (2026-12-21). An ambiguous form keeps its \\glslink,
             # where the text itself carries the word.
+            # the test is symmetric: "gewichteten Graphen" is the genitive
+            # singular AND the dative plural of a masculine weak noun, so
+            # neither command may claim it (weightedgraph, 2026-12-23)
             if which == "gen" and gen in (plural, datpl):
                 continue
-            if which == "datpl" and datpl == plural:
+            if which == "datpl" and datpl in (plural, gen):
                 continue
             if txt == form:
                 return f"\\gls{which}{{{key}}}"
@@ -1445,6 +1448,19 @@ def _case_commands(translated, table, lang):
                 return f"\\Gls{which}{{{key}}}"
         return m.group(0)
     translated = re.sub(r"\\glslink\{([\w-]+)\}\{([^{}]*)\}", to_command, translated)
+
+    def genitive_slot(m):
+        """The mirror audit: a dative plural standing right after a
+        genitive-SINGULAR determiner is a genitive, whatever the table once
+        said. "ein \\gls{unbiasedest} des \\glsdatpl{risk}" came from a row
+        whose dative-plural cell held the genitive (randomexperiment,
+        2026-12-23); the row is corrected, and this keeps the cache right."""
+        key = m.group(3)
+        if not ((table.get(key) or {}).get("genitive_de") or "").strip():
+            return m.group(0)
+        return f"{m.group(1)}\\{'Glsgen' if m.group(2)[0] == 'G' else 'glsgen'}{{{key}}}"
+    translated = re.sub(r"((?<![\w])(?:des|eines|dieses|jedes|seines|ihres|unseres|dessen)\s+)"
+                        r"\\([Gg]lsdatpl)\{([\w-]+)\}", genitive_slot, translated)
 
     def to_link(m):
         """The reverse, for a cache migrated before the ambiguity rule: a
@@ -1459,7 +1475,7 @@ def _case_commands(translated, table, lang):
         gen = (row.get("genitive_de") or "").strip()
         want_gen = cmd.lower().endswith("gen")
         form = gen if want_gen else datpl
-        ambiguous = (gen in (plural, datpl)) if want_gen else (datpl == plural)
+        ambiguous = (gen in (plural, datpl)) if want_gen else (datpl in (plural, gen))
         if not form or not ambiguous:
             return m.group(0)
         if cmd[0] == "G":
@@ -1888,8 +1904,11 @@ def _glue_compounds(translated, table, lang):
         return f"\\glslink{{{key}}}{{{name}}}-{head}"
     # the head may itself be a link: "\glslink{label}{Labels}-\glslink
     # {vector}{Vektors}" rendered "Labels-Vektors" (linreg, issue #48,
-    # finding 12)
-    out = re.sub(r"\\glslink\{([\w-]+)\}\{([^{}]+)\}-([A-ZÄÖÜ][A-Za-zÄÖÜäöüß]*|\\[Gg]ls(?:pl)?\{[\w-]+\}|\\glslink\{[\w-]+\}\{[^{}]*\})",
+    # finding 12), and it may be a lowercase adjective or participle:
+    # "\glslink{token}{Tokens}-basierten" for "Token-basierten", since no
+    # first element of a hyphen compound is inflected, whatever the head's
+    # part of speech (transformer, 2026-12-23)
+    out = re.sub(r"\\glslink\{([\w-]+)\}\{([^{}]+)\}-([A-ZÄÖÜ][A-Za-zÄÖÜäöüß]*|[a-zäöüß]{3,}|\\[Gg]ls(?:pl)?\{[\w-]+\}|\\glslink\{[\w-]+\}\{[^{}]*\})",
                  first_element, out)
 
     # (5) The model also glues the stem onto the call itself, with no
@@ -2582,7 +2601,13 @@ def _inflect_nested_phrase(translated, table, lang):
             return m.group(0)
         form = datpl[:1].upper() + datpl[1:] if cmd[0] == "G" else datpl
         return f"{lead} {quant}{pp}{part} \\glslink{{{key}}}{{{form}}}"
-    preps = "|".join(sorted(_DAT_PREPS | _ACC_PREPS | _TWOWAY_PREPS))
+    # the contracted forms too: the participial phrase's own preposition does
+    # not decide the outer noun's case, and "mit den vom anderen Baum
+    # gelabelten \\glspl{feature}" left the nominative plural standing
+    # (transferlearning, relay #114, finding 1)
+    preps = "|".join(sorted(_DAT_PREPS | _ACC_PREPS | _TWOWAY_PREPS
+                            | {"vom", "zum", "zur", "beim", "im", "am",
+                               "ins", "ans", "aufs", "fürs", "durchs", "ums"}))
     # the quantifier slot also takes a dative-plural determiner, and the
     # participial phrase may carry its own determiner, numeral, math span
     # and genitive tail: "mit den aus den $365$ Tagen des Jahres 2023
@@ -3876,14 +3901,16 @@ PIPELINE = [
      "Die Prosa wird an Absatzgrenzen in Abschnitte von höchstens {CHUNK} Zeichen geteilt; ein "
      "Auftrag an das Modell fasst höchstens {CALL} Zeichen und {GLS_PER_CALL} Querverweise, "
      "nie wird ein Satz geteilt."),
-    ("memory", ["--no-memory", "--force"],
+    ("memory", ["--no-memory", "--force", "--forget"],
      "Ein Übersetzungsspeicher (translations/de/memory.json) bewahrt zu jedem englischen "
      "Abschnitt die angenommene Übersetzung, geschlüsselt nach dem Abschnitt und den Namen der "
      "darin verlinkten Begriffe. Wird ein Eintrag nach einer Änderung neu übersetzt, geht nur "
      "der geänderte Abschnitt an das Modell; jeder andere kommt Zeichen für Zeichen aus dem "
      "Speicher, sodass sich der deutsche Text nicht an anderer Stelle mitverändert. "
      "--force übersetzt jeden Abschnitt neu und überschreibt den Speicher, --no-memory liest "
-     "ihn nicht."),
+     "ihn nicht, und --forget vergisst die Abschnitte, deren deutscher Text eine angegebene "
+     "Zeichenfolge enthält, und übersetzt genau diese neu (so wird ein einzelner verunglückter "
+     "Absatz berichtigt, ohne die Datei von Hand zu ändern)."),
     ("translate", ["--model", "--retry-model", "--base-url", "--api-key", "--dry-run"],
      "Ein Sprachmodell übersetzt jeden Auftrag; jeder Auftrag nennt alle verlinkten Begriffe mit "
      "Genus, Plural und Genitiv. Nach einer Ablehnung bekommt ein zweiter Versuch die Befunde als "
@@ -4793,6 +4820,12 @@ def main():
                          "segment fresh from the model (the memory is rewritten)")
     ap.add_argument("--no-memory", action="store_true",
                     help="do not reuse segments from translations/<lang>/memory.json")
+    ap.add_argument("--forget", default="",
+                    help="drop from the memory every segment whose German "
+                         "contains this text and retranslate those segments "
+                         "(the rest still come from the memory): the way to "
+                         "answer a model defect in one paragraph, since the "
+                         "memory is never hand-edited")
     ap.add_argument("--compile", action="store_true",
                     help="also compile each translated entry standalone")
     ap.add_argument("--dry-run", action="store_true",
@@ -4957,12 +4990,25 @@ def main():
     # key -> English name, for a surplus link to a key the table lacks
     names_en = {k: (v.get("name") or k) for k, v in entries.items()}
     memory = load_memory(lang)
+    forgot = 0
+    if args.forget:
+        # a garbled word has no repair class, so the answer is a fresh
+        # translation of THAT paragraph; dropping its record is what makes
+        # the "never hand-edit translations/" rule operable
+        # (transformer's "einender positionsweises MLP", relay #114)
+        for h, rec in list(memory.items()):
+            if args.forget in (rec.get("de") or ""):
+                del memory[h]
+                forgot += 1
+        print(f"forgot {forgot} memory segment(s) containing {args.forget!r}")
+        if not forgot:
+            return 1
     for key in keys:
         english = entries[key]
         row = table.get(key, {})
         src = source_hash(english)
         cached, cached_fields = read_cache(lang, key)
-        if cached == src and not args.force:
+        if cached == src and not args.force and not forgot:
             if args.recheck and cached_fields:
                 repaired = {f: _repair_all(cached_fields.get(f, ""), table, lang, english.get(f, ""))
                             for f in PROSE_FIELDS if cached_fields.get(f)}
@@ -5137,7 +5183,7 @@ def main():
 
         write_cache(lang, key, fields, order, src, used_model
                     + (f"\n%% grammar-open: {len(open_grammar)}" if open_grammar else ""))
-        if memory_new:
+        if memory_new or forgot:
             memory.update(memory_new)
             save_memory(lang, memory)
         print(f"{key}: translated -> "

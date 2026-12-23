@@ -1200,6 +1200,17 @@ def parse_bib():
             return t
         surnames = [untex(debrace(deaccent(s)))
                     for s in split_authors(authors)]
+        # BibTeX writes an abridged author list as "A and B and others",
+        # where "others" is the convention for et al. and not a surname:
+        # the transformer page cited "Grattafiori and others, 2024" in
+        # English and "Grattafiori und others" in German (relay #114,
+        # finding 4). Six entries of the bib are written that way. Marking
+        # the list abridged is enough, since cite_names already prints
+        # "et al." for three or more authors.
+        if surnames and surnames[-1].strip().lower().rstrip(".") in ("others", "et al"):
+            surnames = surnames[:-1]
+            while len(surnames) < 3:
+                surnames.append(ET_AL)
         year = re.search(r"\d{4}", f.get("year", "") or f.get("date", "") or "")
         out[key] = {
             "surnames": surnames,
@@ -1270,6 +1281,9 @@ def debrace(s):
     return "".join(out)
 
 
+ET_AL = "\u0000etal"   # a placeholder author, so cite_names prints "et al."
+
+
 def cite_names(surnames, lang="en"):
     """The author part of an author-year citation.
 
@@ -1282,9 +1296,10 @@ def cite_names(surnames, lang="en"):
         return "Anon."
     if len(surnames) == 1:
         return surnames[0]
-    if len(surnames) == 2:
+    if len(surnames) == 2 and ET_AL not in surnames:
         return f"{surnames[0]} {'und' if lang == 'de' else 'and'} {surnames[1]}"
-    return f"{surnames[0]} et al."
+    real = [s for s in surnames if s != ET_AL]
+    return f"{real[0]} et al."
 
 
 def reference_records(keys):
@@ -1329,6 +1344,9 @@ LOCATOR_DE = [
     # 2.44" survived on the gradient page (issue #40, finding 13)
     (r"\bRemarks?\b", "Bemerkung"), (r"\bRem\.", "Bem."),
     (r"\bAppendix\b", "Anhang"), (r"\bApp\.", "Anh."),
+    # the AI Act is cited by annex, and "Annex III" stood in German
+    # (relay #114, finding 5)
+    (r"\bAnnex(?:es)?\b", "Anhang"), (r"\bAnn\.", "Anh."),
     (r"\bExercises?\b", "Aufgabe"), (r"\bProblems?\b", "Aufgabe"),
     (r"\bParts?\b", "Teil"), (r"\bAssumptions?\b", "Annahme"),
     (r"\bObs\.", "Beob."), (r"\bObservations?\b", "Beobachtung"),
