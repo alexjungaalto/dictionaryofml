@@ -7101,6 +7101,22 @@ def plain_tex(s, entries):
                lambda m: gls_with_article(m, plural=True), s)
     s = re.sub(r"(?:\b([Aa]n?)\s+)?\\([Gg])ls\{([\w-]+)\}",
                gls_with_article, s)
+    # The German writes an inflected term as \\glslink{key}{form} and its
+    # oblique cases as \\glsgen / \\glsdatpl, and this function knew none of
+    # them: 113 of the 154 German search snippets carried the raw commands
+    # ("das \\glslink{emprisk}{empirische Risiko}", "\\glsgen{ml}") into
+    # /de/search.json (relay #113, 2026-12-23). The link text is what the
+    # sentence says, and an empty one is the invisible link that keeps a
+    # key counted and draws nothing.
+    def _case_form(m):
+        key, field = m.group(2), "user1" if m.group(1)[1:] == "lsgen" else "user2"
+        e = entries.get(key) or {}
+        word = (e.get(field) or e.get("plural" if field == "user2" else "text")
+                or strip_abbr(e.get("name", key)) or key)
+        return word[:1].upper() + word[1:] if m.group(1)[0] == "G" else word
+    s = re.sub(r"\\([Gg]lsgen|[Gg]lsdatpl)\{([\w-]+)\}", _case_form, s)
+    s = re.sub(r"\\gls(?:link|disp)\{([\w-]+)\}\{([^{}]*)\}",
+               lambda m: m.group(2), s)
     s = re.sub(r"\\(?:index|label)\{[^}]*\}", "", s)
     # \citet puts the author name in the sentence, so dropping it leaves a
     # hole where the subject was ("Data leakage is formalized by , who also
