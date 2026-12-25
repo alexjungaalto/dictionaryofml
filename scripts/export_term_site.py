@@ -1343,6 +1343,7 @@ LOCATOR_DE = [
     # the rest of the locator vocabulary the published entries use; "Remark
     # 2.44" survived on the gradient page (issue #40, finding 13)
     (r"\bRemarks?\b", "Bemerkung"), (r"\bRem\.", "Bem."),
+    (r"\bFacts?\b", "Fakt"),
     (r"\bAppendix\b", "Anhang"), (r"\bApp\.", "Anh."),
     # the AI Act is cited by annex, and "Annex III" stood in German
     # (relay #114, finding 5)
