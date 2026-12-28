@@ -765,7 +765,7 @@ _POSS_FORMS = {st + e for st in ("sein", "ihr", "unser", "mein", "dein", "eur", 
 _ALL_DETS = _POSS_FORMS | set(_GEN_DET) | set(_DAT_SG_DET) | set(_ACC_SG_DET) | set(_DAT_PL_DET) | set(_WEAK) | {
     "beide", "alle", "viele", "einige", "mehrere", "wenige",
     "der", "die", "das", "dieser", "diese", "jeder", "jede", "eine", "keine", "einer", "keiner",
-    "ihrer", "seiner", "unserer", "welcher", "ein", "kein"}
+    "ihrer", "seiner", "unserer", "welcher", "welche", "solche", "ein", "kein"}
 # group 6 is a case ending the model glued to the call ("\\glspl{feature}n",
 # "\\gls{datapoint}s"); a rewrite to an inflected \\glslink drops it, since the
 # link's text carries the ending. Until 2026-11-28 it survived the rewrite
@@ -1312,6 +1312,11 @@ def _rebuild(m, art, between, link):
     return head + " " + link
 
 
+# a hyphen and a head right after a call: "\gls{ensemble}-Verfahrens",
+# "\gls{token}-basierten", "\gls{label}-\gls{vector}"
+_HYPHEN_HEAD = re.compile(r"-(?:[A-ZÄÖÜ]|[a-zäöüß]{3,}|\\[Gg]ls)")
+
+
 def _inflect_cases(translated, table, lang):
     """The oblique cases a \\gls cannot render, written as \\glslink from the
     table's genitive_de and datpl_de (de.wiktionary, 2026-11-26): "eines
@@ -1329,6 +1334,15 @@ def _inflect_cases(translated, table, lang):
         art, between, prefix, cmd, key = sd
         row = table.get(key)
         if not row:
+            return m.group(0)
+        # the first element of a hyphen compound never inflects, its head
+        # does: "eines \gls{ensemble}-Verfahrens" keeps the bare call,
+        # where a genitive here rendered "eines Ensembles-Verfahrens"
+        # (baselearner, relay #121, finding 4). A genitive that is also
+        # the linking form of the compound ("Gewichts-Vektor") is the
+        # exception the glue pass already makes
+        if (_HYPHEN_HEAD.match(translated[m.end():])
+                and (row.get("genitive_de") or "") not in _GLUE_PREFIXES):
             return m.group(0)
         a = art.lower(); plural = "pl" in cmd; g = row.get("gender", "")
         # "die mit $2/m$ skalierten quadrierten \glspl{singularvalue} sind":
@@ -1572,7 +1586,7 @@ def _adjective_ending(a, g, plural):
         return _WEAK.get(a, "en")
     if a in ("der", "dieser", "jeder"):
         return "e" if (g == "m" and not plural) else "en"
-    if a in ("die", "diese", "jede", "eine", "keine"):
+    if a in ("die", "diese", "jede", "eine", "keine", "welche", "solche"):
         return "en" if plural else "e"
     pm = _POSSESSIVE.fullmatch(a)
     if pm and pm.group(1) == "e":
@@ -1933,6 +1947,17 @@ def _glue_compounds(translated, table, lang):
     # part of speech (transformer, 2026-12-23)
     out = re.sub(r"\\glslink\{([\w-]+)\}\{([^{}]+)\}-([A-ZÄÖÜ][A-Za-zÄÖÜäöüß]*|[a-zäöüß]{3,}|\\[Gg]ls(?:pl)?\{[\w-]+\}|\\glslink\{[\w-]+\}\{[^{}]*\})",
                  first_element, out)
+    # the same first element as a case command, "eines
+    # \glsgen{ensemble}-Verfahrens" (baselearner, relay #121, finding 4);
+    # a genitive that is the linking form ("\glsgen{weight}-\glspl{vector}",
+    # "Gewichts-Vektoren") stays, as in first_element
+    def first_command(m):
+        row = table.get(m.group(2)) or {}
+        if (row.get("genitive_de") or "") in _GLUE_PREFIXES:
+            return m.group(0)
+        return f"\\{m.group(1)}ls{{{m.group(2)}}}"
+    out = re.sub(r"\\([Gg])ls(?:gen|datpl)\{([\w-]+)\}(?=-(?:[A-ZÄÖÜ]|[a-zäöüß]{3,}|\\[Gg]ls))",
+                 first_command, out)
 
     # (5) The model also glues the stem onto the call itself, with no
     # hyphen to glue across: "Normalen\gls{vector}", "Einheits\gls{norm}",
@@ -2349,6 +2374,7 @@ def _repair_all(text, table, lang, english=""):
     # undid this repair when the two ran the other way round
     text = _inflect_bare_plural(text, table, lang)
     text = _inflect_prepositional_plural(text, table, lang)
+    text = _inflect_dative_verb_object(text, table, lang)
     text = _fix_genitive_article(text, table, lang)
     text = _inflect_adjectives(text, table, lang)
     text = _fold_glued_call(text, table, lang)
@@ -2605,6 +2631,47 @@ def _inflect_prepositional_plural(translated, table, lang):
                   coordinated, out)
 
 
+# verbs that govern the dative, in the forms the entries use; "gleichen",
+# "dienen" and "folgen" are left out, since a bare plural before them is as
+# often their subject ("Merkmale gleichen Typs", "daraus folgen Schranken")
+_DATIVE_VERBS = ("zugrunde liegen", "zugrunde liegt", "zugrunde lag", "zugrunde lagen",
+                 "zugrunde liegend", "zugrunde liegende", "zugrunde liegenden",
+                 "entsprechen", "entspricht", "entsprach", "entsprachen",
+                 "ähneln", "ähnelt", "widersprechen", "widerspricht",
+                 "unterliegen", "unterliegt", "zugutekommen", "zugutekommt",
+                 "entgegenwirken", "entgegenwirkt", "vorausgehen", "vorausgeht",
+                 "innewohnen", "innewohnt", "zugeordnet", "zugewiesen", "hinzugefügt")
+
+
+def _inflect_dative_verb_object(translated, table, lang):
+    """A bare plural that is the object of a dative-governing verb inside a
+    relative clause: "Architekturen, die modernen \\glspl{llm} zugrunde
+    liegen" rendered "die modernen große Sprachmodelle zugrunde liegen"
+    (ann, relay #121, finding 2). The relative pronoun is the subject, so
+    the plural before the verb is the object and takes the dative; a bare
+    adjective before it in -e goes to -en. Only this shape: a comma, the
+    pronoun, at most one lowercase adjective, the call and the verb. With
+    a determiner of its own ("die den modernen \\glspl{llm} zugrunde
+    liegen") the case pass has already decided."""
+    if lang != "de":
+        return translated
+    verbs = "|".join(re.escape(v) for v in sorted(_DATIVE_VERBS, key=len, reverse=True))
+
+    def fix(m):
+        lead, adj, cmd, key, tail = m.groups()
+        row = table.get(key)
+        datpl = (row or {}).get("datpl_de", "")
+        if not datpl or datpl == (row.get(f"plural_{lang}") or ""):
+            return m.group(0)
+        if adj:
+            adj = re.sub(r"e(\s+)$", r"en\1", adj)
+        return f"{lead}{adj or ''}\\glslink{{{key}}}{{{datpl}}}{tail}"
+    return re.sub(r"(,\s*(?:die|der|das|welche|welcher|welches)\s+)"
+                  r"((?:[a-zäöüß]+(?:e|en)\s+)?)"
+                  r"\\([g]lspl)\{([\w-]+)\}"
+                  r"(\s+(?:" + verbs + r")(?![\w]))", fix, translated)
+
+
 def _inflect_nested_phrase(translated, table, lang):
     """A dative plural whose determiner is separated from the noun by a
     participial phrase with its own object: "auf den für das Training
@@ -2856,6 +2923,13 @@ def _opens_on_adjective(name):
     return bool(name and " " in name and _is_adjective_form(name.split()[0]))
 
 
+# "in dem beide lineare Abbildungen sind": a relative pronoun right before
+# "beide" and a copula right after the call make "beide" the subject and
+# the name its predicate (autoencoder, relay #121, finding 3)
+_REL_BEFORE_BEIDE = re.compile(r"(?:^|[\s,])(?:dem|denen|der|die|das|welchem|welchen|welcher)\s*$")
+_COPULA_AFTER = re.compile(r"\s+(?:sind|ist|waren|war|seien|wären|sein|bleiben|bleibt)(?![\w])")
+
+
 def _inflect_adjectives(translated, table, lang):
     """A German name that opens on adjectives takes the WEAK or MIXED ending
     after a determiner, which a \\gls cannot supply: "das \\gls{deepnet}"
@@ -2886,7 +2960,14 @@ def _inflect_adjectives(translated, table, lang):
         # strong form, not "die Gaußschen" (samplesize, issue #71, finding 6)
         am = re.search(r"(?<![\w-])" + re.escape(art) + r"(?![\w-])", m.group(0))
         head = translated[:m.start()] + (m.group(0)[:am.start()] if am else "")
-        if a in ("die", "der", "das") and re.search(r",\s*$", head):
+        # "welche" after a comma is a relative pronoun only when a noun
+        # stands before the comma ("Neuronen, welche"); after a verb it is
+        # the interrogative determiner of an indirect question and the
+        # adjective is weak: "legen fest, welche künstlichen Neuronen"
+        # (ann, relay #121, finding 1)
+        rel_welche = (a in ("welche", "welcher", "welches")
+                      and re.search(r"(?:[A-ZÄÖÜ][A-Za-zÄÖÜäöüß]*|\}|\$|\))\s*,\s*$", head))
+        if (a in ("die", "der", "das") and re.search(r",\s*$", head)) or rel_welche:
             end = "e" if plural else {"m": "er", "f": "e", "n": "es"}.get(g, "")
             if not end:
                 return m.group(0)
@@ -2894,13 +2975,24 @@ def _inflect_adjectives(translated, table, lang):
             end = _WEAK.get(a, "en")
         elif a in ("der", "dieser", "jeder"):
             end = "e" if (g == "m" and not plural) else "en"
-        elif a in ("die", "diese", "jede", "eine", "keine"):
+        elif a in ("die", "diese", "jede", "eine", "keine", "welche", "solche"):
+            # "welche" and "solche" decline like "diese": "welche
+            # künstlichen Neuronen" rendered "welche künstliche" because
+            # the word sat in no branch (ann, relay #121, finding 1)
             end = "en" if plural else "e"
         elif a in ("beide", "alle", "sämtliche") and plural:
             # "beide lineare Abbildungen" -> "beide linearen Abbildungen"
             # (issue #36, finding 13): beide and alle decline like the
             # definite article
             end = "en"
+            # ... when "beide" is the determiner. After a relative pronoun
+            # and before a copula it is the SUBJECT and the name its
+            # predicate, which has no determiner and takes the strong
+            # form: "in dem beide lineare Abbildungen sind", not
+            # "linearen" (autoencoder, relay #121, finding 3)
+            if (a == "beide" and _REL_BEFORE_BEIDE.search(head)
+                    and _COPULA_AFTER.match(translated[m.end():])):
+                end = "e"
         elif a in ("viele", "einige", "mehrere", "wenige", "andere", "manche") and plural:
             # the indefinite quantifiers take the strong ending: "viele
             # gelabelte Datenpunkte", not "gelabelten" (label, issue #46,
@@ -2946,7 +3038,22 @@ def _inflect_adjectives(translated, table, lang):
                 and all(t == w or (w.endswith("e") and t == w + "n") for t, w in zip(tw, pw))):
             return f"{lead}\\glspl{{{key}}}"
         return m.group(0)
-    return re.sub(r"(,\s*die\s+)\\glslink\{([\w-]+)\}\{([^{}]+)\}", rel_link, out)
+    out = re.sub(r"(,\s*die\s+)\\glslink\{([\w-]+)\}\{([^{}]+)\}", rel_link, out)
+
+    # and the predicate after "beide" as subject, for a cache that carries
+    # the weak form as a dative-plural command or a link: "in dem beide
+    # \glsdatpl{linearmap} sind" goes back to the bare plural call
+    # (autoencoder, relay #121, finding 3)
+    def beide_pred(m):
+        lead, key, text = m.group(1), m.group(2) or m.group(3), m.group(4)
+        row = table.get(key) or {}
+        if text is not None and text != (row.get("datpl_de") or ""):
+            return m.group(0)
+        if not _REL_BEFORE_BEIDE.search(m.string[:m.start()]):
+            return m.group(0)
+        return f"{lead}\\glspl{{{key}}}"
+    return re.sub(r"(beide\s+)(?:\\glsdatpl\{([\w-]+)\}|\\glslink\{([\w-]+)\}\{([^{}]+)\})"
+                  r"(?=" + _COPULA_AFTER.pattern + r")", beide_pred, out)
 
 # ------------------------------------------------------------ grammar pass
 # LanguageTool, run locally (Java; the language_tool_python package fetches
@@ -4042,6 +4149,12 @@ PIPELINE = [
      "Dieser Schritt läuft nach dem vorigen, der einen Dativ Plural hinter einem bloßen "
      "Zahlwort zurücknimmt und ihn sonst wieder entfernen würde. Die Wechselpräpositionen "
      "bleiben ausgenommen, weil dort erst das regierende Substantiv den Fall entscheidet."),
+    ("repair:dativeverb", ["_inflect_dative_verb_object"],
+     "Fehlt der Artikel und regiert ein Verb den Dativ, entscheidet das Verb: in einem "
+     "Relativsatz, dessen Pronomen das Subjekt ist, steht der bloße Plural vor „zugrunde "
+     "liegen“, „entsprechen“ oder „widersprechen“ im Dativ („Architekturen, die modernen "
+     "großen Sprachmodellen zugrunde liegen“, nicht „große Sprachmodelle“), und ein bloßes "
+     "Adjektiv davor erhält -en."),
     ("repair:genart", ["_fix_genitive_article"],
      "Ein Akkusativartikel vor einem Verweis, der schon den Genitiv der Tabelle trägt („von der "
      "Größe den Margins“), wird Genitiv („des Margins“); nach einer Akkusativpräposition geht "
@@ -4057,7 +4170,10 @@ PIPELINE = [
      "„die“, „der“ oder „das“ hinter einem Komma, einem Relativpronomen, steht der Name als "
      "Prädikat oder Objekt ohne eigenen Artikel und erhält die starke Endung („Merkmale, die "
      "Gaußsche Zufallsvariablen sind“, nicht „Gaußschen“), auch nachträglich für einen schon "
-     "gebeugten Verweis."),
+     "gebeugten Verweis. Dasselbe gilt für „welche“ und „solche“, die wie „diese“ gebeugt "
+     "werden („welche künstlichen Neuronen“), und für „beide“ als Subjekt vor einer Kopula, "
+     "dem der Name als Prädikat ohne Artikel folgt („in dem beide lineare Abbildungen sind“, "
+     "nicht „linearen“), auch nachträglich."),
     ("repair:glued", ["_fold_glued_call", "_strip_glued"],
      "Eine Endung, die das Modell an einen Verweis geklebt hat, wird in die Form der Tabelle "
      "überführt: „\\glspl{vector}n“ (gesetzt „Vektorenn“) wird zum Dativ Plural, ein "
@@ -4083,7 +4199,8 @@ PIPELINE = [
      "(„\\gls{Lipschitz}-stetig“ zu „Lipschitz-stetig“ statt „Lipschitz-Stetigkeit-stetig“), "
      "ein Bindestrich-Kompositum, dessen erstes Glied gebeugt ist („Labels-Werts“ zu "
      "„Label-Werts“, „Clusters-Index“ zu „Cluster-Index“, „Labels-Vektors“ zu „Label-Vektors“, "
-     "denn nur der Kopf wird gebeugt), "
+     "„Ensembles-Verfahrens“ zu „Ensemble-Verfahrens“, denn nur der Kopf wird gebeugt, und "
+     "der Kasusschritt lässt einen Verweis vor einem Bindestrich-Kopf von vornherein ungebeugt), "
      "ein Vorsatz, den das Modell ohne Bindestrich an den Verweis geklebt hat "
      "(„Normalen\\gls{vector}“ gesetzt „NormalenVektor“, jetzt „Normalenvektor“), derselbe "
      "Vorsatz als eigener Verweis („\\glslink{weight}{Gewichts}\\gls{vector}“ gesetzt "
