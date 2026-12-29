@@ -1171,6 +1171,21 @@ def _fix_spellings(translated, english=""):
     # "Faktorenanalye" (ppca abstract, issue #63, finding 3): the model
     # drops the s of "Faktorenanalyse" and did so again when retranslated
     out = re.sub(r"\bFaktorenanaly(e|en)\b", r"Faktorenanalys\1", out)
+    # "Decision Stumps" left standing in the German (boosting, relay #123,
+    # finding 1). The term is not keyed, so it has no row in the term table
+    # and its English is no recorded naming decision; and the same entry
+    # writes "beim ersten Stumpf" for "for the first stump", so the German
+    # word is the page's own already. A decision stump is an
+    # "Entscheidungsstumpf", plural "Entscheidungsstümpfe", dative plural
+    # "Entscheidungsstümpfen" -- and both occurrences of the plural stand
+    # after a dative lead ("wie etwa den", "mit"), the apposition to a
+    # hypothesis space and the AdaBoost run.
+    if "decision stump" in re.sub(r"\s+", " ", english).lower():
+        leads = "|".join(sorted(_DAT_PL_DET, key=len, reverse=True))
+        out = re.sub(r"(?<![\w-])((?:" + leads + r")\s+)Decision Stumps(?![\w])",
+                     r"\1Entscheidungsstümpfen", out)
+        out = re.sub(r"(?<![\w-])Decision Stumps(?![\w])", "Entscheidungsstümpfe", out)
+        out = re.sub(r"(?<![\w-])Decision Stump(?![\w])", "Entscheidungsstumpf", out)
     return re.sub(r",(\s+)anhand der (?=(?:die|der|das|ein|eine|einen|einem|einer|eines|jede|jeder|jedes|alle|\\gls)\b)",
                   r",\1anhand derer ", out)
 
@@ -2390,6 +2405,7 @@ def _repair_all(text, table, lang, english=""):
     # undid this repair when the two ran the other way round
     text = _inflect_bare_plural(text, table, lang)
     text = _inflect_prepositional_plural(text, table, lang)
+    text = _inflect_weak_numeral(text, table, lang)
     text = _inflect_dative_verb_object(text, table, lang)
     text = _fix_genitive_article(text, table, lang)
     text = _inflect_adjectives(text, table, lang)
@@ -2615,17 +2631,26 @@ def _inflect_prepositional_plural(translated, table, lang):
         return datpl[:1].upper() + datpl[1:] if cmd[0] == "G" else datpl
 
     # (a) and (b): preposition, an optional comparative with "als", an
-    # optional numeral or math span, then the call
+    # optional numeral or math span, then the call -- which may carry a
+    # hyphenated prefix glued to it, "von Nicht-Konzept-\\glspl{datapoint}"
+    # (cav, relay #123, findings 3 and 4). The prefix is the first element
+    # of the compound and the call its head, so the head takes the dative
+    # plural and the prefix stays as written; the next sentence of the same
+    # entry, "von zufällig gezogenen \\glsdatpl{datapoint}", had been right
+    # all along, which is what made the compound the outlier. The whitespace
+    # after the preposition is carried over rather than rewritten as one
+    # space, since it is a line break here (the lesson of _rebuild).
     def direct(m):
-        lead, mid, cmd, key = m.groups()
+        lead, ws, mid, prefix, cmd, key = m.groups()
         form = dative(key, cmd)
         if form is None:
             return m.group(0)
-        return f"{lead} {mid}\\glslink{{{key}}}{{{form}}}"
+        return f"{lead}{ws}{mid}{prefix or ''}\\glslink{{{key}}}{{{form}}}"
 
-    out = re.sub(r"(?<![\w-])((?:" + preps + r"))\s+"
+    out = re.sub(r"(?<![\w-])((?:" + preps + r"))(\s+)"
                  r"((?:(?:" + comps + r")\s+als\s+)?"
                  r"(?:(?:\$[^$]+\$|\d+(?:[.,]\d+)?|" + nums + r")\s+)?)"
+                 r"((?:[A-ZÄÖÜ][A-Za-zÄÖÜäöüß]*-)+)?"
                  r"\\([Gg]lspl)\{([\w-]+)\}(?![\w])",
                  direct, translated)
 
@@ -2645,6 +2670,46 @@ def _inflect_prepositional_plural(translated, table, lang):
                   r"(und|oder|sowie)\s+"
                   r"\\([Gg]lspl)\{([\w-]+)\}(?![\w])",
                   coordinated, out)
+
+
+_WEAK_NUM_DETS = ("der", "die", "das", "dem", "den", "des", "dieser", "diese",
+                  "dieses", "diesem", "diesen", "jener", "jene", "jenes",
+                  "jenem", "jenen")
+
+
+def _inflect_weak_numeral(translated, table, lang):
+    """The numeral "ein" between a determiner and a linked noun declines
+    weak: "that one \\gls{probability}" is "dieser EINEN Wahrscheinlichkeit",
+    and the German read "folgt allein aus dieser eine \\gls{probability}"
+    (bootstrap, relay #123, finding 2). No pass reached it, because
+    `_split_det` takes the LAST known determiner before the call and "eine"
+    is one: it is read as the article of the phrase, and an article is never
+    inflected.
+
+    Only after a preposition that always governs the dative, where the weak
+    ending is -en in every gender and number, so neither the table nor the
+    gender is consulted. And only with no comma before the preposition: ",
+    mit der ein \\gls{linclass} $\\sensattr$ vorhersagt" (sensattr) is a
+    prepositional relative clause, where the article belongs to the pronoun
+    and the numeral opens a phrase of its own in the nominative. Those are
+    the other five occurrences of the shape in the edition, all of them
+    relative clauses, all of them introduced by that comma."""
+    if lang != "de":
+        return translated
+    preps = "|".join(sorted((w for p in _ALWAYS_DAT_PREPS
+                             for w in (p, p[:1].upper() + p[1:])),
+                            key=len, reverse=True))
+    dets = "|".join(sorted(_WEAK_NUM_DETS, key=len, reverse=True))
+
+    def fix(m):
+        if re.search(r",\s*$", m.string[:m.start()]):
+            return m.group(0)
+        return m.group(1) + m.group(2) + m.group(3) + m.group(4) + "einen" + m.group(6)
+
+    return re.sub(r"(?<![\w-])((?:" + preps + r"))(\s+)((?:" + dets + r"))(\s+)"
+                  r"(ein|eine|einen|einem|einer|eines)(\s+)"
+                  r"(?=\\[Gg]ls(?:pl)?\{[\w-]+\})",
+                  fix, translated)
 
 
 # verbs that govern the dative, in the forms the entries use; "gleichen",
@@ -4188,7 +4253,17 @@ PIPELINE = [
      "zweites Glied einer Aufzählung („von Verlustfunktionen und Regularisierungstermen“). "
      "Dieser Schritt läuft nach dem vorigen, der einen Dativ Plural hinter einem bloßen "
      "Zahlwort zurücknimmt und ihn sonst wieder entfernen würde. Die Wechselpräpositionen "
-     "bleiben ausgenommen, weil dort erst das regierende Substantiv den Fall entscheidet."),
+     "bleiben ausgenommen, weil dort erst das regierende Substantiv den Fall entscheidet. "
+     "Trägt der Verweis einen angeklebten Bindestrich-Vorsatz („von "
+     "Nicht-Konzept-\\glspl{datapoint}“), so ist er der Kopf des Kompositums und erhält den "
+     "Dativ, der Vorsatz bleibt stehen."),
+    ("repair:weaknumeral", ["_inflect_weak_numeral"],
+     "Das Zahlwort „ein“ zwischen einem Artikel und einem verlinkten Substantiv ist ein "
+     "Adjektiv und wird schwach gebeugt: nach einer Präposition, die immer den Dativ regiert, "
+     "lautet die Endung in jedem Genus und Numerus -en („folgt allein aus dieser einen "
+     "Wahrscheinlichkeit“). Steht vor der Präposition ein Komma, so ist der Artikel ein "
+     "Relativpronomen und das Zahlwort beginnt eine eigene Phrase im Nominativ („die "
+     "Genauigkeit, mit der ein linearer Klassifikator vorhersagt“), und der Text bleibt."),
     ("repair:dativeverb", ["_inflect_dative_verb_object"],
      "Fehlt der Artikel und regiert ein Verb den Dativ, entscheidet das Verb: in einem "
      "Relativsatz, dessen Pronomen das Subjekt ist, steht der bloße Plural vor „zugrunde "
@@ -4302,7 +4377,11 @@ PIPELINE = [
      "bewertet wird“), während „anhand der Kurve“ eine Präpositionalphrase ist und bleibt; "
      "zwei zusammengelaufene Wörter, „derecht zwischen $0$ und $1$“ für „which lies strictly "
      "between“, werden „der echt“, und „Faktorenanalye“, das dem Modell auch beim zweiten "
-     "Übersetzen unterläuft, „Faktorenanalyse“."),
+     "Übersetzen unterläuft, „Faktorenanalyse“. Ein englischer Fachausdruck, den das Modell "
+     "stehen lässt, obwohl er kein Begriff der Tabelle ist und also keine Namensentscheidung "
+     "hinter sich hat, wird übersetzt, wenn das Englische ihn nennt: „Decision Stumps“ wird "
+     "„Entscheidungsstümpfe“, nach einem Dativwort „Entscheidungsstümpfen“, wie es derselbe "
+     "Eintrag mit „beim ersten Stumpf“ ohnehin schon schreibt."),
     ("repair:echo-adjective", ["_drop_echoed_adjective"],
      "Ein Adjektiv, das der Name des Begriffs schon trägt und das das Modell davor noch einmal "
      "schreibt („die partiellen partiellen Ableitungen“ für „the partial derivatives“), fällt "
@@ -4439,6 +4518,7 @@ PIPELINE_EXAMPLES = {
                        'während \\gls{boosting} sie trainiert'),
     'repair:bareplural': ('auf ungelabelten \\glspl{datapoint}', 'auf ungelabelten \\glslink{datapoint}{Datenpunkten}'),
     'repair:prepplural': ('bei weniger als $d + 1$ \\glspl{datapoint}', 'bei weniger als $d + 1$ \\glslink{datapoint}{Datenpunkten}'),
+    'repair:weaknumeral': ('folgt allein aus dieser eine \\gls{probability}', 'folgt allein aus dieser einen \\gls{probability}'),
     'repair:genart': ('von der Größe den \\glslink{margin}{Margins}', 'von der Größe des \\glslink{margin}{Margins}'),
     'repair:adjectives': ('das \\gls{deepnet}', 'das \\glslink{deepnet}{tiefe Netz}'),
     'repair:glued': ('\\glspl{vector}n', '\\glspl{vector}'),
