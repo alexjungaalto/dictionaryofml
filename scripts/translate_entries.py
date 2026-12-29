@@ -2201,7 +2201,7 @@ _RETIRED_NAMES = {
     "huberloss": ["Huber-Verlust"],
     "huberreg": ["Huber-Regression"],
     "ladregression": ["Kleinste-Absolute-Abweichungs-Regression"],
-    "localdataset": ["lokaler Datensatz"],
+    "localdataset": ["Local Dataset"],                                               # -> lokaler Datensatz (2026-12-29)
     "majmin": ["Majorisierungs-Minimierungs-Algorithmus"],
     "mechanisticinterpretability": ["mechanistische Interpretierbarkeit"],
     "modelpruning": ["Modellpruning"],
@@ -2238,10 +2238,26 @@ def _reset_renamed_links(translated, table, lang):
         old = _RETIRED_NAMES.get(key)
         if not old or not text:
             return m.group(0)
-        last = _stem(re.split(r"[\s-]+", text.strip())[-1])
-        if any(last == _stem(re.split(r"[\s-]+", n)[-1]) for n in old):
-            return f"\\gls{{{key}}}"
-        return m.group(0)
+        last_raw = re.split(r"[\s-]+", text.strip())[-1]
+        last = _stem(last_raw)
+        if not any(last == _stem(re.split(r"[\s-]+", n)[-1]) for n in old):
+            return m.group(0)
+        # the reset has to keep the NUMBER, which it dropped until
+        # 2026-12-29: edgeweight's genitive plural "ihrer lokalen
+        # Datensätze" came back as a singular call and the adjective pass
+        # then wrote "ihrer lokalen Datensatz" (relay #114). The link's
+        # last word decides, against the row's own plural forms.
+        row = table.get(key) or {}
+        plural_tails = {re.split(r"[\s-]+", w.strip())[-1].lower()
+                        for w in (row.get(f"plural_{lang}") or "",
+                                  row.get("datpl_de") or "") if w.strip()}
+        # the retired name's own plural too, which the list does not store:
+        # "Local Datasets" is the retired "Local Dataset" plus a plural
+        # ending, and the row's German plural cannot recognize it
+        olds = {re.split(r"[\s-]+", n.strip())[-1].lower() for n in old}
+        plural_tails |= {w + e for w in olds for e in ("s", "n", "en", "e")}
+        cmd = "glspl" if last_raw.lower() in plural_tails else "gls"
+        return f"\\{cmd}{{{key}}}"
     return re.sub(r"\\glslink\{([\w-]+)\}\{([^{}]*)\}", fix, translated)
 
 
@@ -2682,14 +2698,35 @@ def _inflect_nested_phrase(translated, table, lang):
     a dative preposition (with an optional quantifier), so the case is not in
     doubt, and the word before the noun must be a participle in -en."""
     def fix(m):
-        lead, quant, pp, part, cmd, key = m.groups()
+        lead, quant, pp, part, call = m.groups()
+        mm = re.match(r"\\([Gg]lspl)\{([\w-]+)\}$", call) or \
+            re.match(r"\\(glslink)\{([\w-]+)\}\{([^{}]*)\}$", call)
+        if not mm:
+            return m.group(0)
+        cmd, key = mm.group(1), mm.group(2)
+        text = mm.group(3) if cmd == "glslink" else None
         row = table.get(key)
         datpl = (row or {}).get("datpl_de", "")
-        if not datpl or datpl == (row.get(f"plural_{lang}") or ""):
+        plural = (row or {}).get(f"plural_{lang}") or ""
+        if not datpl or datpl == plural:
             return m.group(0)
         if lead.lower() not in _DAT_PL_DET and lead.lower() not in _DAT_PREPS:
             return m.group(0)
-        form = datpl[:1].upper() + datpl[1:] if cmd[0] == "G" else datpl
+        if text is not None:
+            # the model wrote a compound of the term as the link text, a form
+            # no table field holds: "mit den durch den anderen Baum
+            # gelabelten \glslink{feature}{Testmerkmale}"
+            # (transferlearning, relay #114, finding 1, in its second
+            # shape). The compound's head is the term, so the head takes
+            # the table's dative plural and the prefix stays.
+            if not plural or not text.lower().endswith(plural.lower()) or text == plural:
+                return m.group(0)
+            prefix = text[:len(text) - len(plural)]
+            # the head of a compound is lowercase ("Testmerkmalen"), while
+            # the table's form opens on a capital, as a German noun does
+            form = prefix + (datpl[:1].lower() + datpl[1:] if prefix else datpl)
+        else:
+            form = datpl[:1].upper() + datpl[1:] if cmd[0] == "G" else datpl
         return f"{lead} {quant}{pp}{part} \\glslink{{{key}}}{{{form}}}"
     # the contracted forms too: the participial phrase's own preposition does
     # not decide the outer noun's case, and "mit den vom anderen Baum
@@ -2712,7 +2749,8 @@ def _inflect_nested_phrase(translated, table, lang):
     return re.sub(r"\b([A-Za-zÄÖÜäöüß]+)\s+"
                   r"((?:(?:beiden|allen|vielen|wenigen|einigen|mehreren|den)\s+)?)"
                   + "(" + inner + ")"
-                  r"([a-zäöüß]+(?:ten|nen|enen|ierten|essen|enden))\s+\\([Gg]lspl)\{([\w-]+)\}(?![\w])",
+                  r"([a-zäöüß]+(?:ten|nen|enen|ierten|essen|enden))\s+"
+                  r"(\\[Gg]lspl\{[\w-]+\}|\\glslink\{[\w-]+\}\{[^{}]*\})(?![\w])",
                   fix, translated)
 
 
@@ -4117,7 +4155,9 @@ PIPELINE = [
      "einer Wetterstation aufgezeichneten Datenpunkten“), setzt ein eigener Schritt den Dativ "
      "über die Phrase hinweg, auch wenn die Phrase einen eigenen Artikel, eine Formel oder "
      "einen Genitiv trägt („mit den aus den $365$ Tagen des Jahres 2023 gelernten "
-     "Modellparametern“)."),
+     "Modellparametern“). Hat das Modell statt des Begriffs ein Kompositum auf ihm als "
+     "Verweistext geschrieben („den gelabelten Testmerkmale“), erhält dessen Kopf den Dativ "
+     "Plural der Tabelle und der Vorsatz bleibt („Testmerkmalen“)."),
     ("repair:casecmd", ["_case_commands"],
      "Die Fallbefehle selbst: ein \\glslink, dessen Text genau der Genitiv oder der Dativ "
      "Plural der Tabelle ist, wird zu \\glsgen oder \\glsdatpl, damit die Form im Eintrag "
