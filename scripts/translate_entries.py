@@ -1190,6 +1190,35 @@ def _fix_spellings(translated, english=""):
                   r",\1anhand derer ", out)
 
 
+_TEX_ACCENTS = {
+    '\\"{a}': "ä", '\\"{o}': "ö", '\\"{u}': "ü",
+    '\\"{A}': "Ä", '\\"{O}': "Ö", '\\"{U}': "Ü",
+    '\\"a': "ä", '\\"o': "ö", '\\"u': "ü",
+    '\\"A': "Ä", '\\"O': "Ö", '\\"U': "Ü",
+    "{\\ss}": "ß", "\\ss{}": "ß",
+}
+
+
+def _fix_tex_accents(translated):
+    """An umlaut the model wrote as a TeX escape, not as the letter.
+
+    The LapMat retranslation of 2026-12-29 came back with 14 of them,
+    `betr\\"{a}gt der gr\\"{o}{\\ss}te`, where every other cache in the
+    edition carries the letters themselves. The structural guard cannot
+    see it: `\\"` and `\\ss` are not book macros, so the signature is the
+    same either way, and the PDF typesets correctly. What breaks is the
+    site build: the accent's own braces close a link text early, so
+    `\\glslink{connected}{zusammenh\\"{a}ngenden}` left `\\glslink`
+    unconverted and the whole German page was dropped with "unconverted
+    LaTeX commands". One page lost for one umlaut, and silently, since the
+    English twin builds either way.
+    """
+    for esc, ch in _TEX_ACCENTS.items():
+        translated = translated.replace(esc, ch)
+    # "\\ss " before a letter: the space is the macro's terminator and goes
+    return re.sub(r"\\ss(?=[a-zäöüß])", "ß", translated)
+
+
 def _fold_glued_call(translated, table, lang):
     """A case ending the model glued to a bare call, "\\glspl{vector}n" for a
     dative plural, is folded into the table's form. The call renders the
@@ -2384,6 +2413,7 @@ def _repair_all(text, table, lang, english=""):
     `english` is the same field of the source, for the repairs that read
     it (the ordinal dot); the English is never changed."""
     text = _fix_bogus_gls(text)
+    text = _fix_tex_accents(text)
     text = _fix_retired_keys(text)
     text = _fix_seealso_links(text, english)
     text = _restore_plural(text, english, table, lang)
@@ -4157,6 +4187,14 @@ PIPELINE = [
      "hat), eine Zahl ohne Dollarzeichen (2024 für $2024$), ein zweiter \\index-Eintrag, ein "
      "als \\_ geschriebener Unterstrich in einem Dateipfad, ein aus zwei bekannten Befehlen "
      "zusammengezogener Befehl (\\glspllink für \\glslink)."),
+    ("repair:accents", ["_fix_tex_accents"],
+     "Einen Umlaut, den das Modell als TeX-Befehl statt als Buchstaben schreibt "
+     "(„betr\\\"{a}gt der gr\\\"{o}{\\ss}te“), ersetzt ein eigener Schritt durch den "
+     "Buchstaben. Die Strukturprüfung sieht das nicht, denn \\\" und \\ss sind keine "
+     "Makros des Buches, und der Buchsatz stimmt ohnehin; der Seitenbau aber bricht daran, "
+     "weil die Klammer des Umlauts einen Verweistext vorzeitig schließt "
+     "(„\\glslink{connected}{zusammenh\\\"{a}ngenden}“ ließ \\glslink unübersetzt und "
+     "die ganze deutsche Seite entfiel)."),
     ("repair:seealso", ["_fix_seealso_links"],
      "Der Block „Siehe auch“ besteht nur aus Querverweisen und wird aus dem englischen Block "
      "übernommen, sobald das Modell einen Verweis als bloßes Wort zurückgibt („Eigenwert“ für "
@@ -4506,6 +4544,7 @@ PIPELINE_EXAMPLES = {
     'repair:linkgen': ('eines \\glslink{softclustering}{weichen Clustering} ein', 'eines \\glslink{softclustering}{weichen Clusterings} ein'),
     'repair:adverbadj': ('auf ein grob Fehlgemessenes \\gls{label} reagiert', 'auf ein grob fehlgemessenes \\gls{label} reagiert'),
     'takebacks': ('die \\glspllink{outcome}{Ergebnissen} eines Versuchs', 'die \\glslink{outcome}{Ergebnissen} eines Versuchs'),
+    'repair:accents': ('betr\\"{a}gt der gr\\"{o}{\\ss}te \\gls{eigenvalue}', 'beträgt der größte \\gls{eigenvalue}'),
     'repair:seealso': ('Siehe auch: \\gls{evd}, Eigenwert, \\gls{psd}.', 'Siehe auch: \\gls{evd}, \\gls{eigenvalue}, \\gls{psd}.', 'See also: \\gls{evd}, \\gls{eigenvalue}, \\gls{psd}.'),
     'repair:plural': ('Der \\gls{modelparam} werden gelernt', 'Die \\glspl{modelparam} werden gelernt', 'The \\glspl{modelparam} are learned'),
     'repair:article': ('einen \\gls{probability}', 'eine \\gls{probability}'),
