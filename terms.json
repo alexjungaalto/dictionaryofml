@@ -12193,13 +12193,25 @@
    "readiness": 100,
    "markdown": "https://dictionaryofml.org/terms/overfitting.md",
    "latex": "https://dictionaryofml.org/terms/overfitting.tex",
+   "figure_alts": [
+    {
+     "figure": "Figure 1",
+     "svg": "https://dictionaryofml.org/terms/fig/overfitting-fig1.svg",
+     "alt": "% Graph with the feature x on the horizontal axis and the label y on the vertical axis, with no numeric ticks. Nine data points lie on one straight line: three filled circles, which are the training set, and six open circles, which are further data points outside the training set. Three curves are drawn, each the hypothesis h hat that empirical risk minimization with the squared error loss delivers from one of three nested hypothesis spaces, all from the same training set, so that the hypothesis space is the only thing that varies. The dotted horizontal line is h hat on H superscript 1, the constants; it meets only the middle filled circle and misses the other two, which is what underfitting looks like. The dashed straight line is h hat on H superscript 2, the linear model; it passes through all nine circles and recovers the relation the data points follow. The solid curve is h hat on H superscript 3, all continuous functions; it oscillates about the dashed line, crossing it at every filled circle and at two of the open ones, and running above or below it elsewhere. Because the solid curve passes through all three filled circles, its training error is zero as well, so the training error cannot separate it from the dashed line; the two differ between the training data points, which is where the open circles lie. A legend names the three hypotheses by their hypothesis space."
+    },
+    {
+     "figure": "Figure 2",
+     "svg": "https://dictionaryofml.org/terms/fig/overfitting-fig2.svg",
+     "alt": "% Three panels side by side, each a graph of the average squared error loss of polynomial regression on the vertical axis against the polynomial degree p on the horizontal axis, from 0 to 9. The vertical axis is logarithmic, with ticks at ten to the minus six, ten to the minus three, one, and one thousand, and the three panels share it. Each panel is one training set size: panel (a) m equals 5, panel (b) m equals 10, and panel (c) m equals 20. In every panel the dashed curve with open circle markers is the training error and the solid curve with filled square markers is the validation error, measured on one validation set of 100 data points that all three sizes share; a legend in panel (c) names the two curves. The training error falls as the degree grows in every panel. In panel (a) it reaches the lowest value the plot shows, ten to the minus six, from degree 4 on, where the polynomial interpolates the five data points. In panel (b) it reaches that value only at degree 9. In panel (c) no degree shown interpolates, and the training error stays near one hundredth. The validation error is smallest at a moderate degree in every panel and grows after it. In panel (a) it rises from about 0.05 at degree 3 to about 44 at degree 4, nearly three orders of magnitude in one step. In panel (b) it rises from about 0.06 at degree 3 to about 224 at degree 9. In panel (c) it varies by less than one order of magnitude across all degrees shown and reaches only about 1.2 at degree 9. The smaller the training set, the lower the degree at which overfitting sets in."
+    }
+   ],
    "demo": "https://dictionaryofml.org/terms/overfitting.py",
    "notebook": "https://dictionaryofml.org/terms/overfitting.ipynb",
    "sha256": {
     "overfitting.ipynb": "f42ddb272e7ca9b1f9accbaa06baa0048e60b44eccbe972ba23a049918a93d21",
-    "overfitting.md": "66bdfe8621c343126e3cb9fb56837f5e1b42ea41663170aaa9d90c1a7b6e69d5",
+    "overfitting.md": "fb8ce2446b5fb04ac1f38961c1c2660be4b2cd0b06c19e1ec1f2fd3427e6f564",
     "overfitting.py": "768cc56bfc787a8c4721f76ce7556935cbb03c8f602a037fa35cfaec8f11fc99",
-    "overfitting.tex": "405493b8b32125429b31835cae76819d296096cbf7bcdbf6e8135937288e803d"
+    "overfitting.tex": "d0bbae3da83b304ab6546b33f199fceab04c8324042785c7e69c98ddb1cdad1c"
    }
   },
   {
