@@ -1186,6 +1186,21 @@ def _fix_spellings(translated, english=""):
                      r"\1Entscheidungsstümpfen", out)
         out = re.sub(r"(?<![\w-])Decision Stumps(?![\w])", "Entscheidungsstümpfe", out)
         out = re.sub(r"(?<![\w-])Decision Stump(?![\w])", "Entscheidungsstumpf", out)
+    # The Synonyms line of sensattr (relay #102, finding 2, the author's
+    # decision of 2026-12-30). The English names two, "protected attribute,
+    # protected characteristic", and the model fills the second slot with a
+    # variant of the entry's own name, "sensitives Merkmal" -- which is no
+    # rendering of "protected characteristic" and carries the adjective the
+    # table rejected (its note records "sensitiv 0" in the source it cites).
+    # German has ONE word for both: Strotherm/Mueller/Hammer/Paassen,
+    # "Fairness in KI-Systemen" (Springer, DOI 10.1007/978-3-658-43816-6_9),
+    # writes "ein sensibles bzw. geschuetztes Merkmal", joining the two, and
+    # never "geschuetzte Eigenschaft". So the German line names one synonym,
+    # the same collapse the mean entry already makes for "expectation,
+    # expected value" -> "Erwartungswert". A forced retranslation with the
+    # reader gate reproduced the wrong line, so this is a rule, not a retry.
+    if "protected attribute, protected characteristic" in re.sub(r"\s+", " ", english):
+        out = re.sub(r"Synonyme:\s*[^.]*\.", "Synonyme: geschütztes Merkmal.", out)
     return re.sub(r",(\s+)anhand der (?=(?:die|der|das|ein|eine|einen|einem|einer|eines|jede|jeder|jedes|alle|\\gls)\b)",
                   r",\1anhand derer ", out)
 
@@ -4419,7 +4434,11 @@ PIPELINE = [
      "stehen lässt, obwohl er kein Begriff der Tabelle ist und also keine Namensentscheidung "
      "hinter sich hat, wird übersetzt, wenn das Englische ihn nennt: „Decision Stumps“ wird "
      "„Entscheidungsstümpfe“, nach einem Dativwort „Entscheidungsstümpfen“, wie es derselbe "
-     "Eintrag mit „beim ersten Stumpf“ ohnehin schon schreibt."),
+     "Eintrag mit „beim ersten Stumpf“ ohnehin schon schreibt. Nennt das Englische zwei "
+     "Synonyme, für die das Deutsche nur ein Wort hat („protected attribute, protected "
+     "characteristic“), so nennt die Synonymzeile dieses eine Wort („Synonyme: geschütztes "
+     "Merkmal“); das Modell füllte die zweite Stelle sonst mit einer Abwandlung des "
+     "Eintragsnamens („sensitives Merkmal“), auch nach einer erzwungenen Neuübersetzung."),
     ("repair:echo-adjective", ["_drop_echoed_adjective"],
      "Ein Adjektiv, das der Name des Begriffs schon trägt und das das Modell davor noch einmal "
      "schreibt („die partiellen partiellen Ableitungen“ für „the partial derivatives“), fällt "
