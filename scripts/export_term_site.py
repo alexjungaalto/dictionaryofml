@@ -2482,7 +2482,10 @@ class Converter:
             # is imperfect; reading the TeX is unusable. The German column
             # replaces the phrase here and nothing else (author's decision,
             # 2026-12-30).
-            spoken = _speech_forms().speak_span(raw)
+            # The German column of SPOKEN falls back to the English phrase
+            # per key (relay #64), so a /de/ page speaks German wherever the
+            # column has a row and English for the rest.
+            spoken = _speech_forms().speak_span(raw, lang=self.locale)
             if spoken:
                 return (f'<span class="m" role="math" aria-label='
                         f'"{html.escape(spoken)}">{out}</span>')
