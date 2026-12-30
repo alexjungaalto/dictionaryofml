@@ -2467,13 +2467,25 @@ class Converter:
             out = html.escape(t, quote=False)
             # A screen reader is handed the words, not the glyphs: an
             # aria-label on a role="math" element replaces what it would
-            # otherwise read out of the typeset formula. English pages
-            # only, since the spoken table has no German column yet.
-            if self.locale == "en":
-                spoken = _speech_forms().speak_span(raw)
-                if spoken:
-                    return (f'<span class="m" role="math" aria-label='
-                            f'"{html.escape(spoken)}">{out}</span>')
+            # otherwise read out of the typeset formula.
+            #
+            # On a GERMAN page the words are still the English ones, because
+            # the spoken table has no German column yet (relay #64). That is
+            # deliberate and it is not the worse half of the choice: this
+            # branch read `self.locale == "en"` until 2026-12-30, so a German
+            # page wrote no span at all and the label fell through to the one
+            # mathjax_prerender puts on the SVG, which is the TeX itself --
+            # /de/terms/overfitting.html read out
+            # "backslash widehat open brace L close brace" on 71 spans, and
+            # gd and valset on about 130 each. A German voice reading "the
+            # empirical risk of the learned hypothesis on the training set"
+            # is imperfect; reading the TeX is unusable. The German column
+            # replaces the phrase here and nothing else (author's decision,
+            # 2026-12-30).
+            spoken = _speech_forms().speak_span(raw)
+            if spoken:
+                return (f'<span class="m" role="math" aria-label='
+                        f'"{html.escape(spoken)}">{out}</span>')
             return out
         body_html = re.sub("\u0000M(\\d+)\u0000", unmath, body_html)
 
