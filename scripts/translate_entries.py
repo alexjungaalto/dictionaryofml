@@ -687,6 +687,16 @@ def article_findings(translated, table, lang):
         after = translated[m.end():m.end() + 1]
         if after and (after == "-" or after.isalpha()):
             continue
+        # "aus dieser einen \\gls{probability}" is the weakly inflected numeral
+        # "ein" after a determiner (dative feminine), not a masculine
+        # accusative article: the gender sits on the determiner, which the
+        # repairs inflect (_inflect_weak_numeral). Reading the word before the
+        # link alone refused the whole bootstrap translation twice
+        # (2026-12-31).
+        prev_words = translated[:m.start()].rstrip().split()
+        prev = prev_words[-1].lower().strip("\u201e\u201c\"'(,") if prev_words else ""
+        if art in ("ein", "eine", "einen", "einem", "eines") and prev in _WEAK_NUM_DETS:
+            continue
         if art in _ARTICLE_GENDER and gender and not plural and gender not in _ARTICLE_GENDER[art]:
             out.append(f"'{m.group(1)} \\{cmd}{{{key}}}' renders '{m.group(1)} {name}', but {name} is {gender}: "
                        f"use the article of that gender, or write \\glslink{{{key}}}{{{name} in the needed case}}")
@@ -2428,11 +2438,80 @@ def _fix_minimum_adjective(translated, table, lang):
                   fix, translated)
 
 
+def _fix_stray_escapes(translated):
+    """A character escape the model wrote instead of the letter.
+
+    gemini-4-argon occasionally answers with "enth\\u00e4lt" for "enthält",
+    and the unescaping leaves a NUL byte followed by the two hex digits
+    ("enth<NUL>e4lt"); the same run produced "gr<NUL>f6<NUL>dfte" for
+    "größte". A NUL has no business in a cache -- grep reads the file as
+    binary and says nothing, so the fault hides (clustercentroid,
+    2026-12-31). Both forms are decoded back to the character here rather
+    than sent to the model again, since the escape is a transport artefact
+    and not a wrong word. Only the German letters and only these two forms:
+    a general "\\x.." rule rewrote the TikZ macro "\\xcf" of xaiterm to "Ï".
+    """
+    out = re.sub(r"\x00([0-9a-fA-F]{2})", lambda m: chr(int(m.group(1), 16)), translated)
+    # only the German letters, and never a bare "\\x.." form: "\\xcf" is the
+    # name of a TikZ macro in xaiterm, and a general rule rewrote it to "Ï"
+    # on the book-wide pass (2026-12-31)
+    return re.sub(r"\\u00(c4|d6|dc|df|e4|f6|fc)",
+                  lambda m: chr(int(m.group(1), 16)), out)
+
+
+def _fix_number_and_case_slips(translated, table, lang):
+    """Three slips the determiner passes cannot see, each from the German
+    page review.
+
+    (1) The contracted datives "vom", "zum", "im", "am", "beim" are
+    "von/zu/in/an/bei + dem" and SINGULAR by definition, so a plural call
+    after one is wrong in number: "die vom \\glspl{mean} gestartete
+    Weiszfeld-Iteration" published "vom Mittelwerte" (clustercentroid, relay
+    #125, finding 2).
+
+    (2) A genitive call whose determiner follows a relative pronoun with no
+    noun between them is the OBJECT of the relative clause, not an attribute
+    of anything: "die \\glspl{modelparam} der linearen \\gls{hypothesis}, die
+    dieses \\glsgen{risk} erreicht" published "dieses Risikos" where the verb
+    wants "dieses Risiko" (covmtx, relay #127, finding 1).
+
+    Rule (3) was tried and dropped: "jedes" after a determiner and a noun
+    USUALLY opens a genitive attribute ("den \\gls{median} jedes
+    \\glsgen{feature}"), but "wenn ein \\gls{linclass} jedes \\gls{label}
+    korrekt vorhersagt" has the same shape with the phrase as the accusative
+    OBJECT, and both clauses end in their verb. What separates them is
+    whether the verb already has an object, which no regex can see, so the
+    clustercentroid finding stays open (relay #125, finding 1).
+    """
+    def sg_after_contraction(m):
+        lead, cmd, key = m.group(1), m.group(2), m.group(3)
+        row = table.get(key)
+        if not row or not row.get(f"name_{lang}"):
+            return m.group(0)
+        return f"{lead}\\gls{{{key}}}"
+    out = re.sub(r"\b((?:vom|zum|im|am|beim)\s+)\\(glspl|glsdatpl)\{([\w-]+)\}(?![\w])",
+                 sg_after_contraction, translated)
+
+    def rel_object(m):
+        lead, det, key = m.group(1), m.group(2), m.group(3)
+        row = table.get(key)
+        if not row or not row.get("genitive_de"):
+            return m.group(0)
+        if not _clause_is_verb_final(m.string[m.end():]):
+            return m.group(0)
+        return f"{lead}{det} \\gls{{{key}}}"
+    out = re.sub(r"(,\s*(?:die|der|das|den)\s+)(dieses|diesen|diesem|jedes)\s+"
+                 r"\\glsgen\{([\w-]+)\}(?![\w])", rel_object, out)
+
+    return out
+
+
 def _repair_all(text, table, lang, english=""):
     """Every deterministic repair, in the order the translation path applies
     them. One definition, so --rerepair cannot drift from a fresh pass.
     `english` is the same field of the source, for the repairs that read
     it (the ordinal dot); the English is never changed."""
+    text = _fix_stray_escapes(text)
     text = _fix_bogus_gls(text)
     text = _fix_tex_accents(text)
     text = _fix_retired_keys(text)
@@ -2459,6 +2538,7 @@ def _repair_all(text, table, lang, english=""):
     text = _inflect_weak_numeral(text, table, lang)
     text = _inflect_dative_verb_object(text, table, lang)
     text = _fix_genitive_article(text, table, lang)
+    text = _fix_number_and_case_slips(text, table, lang)
     text = _inflect_adjectives(text, table, lang)
     text = _fold_glued_call(text, table, lang)
     text = _strip_glued(text)
@@ -3082,6 +3162,33 @@ def _opens_on_adjective(name):
 # the name its predicate (autoencoder, relay #121, finding 3)
 _REL_BEFORE_BEIDE = re.compile(r"(?:^|[\s,])(?:dem|denen|der|die|das|welchem|welchen|welcher)\s*$")
 _COPULA_AFTER = re.compile(r"\s+(?:sind|ist|waren|war|seien|wären|sein|bleiben|bleibt)(?![\w])")
+# the auxiliaries too, for a passive or a perfect: "Ihre beiden
+# \glsdatpl{modelparam} WERDEN aus ... berechnet" (covmtx, relay #127)
+_FINITE_AFTER = re.compile(r"\s+(?:sind|ist|waren|war|seien|wären|sein|bleiben|bleibt"
+                           r"|werden|wird|wurden|wurde|haben|hat|hatten|hatte)(?![\w])")
+# the nominative and accusative plural determiners that take the WEAK
+# "beiden": after them the ending says nothing about the case
+_NOM_ACC_PL_DET = {"die", "diese", "jene", "alle", "keine", "welche",
+                   "ihre", "seine", "unsere", "meine", "deine", "eure"}
+
+
+def _clause_is_verb_final(rest):
+    """Does the clause that follows end in a finite verb? The last word
+    before the next ".", ";" or "," is lowercase, ends in a verb ending and
+    is no determiner or preposition -- "näherungsweise minimiert." yes, "und
+    den \\glspl{testset}." no."""
+    # a citation or a math span at the end of the clause is not its verb,
+    # and "\citep[Abschn.~5]{X}" even carries a period of its own
+    clean = re.sub(r"\\[A-Za-z]+(?:\[[^\]]*\])?(?:\{[^{}]*\})*", " ", rest)
+    clean = re.sub(r"\$[^$]*\$", " ", clean)
+    seg = re.split(r"[.;,]", clean, 1)[0]
+    words = re.findall(r"[A-Za-zÄÖÜäöüß]+", seg)
+    if not words:
+        return False
+    w = words[-1].lower()
+    if w in _ALL_DETS or w in _DAT_PREPS or w in _ACC_PREPS or w in _PRONOUNS_EN:
+        return False
+    return bool(re.search(r"(?:t|te|ten|et|en)$", w)) and words[-1][0].islower()
 
 
 def _inflect_adjectives(translated, table, lang):
@@ -3121,7 +3228,17 @@ def _inflect_adjectives(translated, table, lang):
         # (ann, relay #121, finding 1)
         rel_welche = (a in ("welche", "welcher", "welches")
                       and re.search(r"(?:[A-ZÄÖÜ][A-Za-zÄÖÜäöüß]*|\}|\$|\))\s*,\s*$", head))
-        if (a in ("die", "der", "das") and re.search(r",\s*$", head)) or rel_welche:
+        # "den" after a comma is the ACCUSATIVE relative pronoun, and the
+        # term after it the subject of a verb-final relative clause: "der
+        # Ratio-Cut, den \gls{specclustering} näherungsweise minimiert"
+        # rendered "den Spektralen Clustering" because "den" was read as the
+        # term's own article (clustering, relay #125, finding 3). "den" after
+        # a comma can also be a real article in an apposition ("zwei Mengen,
+        # den \gls{trainset} und ..."), so the clause must end in a finite
+        # verb for this to fire.
+        rel_den = (a == "den" and re.search(r",\s*$", head)
+                   and _clause_is_verb_final(translated[m.end():]))
+        if (a in ("die", "der", "das") and re.search(r",\s*$", head)) or rel_welche or rel_den:
             end = "e" if plural else {"m": "er", "f": "e", "n": "es"}.get(g, "")
             if not end:
                 return m.group(0)
@@ -3194,6 +3311,32 @@ def _inflect_adjectives(translated, table, lang):
         return m.group(0)
     out = re.sub(r"(,\s*die\s+)\\glslink\{([\w-]+)\}\{([^{}]+)\}", rel_link, out)
 
+    # the same for the ACCUSATIVE relative pronoun and a SINGULAR name that
+    # an earlier pass inflected weakly: ", den \glslink{specclustering}
+    # {Spektralen Clustering} näherungsweise minimiert" is the subject of the
+    # relative clause and takes the strong form, "Spektrales Clustering"
+    # (clustering, relay #125, finding 3). The clause must end in a finite
+    # verb, so an apposition keeps its article.
+    def rel_den_link(m):
+        lead, key, text = m.group(1), m.group(2), m.group(3)
+        row = table.get(key) or {}
+        name = row.get(f"name_{lang}", "")
+        if not name or text == name or not _opens_on_adjective(name):
+            return m.group(0)
+        g = row.get("gender", "")
+        strong = {"m": "er", "f": "e", "n": "es"}.get(g, "")
+        head, rest = name.split(" ", 1) if " " in name else (name, "")
+        want = re.sub(r"(?:e|es|em|en|er)$", "", head) + strong + (" " + rest if rest else "")
+        if text != want and re.sub(r"\s+", " ", text) != want:
+            # only undo an ending, never rename
+            tw, ww = text.split(), want.split()
+            if len(tw) != len(ww) or any(a[:4] != b[:4] for a, b in zip(tw, ww)):
+                return m.group(0)
+        if not _clause_is_verb_final(m.string[m.end():]):
+            return m.group(0)
+        return f"{lead}\\glslink{{{key}}}{{{want}}}"
+    out = re.sub(r"(,\s*den\s+)\\glslink\{([\w-]+)\}\{([^{}]+)\}", rel_den_link, out)
+
     # and the predicate after "beide" as subject, for a cache that carries
     # the weak form as a dative-plural command or a link: "in dem beide
     # \glsdatpl{linearmap} sind" goes back to the bare plural call
@@ -3206,8 +3349,26 @@ def _inflect_adjectives(translated, table, lang):
         if not _REL_BEFORE_BEIDE.search(m.string[:m.start()]):
             return m.group(0)
         return f"{lead}\\glspl{{{key}}}"
-    return re.sub(r"(beide\s+)(?:\\glsdatpl\{([\w-]+)\}|\\glslink\{([\w-]+)\}\{([^{}]+)\})"
-                  r"(?=" + _COPULA_AFTER.pattern + r")", beide_pred, out)
+    out = re.sub(r"(beide\s+)(?:\\glsdatpl\{([\w-]+)\}|\\glslink\{([\w-]+)\}\{([^{}]+)\})"
+                 r"(?=" + _COPULA_AFTER.pattern + r")", beide_pred, out)
+
+    # "Ihre beiden \glsdatpl{modelparam} werden aus ... berechnet": after a
+    # possessive or a nominative/accusative plural determiner, the "-en" of
+    # "beiden" is the WEAK ending, not a dative, and a finite auxiliary right
+    # after the call shows the phrase is the subject. The plural forms of the
+    # nominative and the accusative coincide, so the bare \glspl is right for
+    # either (covmtx, relay #127, finding 2)
+    def poss_beiden(m):
+        det, key, text = m.group(1), m.group(3) or m.group(4), m.group(5)
+        if m.group(2).lower() not in _NOM_ACC_PL_DET:
+            return m.group(0)
+        row = table.get(key) or {}
+        if text is not None and text != (row.get("datpl_de") or ""):
+            return m.group(0)
+        return f"{det}\\glspl{{{key}}}"
+    return re.sub(r"((\w+)\s+beiden\s+)"
+                  r"(?:\\glsdatpl\{([\w-]+)\}|\\glslink\{([\w-]+)\}\{([^{}]+)\})"
+                  r"(?=" + _FINITE_AFTER.pattern + r")", poss_beiden, out)
 
 # ------------------------------------------------------------ grammar pass
 # LanguageTool, run locally (Java; the language_tool_python package fetches
@@ -4208,6 +4369,11 @@ PIPELINE = [
      "hat), eine Zahl ohne Dollarzeichen (2024 für $2024$), ein zweiter \\index-Eintrag, ein "
      "als \\_ geschriebener Unterstrich in einem Dateipfad, ein aus zwei bekannten Befehlen "
      "zusammengezogener Befehl (\\glspllink für \\glslink)."),
+    ("repair:escapes", ["_fix_stray_escapes"],
+     "Schreibt das Modell einen Zeichen-Escape statt des Buchstabens („enth\\u00e4lt“ "
+     "für „enthält“), so bleibt nach dem Entschlüsseln ein Nullbyte mit den beiden "
+     "Hexziffern stehen. Diese Form wird in das Zeichen zurückverwandelt, denn sie ist "
+     "ein Übertragungsfehler und kein falsches Wort."),
     ("repair:accents", ["_fix_tex_accents"],
      "Einen Umlaut, den das Modell als TeX-Befehl statt als Buchstaben schreibt "
      "(„betr\\\"{a}gt der gr\\\"{o}{\\ss}te“), ersetzt ein eigener Schritt durch den "
@@ -4323,6 +4489,14 @@ PIPELINE = [
      "Wahrscheinlichkeit“). Steht vor der Präposition ein Komma, so ist der Artikel ein "
      "Relativpronomen und das Zahlwort beginnt eine eigene Phrase im Nominativ („die "
      "Genauigkeit, mit der ein linearer Klassifikator vorhersagt“), und der Text bleibt."),
+    ("repair:numberslips", ["_fix_number_and_case_slips"],
+     "Die zusammengezogenen Dative „vom“, „zum“, „im“, „am“ und „beim“ enthalten den "
+     "Artikel „dem“ und stehen daher immer im Singular: ein Plural dahinter wird zum "
+     "Singular („die vom Mittelwert gestartete Iteration“). Folgt der Artikel eines "
+     "Genitivverweises unmittelbar auf ein Relativpronomen, so ist die Phrase das Objekt "
+     "des Relativsatzes und kein Attribut, und der Genitiv entfällt („die Hypothese, die "
+     "dieses Risiko erreicht“). Der Umkehrfall, „jedes“ als Genitivattribut, lässt sich "
+     "nicht regelhaft erkennen und bleibt dem Modell überlassen."),
     ("repair:dativeverb", ["_inflect_dative_verb_object"],
      "Fehlt der Artikel und regiert ein Verb den Dativ, entscheidet das Verb: in einem "
      "Relativsatz, dessen Pronomen das Subjekt ist, steht der bloße Plural vor „zugrunde "
@@ -4569,6 +4743,7 @@ PIPELINE_EXAMPLES = {
     'repair:linkgen': ('eines \\glslink{softclustering}{weichen Clustering} ein', 'eines \\glslink{softclustering}{weichen Clusterings} ein'),
     'repair:adverbadj': ('auf ein grob Fehlgemessenes \\gls{label} reagiert', 'auf ein grob fehlgemessenes \\gls{label} reagiert'),
     'takebacks': ('die \\glspllink{outcome}{Ergebnissen} eines Versuchs', 'die \\glslink{outcome}{Ergebnissen} eines Versuchs'),
+    'repair:escapes': ('enth\\u00e4lt', 'enthält'),
     'repair:accents': ('betr\\"{a}gt der gr\\"{o}{\\ss}te \\gls{eigenvalue}', 'beträgt der größte \\gls{eigenvalue}'),
     'repair:seealso': ('Siehe auch: \\gls{evd}, Eigenwert, \\gls{psd}.', 'Siehe auch: \\gls{evd}, \\gls{eigenvalue}, \\gls{psd}.', 'See also: \\gls{evd}, \\gls{eigenvalue}, \\gls{psd}.'),
     'repair:plural': ('Der \\gls{modelparam} werden gelernt', 'Die \\glspl{modelparam} werden gelernt', 'The \\glspl{modelparam} are learned'),
@@ -4582,6 +4757,7 @@ PIPELINE_EXAMPLES = {
                        'während \\gls{boosting} sie trainiert'),
     'repair:bareplural': ('auf ungelabelten \\glspl{datapoint}', 'auf ungelabelten \\glslink{datapoint}{Datenpunkten}'),
     'repair:prepplural': ('bei weniger als $d + 1$ \\glspl{datapoint}', 'bei weniger als $d + 1$ \\glslink{datapoint}{Datenpunkten}'),
+    'repair:numberslips': ('die vom \\glspl{mean} gestartete Iteration', 'die vom \\gls{mean} gestartete Iteration'),
     'repair:weaknumeral': ('folgt allein aus dieser eine \\gls{probability}', 'folgt allein aus dieser einen \\gls{probability}'),
     'repair:genart': ('von der Größe den \\glslink{margin}{Margins}', 'von der Größe des \\glslink{margin}{Margins}'),
     'repair:adjectives': ('das \\gls{deepnet}', 'das \\glslink{deepnet}{tiefe Netz}'),

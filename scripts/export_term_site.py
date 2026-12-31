@@ -1349,7 +1349,10 @@ LOCATOR_DE = [
     # (relay #114, finding 5)
     (r"\bAnnex(?:es)?\b", "Anhang"), (r"\bAnn\.", "Anh."),
     (r"\bExercises?\b", "Aufgabe"), (r"\bProblems?\b", "Aufgabe"),
-    (r"\bParts?\b", "Teil"), (r"\bAssumptions?\b", "Annahme"),
+    (r"\bParts?\b", "Teil"),
+    # the plural before the singular: "Assumptions 4.1--4.4" of the Du et al.
+    # bound in pretraining would otherwise read "Annahme 4.1--4.4"
+    (r"\bAssumptions\b", "Annahmen"), (r"\bAssumption\b", "Annahme"),
     (r"\bObs\.", "Beob."), (r"\bObservations?\b", "Beobachtung"),
     (r"\bChaps\.", "Kap."), (r"\bArts\.", "Art."),
     (r"\bAbstract\b", "Zusammenfassung"), (r"\bFootnote\b", "Fußnote"),
