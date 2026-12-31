@@ -2230,6 +2230,12 @@ def _fix_ordinals(translated, english):
 # "Entscheidungsgrenze" for a decision \gls{boundary}, the attributive
 # "Lipschitz"), so the list is explicit: add the old name when renaming a row.
 _RETIRED_NAMES = {
+    # -> Strategie (bestärkendes Lernen) (author, 2026-12-31): de.wikipedia's
+    # article writes Strategie, where "Policy" rested on the author's own
+    # English lecture deck and had no German reference work behind it. All
+    # nine cached links read \glslink{policy}{Policy}, so the last-word test
+    # reaches every one of them.
+    "policy": ["Policy"],
     "highdimregime": ["hochdimensionales Regime"],                                   # -> hochdimensionaler Fall (author, 2026-12-05)
     "banachfixedpoint": ["Banachscher Fixpunktsatz"],                                # -> Fixpunktsatz von Banach (2026-12-05)
     "lime": ["lokale interpretierbare modellunabhängige Erklärungen"],               # -> LIME (2026-12-05)
