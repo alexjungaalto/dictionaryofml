@@ -3782,6 +3782,10 @@ translated separately; copy every such token exactly where it is.
 reader speaks: plain words with no macro, no \\gls and no math; indices are \
 spoken ("x Index 1" for the English "x subscript 1"); keep its length and \
 its sentences.
+* A segment named figtextN.B is a label inside a figure -- an axis label, a \
+legend entry, a table header or a note beside a brace: translate it as a short \
+label, keep its \\gls calls and its math, add no sentence-final period, and keep \
+it about as long as the English, since it has to fit the drawing.
 * File paths in \\texttt{{...}} and {{pythondemos/...}} are copied byte for byte, \
 underscores included.
 
@@ -3871,7 +3875,13 @@ def _protect(text):
 # for it, the site build reads it as the <img alt>). The German page thus
 # gets a German alt text under its German caption, and the structural guard
 # accepts the body because the macro itself stays and only its words change.
-TEXT_CMDS = ("caption", "alttext")
+# ... and since relay #127 the words inside a figure: \figtext{...} around an
+# axis label, a legend entry, a table header or a note beside a brace
+# (assets/ml_macros.tex prints the argument unchanged). A block may carry
+# many, so each becomes a segment of its own, figtextN.B, and the German
+# page compiles the figure with the German words. Numbers, units and UTC
+# times are not wrapped: they read the same in both languages.
+TEXT_CMDS = ("caption", "alttext", "figtext")
 
 
 def _text_span(block, cmd):
@@ -3895,12 +3905,45 @@ def _caption_span(block):
     return _text_span(block, "caption")
 
 
+def _all_text_spans(block, cmd):
+    """(start, end) of EVERY \\<cmd>{...} argument of the block, in document
+    order -- a figure carries one caption but many \\figtext calls."""
+    spans, i = [], 0
+    while True:
+        i = block.find("\\" + cmd + "{", i)
+        if i < 0:
+            return spans
+        j = i + len(cmd) + 2
+        depth, k = 1, j
+        while k < len(block) and depth:
+            depth += {"{": 1, "}": -1}.get(block[k], 0)
+            k += 1
+        spans.append((j, k - 1))
+        i = k
+
+
+def _span_by_tag(block, tag):
+    """The span a _text_spans tag names in another block of the same
+    shape: "caption", "alttext", or "figtextN" (the N-th \\figtext)."""
+    m = re.fullmatch(r"figtext(\d+)", tag)
+    if not m:
+        return _text_span(block, tag)
+    spans = _all_text_spans(block, "figtext")
+    n = int(m.group(1))
+    return spans[n] if n < len(spans) else None
+
+
 def _text_spans(block):
-    """[(cmd, start, end)] for every TEXT_CMDS argument of the block, in
+    """[(tag, start, end)] for every TEXT_CMDS argument of the block, in
     DESCENDING start order, so that substituting them one after another
-    keeps the remaining offsets valid."""
+    keeps the remaining offsets valid. The tag is the command name, or
+    figtextN for the N-th \\figtext of the block."""
     spans = []
     for cmd in TEXT_CMDS:
+        if cmd == "figtext":
+            for n, (s0, s1) in enumerate(_all_text_spans(block, cmd)):
+                spans.append((f"figtext{n}", s0, s1))
+            continue
         sp = _text_span(block, cmd)
         if sp:
             spans.append((cmd, sp[0], sp[1]))
@@ -4276,8 +4319,8 @@ def reader_pass(key, english, german, table, lang, base_url, api_key, model):
         for b, blk in enumerate(blocks):
           for cmd, s0, s1 in _text_spans(blk):            # last span first
             span = (s0, s1)
-            en_span = _text_span(en_blocks[b], cmd) if b < len(en_blocks) else None
-            what = "caption" if cmd == "caption" else "alt text"
+            en_span = _span_by_tag(en_blocks[b], cmd) if b < len(en_blocks) else None
+            what = {"caption": "caption", "alttext": "alt text"}.get(cmd, "figure text")
             if span and en_span:
                 cap, en_cap = blk[span[0]:span[1]], en_blocks[b][en_span[0]:en_span[1]]
                 user = (f"Entry key: {key}. Field: {f}, figure {what} {b + 1}.\n{glossary}\n"
@@ -4340,8 +4383,11 @@ PIPELINE = [
      "Label), trägt in der Tabelle den Status „english“, und der Kasten zur Benennung sagt es."),
     ("protect", [],
      "Abbildungen, Algorithmus-Boxen und Tabellen werden durch Platzhalter ersetzt; nur ihre "
-     "Bildunterschriften und die Alternativtexte der Abbildungen (\\alttext, die Wörter, die ein "
-     "Bildschirmleser vorliest) gehen in den Auftrag, die Blöcke kommen unverändert zurück."),
+     "Bildunterschriften, die Alternativtexte der Abbildungen (\\alttext, die Wörter, die ein "
+     "Bildschirmleser vorliest) und die mit \\figtext markierten Beschriftungen in den "
+     "Abbildungen selbst (Achsenbeschriftungen, Legenden, Tabellenköpfe) gehen in den "
+     "Auftrag, jede Beschriftung als eigener Abschnitt; die Blöcke kommen sonst unverändert "
+     "zurück, und die deutsche Seite setzt die Abbildung mit den deutschen Wörtern."),
     ("chunk", [],
      "Die Prosa wird an Absatzgrenzen in Abschnitte von höchstens {CHUNK} Zeichen geteilt; ein "
      "Auftrag an das Modell fasst höchstens {CALL} Zeichen und {GLS_PER_CALL} Querverweise, "

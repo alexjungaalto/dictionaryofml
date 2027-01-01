@@ -2729,7 +2729,14 @@ class Converter:
             inner = inner[:cm.start()] + inner[j:]
         # figures may use glossary links in node text: resolve to plain text
         def figls(m):
-            e = self.fig_entries.get(m.group(2))
+            # fig_names, when set, carries the names the FIGURE prints: the
+            # German converter sets it to the German link entries, while
+            # fig_entries stays the English table it is elsewhere (the
+            # See-also chips read the ENGLISH description from it). Before
+            # this a German page compiled its figures with the English
+            # names and the SVG was byte-identical to the English one
+            # (relay #127, finding 3; 2027-01-01)
+            e = (getattr(self, "fig_names", None) or self.fig_entries).get(m.group(2))
             if not e:
                 return m.group(2)
             txt = (e["plural"] or e["text"] + "s") if "pl" in m.group(1) \
@@ -2739,6 +2746,11 @@ class Converter:
             return txt
         inner = re.sub(r"\\([Gg]ls(?:pl)?)\{([\w-]+)\}", figls, inner)
         inner = re.sub(r"\\glslink\{[\w-]+\}\{([^{}]*)\}", r"\1", inner)
+        # \figtext{words} prints its argument; the standalone figure preamble
+        # does not load ml_macros.tex for it, and after figls the argument
+        # holds no braces, so the wrapper comes off here. The German
+        # translation has already put the German words inside it.
+        inner = re.sub(r"\\figtext\{([^{}]*)\}", r"\1", inner)
         return inner, capttext
 
     def figure_html(self, figtex, kind, num, labels, eqlabels=None):
@@ -6183,7 +6195,8 @@ def build_german_site(build_dir, entries_en, bib, buildable, demo_keys=()):
         return found[num - 1] if 0 < num <= len(found) else None
 
     conv.fig_fallback = english_float
-    conv.fig_entries = entries_en
+    conv.fig_entries = entries_en        # the English table: See-also chips read it
+    conv.fig_names = link_entries        # the names a German FIGURE prints
     ok, failed = [], []
     for key in de_keys:
         pdf = os.path.join(GERMAN_PDF_BUILD, f"{key}.pdf")
